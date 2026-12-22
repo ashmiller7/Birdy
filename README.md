@@ -1,0 +1,11 @@
+# Birdy
+
+Learn to identify South African birds in short daily lessons, with streaks, badges and a field library for bird walks.
+
+Birdy is a Home Screen web app. Open it in Safari on iPhone and tap Share, then Add to Home Screen, or open it in Chrome on Android and choose Install app.
+
+## Photos and calls
+
+When online, Birdy loads photos and call recordings with free licences from Wikimedia Commons and shows each author's credit. Birds without a free photo or recording use Birdy's own drawings and a written call phrase.
+
+Range, how often seen and conservation status are Birdy's own short summaries, to be checked against open atlas data.

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Birdy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#0d4a52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Birdy">
+<meta name="claude:search" content="Birdy is a playful game for learning to identify South African birds in short daily lessons. Players pick a region and a group of birds, answer picture, clue, call and look-alike questions, and earn XP, streaks and badges. A field library lets them search birds by name, size, colour, place and how common they are. Real bird photos and calls where available, flat illustrated birds otherwise, a round teal mascot called Pip and a winding lesson path; similar in feel to bite-sized language-learning apps and to a bird field guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:#ffffff;--ink:#10282c;--mute:#5b6f72;--deep:#0d4a52;--sun:#ff8a1e;--sund:#d4690a;--sky:#e3f4f5;--card:#ffffff;
+--line:#d9e6e7;--lined:#b9cccd;--ok:#12a37a;--okd:#0b7d5c;--okbg:#dcf7ec;--okt:#0b6e51;
+--bad:#e5484d;--badd:#b3262b;--badbg:#ffe6e6;--badt:#b3262b;--gold:#f5b700;--goldd:#c48f00;--sel:#e3f5f8;--selb:#3fa9b9;--hi:#0d4a52;--title:#d4690a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1f22;--ink:#e9f4f3;--mute:#9fb6b5;--sky:#12343a;--card:#102c31;--line:#21474d;--lined:#17393e;--okbg:#0f3a2e;--okt:#6fe0b9;--badbg:#3d1a1c;--badt:#ff9a9d;--sel:#143d44;--hi:#ff8a1e;--title:#ff8a1e}}
+:root[data-theme=dark]{--bg:#0b1f22;--ink:#e9f4f3;--mute:#9fb6b5;--sky:#12343a;--card:#102c31;--line:#21474d;--lined:#17393e;--okbg:#0f3a2e;--okt:#6fe0b9;--badbg:#3d1a1c;--badt:#ff9a9d;--sel:#143d44;--hi:#ff8a1e;--title:#ff8a1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{height:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg{display:block}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+main{flex:1}
+.top{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:14px}
+.brand{font-family:Fredoka,sans-serif;font-size:27px;font-weight:700;display:flex;align-items:center;gap:6px;margin-right:auto}
+.brand svg{width:38px;height:38px}
+.stat{display:flex;align-items:center;gap:4px;font-weight:800;font-size:16px}
+.stat svg{width:22px;height:22px}
+.hero{background:var(--deep);color:#fff;padding:2px 16px 20px;border-radius:0 0 28px 28px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);border:0;border-radius:999px;padding:10px 16px;min-height:44px;color:#fff;font-weight:800;font-size:15px}
+.chip svg{width:16px;height:16px}
+.goal{margin-top:14px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.gbar{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.botd{display:flex;gap:12px;align-items:center;margin-top:14px;background:rgba(255,255,255,.09);border-radius:22px;padding:8px 14px 8px 4px;border:0;width:100%;text-align:left;color:#fff}
+.botd svg{width:132px;height:106px;flex:none}
+.botd small{display:block;color:#ffc98f;font-weight:800;font-size:13px}
+.botd b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;line-height:1.1;margin:2px 0 4px}
+.botd span{font-size:14px;opacity:.9}
+.prac{margin:18px 16px 4px;display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;background:var(--card);padding:12px 14px;width:calc(100% - 32px);text-align:left}
+.prac svg{width:48px;height:48px;flex:none}
+.prac b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px}
+.prac span{font-size:14px;color:var(--mute)}
+.path{padding:10px 16px 36px}
+.sec{background:var(--sky);border-radius:18px;padding:12px 16px;margin:18px 0 6px}
+.sec h3{font-size:19px}
+.sec p{font-size:14px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:14px;padding:10px 0}
+.row.r{flex-direction:row-reverse;text-align:right}
+.row .lbl{flex:1}
+.lbl b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;line-height:1.15}
+.lbl span{font-size:14px;color:var(--mute)}
+.node{width:88px;height:88px;flex:none;border-radius:50%;border:0;background:var(--sun);box-shadow:0 7px 0 var(--sund);display:grid;place-items:center;position:relative;padding:0}
+.node svg{width:76px;height:61px}
+.node.done{background:var(--gold);box-shadow:0 7px 0 var(--goldd)}
+.node.lock{background:var(--line);box-shadow:0 7px 0 var(--lined)}
+.node.lock svg{opacity:.45;filter:grayscale(1)}
+.node.cp{border-radius:26px}
+.node:active{transform:translateY(4px);box-shadow:0 3px 0 var(--sund)}
+.node .go{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--card);border:2px solid var(--line);color:var(--sund);font-weight:800;font-size:13px;padding:2px 10px;border-radius:10px;white-space:nowrap}
+.crown{display:inline-flex;gap:3px;margin-top:4px}
+.crown i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.crown i.on{background:var(--gold)}
+.row.r .crown{justify-content:flex-end}
+.nav{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;color:var(--mute)}
+.nav button.on{color:var(--hi)}
+.nav svg{width:26px;height:26px}
+.ph{padding:18px 16px 4px}
+.ph h1{font-size:32px}
+.ph p{color:var(--mute);margin-top:4px}
+.fil{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
+.fil button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800;font-size:14px}
+.fil button.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px 16px 24px}
+.bc{border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:var(--card);padding:6px 10px 12px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.bc .pv{background:var(--sky);border-radius:12px}
+.bc b{font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;line-height:1.15}
+.bc em{font-style:normal;font-size:12px;font-weight:800;color:var(--okt)}
+.meter{display:flex;gap:3px;margin-top:2px}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--gold)}
+.lv{margin:12px 16px;background:var(--deep);color:#fff;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center}
+.lv svg{width:84px;height:84px;flex:none}
+.lv h2{font-size:26px}
+.lv p{font-size:14px;opacity:.9}
+.lv .gbar{margin-top:8px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 16px}
+.nums div{border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.nums b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px}
+.nums span{font-size:13px;color:var(--mute);font-weight:700}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px 16px 20px}
+.bd{border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.bd svg{width:72px;height:72px;margin:0 auto 6px}
+.bd b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;line-height:1.15}
+.bd span{font-size:13px;color:var(--mute)}
+.bd.off svg{filter:grayscale(1);opacity:.35}
+.lib input{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:48px}
+.lib input:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.lib h4{margin:14px 0 6px;font-size:15px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px 6px 6px;min-height:44px;font-weight:800;font-size:14px}
+.sw button i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.sw button.on{border-color:var(--hi);box-shadow:inset 0 0 0 2px var(--hi)}
+.lr{display:flex;flex-direction:column;gap:8px;padding:10px 16px 24px}
+.cnt{font-weight:800;font-size:14px;color:var(--mute)}
+.lirow{display:flex;gap:8px;align-items:center}
+.play{width:52px;height:52px;flex:none;border:0;background:none;padding:0;display:grid;place-items:center}
+.play svg{width:44px;height:44px}
+.li{flex:1;display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:6px 12px 6px 6px;text-align:left;width:100%}
+.li>svg,.li>img{width:88px;height:70px;flex:none;background:var(--sky);border-radius:10px}
+.li b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;line-height:1.15}
+.li span{font-size:14px;color:var(--mute)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pills i{font-style:normal;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--sky);color:var(--ink)}
+.pills i.r1,.pills i.r2{background:var(--okbg);color:var(--okt)}
+.pills i.r3{background:#fff1d6;color:#8a5a00}
+.pills i.r4,.pills i.r5{background:#ffe0cc;color:#a14a0a}
+.pills i.th{background:var(--badbg);color:var(--badt)}
+img.bp{width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;display:block;border-radius:12px}
+.about{margin:4px 16px 28px;font-size:14px;color:var(--mute)}
+.about summary{font-weight:800;color:var(--ink);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.about p{margin-top:8px}
+.lnk{border:0;background:none;color:var(--badt);font-weight:800;padding:10px 0;min-height:44px}
+/* lesson */
+.lesson{flex:1;display:flex;flex-direction:column;min-height:100%}
+.lt{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px}
+.x{width:44px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center;padding:0}
+.x svg{width:24px;height:24px}
+.bar{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .35s}
+.combo{font-weight:800;color:var(--sund);font-size:15px;min-width:44px;text-align:right}
+.q{flex:1;padding:8px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.tag{font-weight:800;font-size:13px;color:var(--selb);display:flex;align-items:center;gap:6px}
+.tag svg{width:16px;height:16px}
+.qh{font-size:25px}
+.pic{background:var(--sky);border-radius:22px;padding:4px;display:grid;place-items:center}
+.pic svg{width:100%;max-width:330px;height:auto}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);border-bottom-width:5px;background:var(--card);border-radius:16px;padding:12px 16px;min-height:56px;text-align:left;font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px}
+.opt .k{width:28px;height:28px;flex:none;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.opt.sel{border-color:var(--selb);background:var(--sel)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;opacity:1}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{padding:6px;justify-content:center;flex-direction:column;gap:2px}
+.tile svg{width:100%;height:auto}
+.tile small{font-size:13px;font-weight:800;color:var(--mute)}
+.clues{margin:0;padding:14px 16px 14px 34px;background:var(--sky);border-radius:18px;font-weight:700;font-size:17px}
+.clues li+li{margin-top:6px}
+.callc{background:var(--sky);border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center}
+.callc svg{width:70px;height:46px;flex:none}
+.callc q{font-family:Fredoka,sans-serif;font-weight:500;font-size:22px;line-height:1.2}
+.callc small{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.intro{text-align:center;align-items:center}
+.intro .pic{width:100%}
+.intro .new{background:var(--sun);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px}
+.intro h2{font-size:30px}
+.intro i{color:var(--mute)}
+.marks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.marks span{border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
+.foot{padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.foot.ok{background:var(--okbg);border-color:transparent}
+.foot.bad{background:var(--badbg);border-color:transparent}
+.fb h3{font-size:23px;color:var(--okt)}
+.foot.bad .fb h3{color:var(--badt)}
+.fb p{margin-top:4px;font-size:16px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cmp div{background:var(--card);border-radius:14px;padding:4px 6px 8px;text-align:center;font-size:13px;font-weight:800}
+.cmp svg{width:100%;height:auto}
+.btn{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--sun);box-shadow:0 5px 0 var(--sund);color:#fff;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+.btn:disabled{background:var(--line);box-shadow:0 5px 0 var(--lined);color:var(--mute);cursor:default}
+.btn.g{background:var(--ok);box-shadow:0 5px 0 var(--okd)}
+.btn.r{background:var(--bad);box-shadow:0 5px 0 var(--badd)}
+.btn.s{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn:not(:disabled):active{transform:translateY(3px);box-shadow:none}
+.end{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:calc(30px + env(safe-area-inset-top,0px)) 16px 20px}
+.end>svg{width:170px;height:170px}
+.end h1{font-size:34px;color:var(--title)}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.tiles3 div{border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.tiles3 span{display:block;font-size:12px;font-weight:800;color:#fff;padding:4px}
+.tiles3 b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;padding:8px 4px}
+.nb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.nb div{width:120px}
+.nb svg{width:64px;height:64px;margin:0 auto}
+.nb b{font-size:14px;font-family:Fredoka,sans-serif;font-weight:600}
+/* sheets */
+.sbg{position:fixed;inset:0;background:rgba(4,22,25,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 2px}
+.sheet h2{font-size:26px}
+.sheet h4{margin:6px 0 0;font-size:15px}
+.opt.place small{display:block;font-size:13px;color:var(--mute);font-weight:700}
+.opt.place{flex-direction:column;align-items:flex-start;gap:0}
+.soon{font-size:14px;color:var(--mute)}
+.note{font-size:14px;background:var(--sky);border-radius:14px;padding:10px 12px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800;font-size:14px}
+.cats button.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.det .pic svg{max-width:360px}
+.det dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.det dt{color:var(--mute);font-weight:800}
+.det dd{margin:0}
+.det ul{margin:4px 0 0;padding-left:20px}
+.ula{display:flex;gap:12px;align-items:center;background:var(--sky);border-radius:16px;padding:8px 12px 8px 4px}
+.ula svg{width:96px;height:77px;flex:none}
+.ula p{font-size:14px}
+.mini{display:flex;gap:10px;align-items:center}
+.mini svg{width:72px;height:58px;flex:none;background:var(--sky);border-radius:12px}
+.toast{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.2);white-space:nowrap;animation:tin .25s ease-out}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.opt.ok{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><main style="padding:40px 16px;font-family:Fredoka,sans-serif;font-size:26px">Birdy is getting ready…</main></div>
+<script>
+{
+/* ---------- data ---------- */
+const REGIONS=[{id:'wc',n:'Western Cape',d:'Cape Town, the Winelands and the coast'},{id:'g',n:'Gauteng',d:'Johannesburg, Pretoria and the Highveld'},{id:'kzn',n:'KwaZulu-Natal',d:'Durban, the Midlands and the coast'}];
+const SOON=['Eastern Cape','Kenya','United Kingdom','Australia'];
+const CATS=[{id:'all',n:'All birds'},{id:'garden',n:'Garden birds'},{id:'fynbos',n:'Fynbos specials'},{id:'coast',n:'Coast and sea'},{id:'water',n:'Water birds'},{id:'raptors',n:'Raptors and owls'}];
+const A=['wc','g','kzn'];
+const B=[
+{id:'hadeda',n:'Hadeda Ibis',s:'Bostrychia hagedash',r:1,c:['garden','water'],g:A,cm:76,h:'Lawns, parks, playing fields',m:['Long, curved bill','Grey-brown with a green sheen on the wings','Very loud call, often in flight'],call:'A loud "ha-ha-haa-de-dah", often at dawn',alike:'sacred-ibis',split:'Hadeda is grey-brown and noisy; the African Sacred Ibis is white with a bare black head and neck.',f:'Named after its call. It probes lawns for grubs with its long bill.',d:{t:'tall',body:'#7d7566',wing:'#4f7d63',head:'#6d665b',neck:'#6d665b',bill:'#2a2622',billL:2.3,billC:.9,billT:.8,leg:'#3d3832',legL:.7}},
+{id:'cape-turtle-dove',n:'Cape Turtle Dove',s:'Streptopelia capicola',r:2,c:['garden'],g:A,cm:27,h:'Gardens, farmland, bushveld',m:['Plain grey dove','Black half-collar on the back of the neck','Dark eye with no red ring'],call:'"Work harder, work harder", repeated',alike:'laughing-dove',split:'Cape Turtle Dove is plain grey with a black half-collar; the Laughing Dove is pinkish with a speckled necklace and no collar.',f:'One of the commonest doves in South Africa.',d:{t:'dove',body:'#a9a49d',head:'#b9b5af',under:'#c9c5bf',collar:'#1a1a1a',bill:'#2a2a2a',tail:'#8a8680',tailL:1.3,leg:'#b45a5a'}},
+{id:'cape-weaver',n:'Cape Weaver',s:'Ploceus capensis',r:3,c:['garden','water'],g:['wc','kzn'],cm:17,h:'Gardens near water, reeds, farmland',m:['Pale, whitish eye','Orange wash on the face, no black mask','Heavy pointed bill'],alike:'masked-weaver',split:'Cape Weaver has no black mask and a pale eye; the Southern Masked Weaver has a black mask and a red eye.',f:'Males weave hanging nests from strips of green grass and leaves.',d:{t:'perch',body:'#a69c2b',head:'#f4c51a',face:'#f29a2a',under:'#f6d31e',eye:'#f3f0dc',bill:'#2a2a2a',billL:.95,billT:1.35,tail:'#8b8b2a',wing:'#8f8a26'}},
+{id:'cape-white-eye',n:'Cape White-eye',s:'Zosterops virens',r:4,c:['garden'],g:A,cm:12,h:'Gardens, forest edges, fynbos',m:['Bold white ring round the eye','Green above with a yellow throat','Tiny, moves in chattering flocks'],call:'Soft, high twittering contact notes',f:'Moves in small chattering flocks through trees and shrubs.',d:{t:'perch',sc:.72,body:'#87a239',head:'#87a239',throat:'#e8d932',under:'#b9baaa',ring:'#ffffff',bill:'#2a2a2a',billL:.7,billT:.7}},
+{id:'cape-robin-chat',n:'Cape Robin-Chat',s:'Cossypha caffra',r:5,c:['garden','fynbos'],g:A,cm:17,h:'Gardens, thickets, fynbos',m:['White stripe above the eye','Orange throat and chest','Orange tail with a dark centre'],call:'A sweet song often written as "jan-fre-de-rik"',f:'A skilled mimic that copies other birds in its song.',d:{t:'perch',body:'#6f6b63',head:'#5d5953',brow:'#ffffff',throat:'#f08a2e',breast:'#f08a2e',under:'#b8b5ad',tail:'#d9792b',tailL:1.4,bill:'#151515'}},
+{id:'cape-wagtail',n:'Cape Wagtail',s:'Motacilla capensis',r:6,c:['garden','water'],g:A,cm:19,h:'Lawns, pond edges, beaches',m:['Long tail wagged up and down','Narrow dark band across a white chest','Walks briskly on lawns'],call:'A clear "tseee-chee"',f:'Wags its tail up and down as it walks.',d:{t:'perch',body:'#7c7a74',head:'#7c7a74',brow:'#d8d6d0',throat:'#f4f4ef',band:'#3b3b39',bandW:4,under:'#f2f2ee',tail:'#4a4a48',tailL:2,tailA:25,bill:'#1a1a1a',billL:.9,billT:.6,leg:'#2a2a2a'}},
+{id:'southern-fiscal',n:'Southern Fiscal',s:'Lanius collaris',r:7,c:['garden'],g:A,cm:22,h:'Gardens, farmland, wires and posts',m:['Black above, white below','White bar on the shoulder','Hooked bill'],alike:'fiscal-flycatcher',split:'Southern Fiscal has a heavy hooked bill and a white shoulder bar; the Fiscal Flycatcher has a slim bill and a white panel lower in the wing.',f:'Stores prey such as insects and lizards on thorns, which earned it the name butcher bird.',d:{t:'perch',body:'#141414',head:'#141414',under:'#f6f6f2',throat:'#f6f6f2',wingbar:'#ffffff',wbx:10,tail:'#141414',tailL:1.7,bill:'#141414',billT:1.3,hook:1}},
+{id:'laughing-dove',n:'Laughing Dove',s:'Spilopelia senegalensis',r:8,c:['garden'],g:A,cm:25,h:'Gardens, towns, farmland',m:['Pinkish head and chest','Black-speckled necklace on the chest','Blue-grey patch in the wing'],call:'A soft, bubbling "oo-coo-cuk-oo-oo", like quiet laughter',alike:'cape-turtle-dove',split:'Laughing Dove has a pinkish head and a speckled necklace; the Cape Turtle Dove is plain grey with a black half-collar.',f:'Named for its soft, bubbling call.',d:{t:'dove',body:'#a77a5c',head:'#c9998b',breast:'#c47a5a',speck:'#2a1a14',under:'#d9b8a8',wing:'#8b9aac',bill:'#2a2a2a',tail:'#8a6a54',leg:'#c45a5a'}},
+{id:'sd-sunbird',n:'Southern Double-collared Sunbird',s:'Cinnyris chalybeus',r:9,c:['garden','fynbos'],g:['wc','kzn'],cm:12,h:'Gardens with aloes, fynbos, forest edges',m:['Glossy green head and back','Red band across the chest','Pale grey belly'],call:'Fast, buzzy twittering',alike:'malachite-sunbird',split:'Southern Double-collared Sunbird has a red chest band and a grey belly; the Malachite Sunbird is green all over with a long tail.',f:'Common in gardens with aloes and other nectar plants.',d:{t:'perch',sc:.8,body:'#2c8a4e',head:'#2c8a4e',throat:'#2c8a4e',band:'#c8202a',bandW:10,under:'#cfcfc7',tail:'#2a3a2a',bill:'#141414',billL:1.3,billC:.75,billT:.6}},
+{id:'cape-bulbul',n:'Cape Bulbul',s:'Pycnonotus capensis',r:10,c:['garden','fynbos'],g:['wc'],cm:21,h:'Gardens, fynbos, thickets',m:['White ring round the eye','Yellow under the tail','Dark brown with a small crest'],call:'Cheerful, liquid whistled phrases',f:'Lives mainly in the south-western Cape.',d:{t:'perch',body:'#4b3c31',head:'#382d25',crest:'#382d25',ring:'#ffffff',under:'#6a5a4c',vent:'#f2c522',tail:'#382d25',tailL:1.4,bill:'#141414',billL:.9}},
+{id:'red-winged-starling',n:'Red-winged Starling',s:'Onychognathus morio',r:11,c:['garden'],g:A,cm:28,h:'Cliffs, buildings, gardens',m:['Glossy blue-black','Chestnut wing feathers that flash in flight','Dark red eye'],call:'A whistled "cher-leeeoo"',f:'Often nests on buildings and cliff ledges.',d:{t:'perch',body:'#161b2b',head:'#161b2b',under:'#1a2030',wing:'#121725',wingbar:'#b9521b',wbx:-10,wbs:1.6,tail:'#11151f',tailL:1.7,eye:'#7a1a1a',bill:'#111111'}},
+{id:'egyptian-goose',n:'Egyptian Goose',s:'Alopochen aegyptiaca',r:12,c:['water','garden'],g:A,cm:68,h:'Dams, rivers, parks, golf courses',m:['Dark patch around the eye','Dark spot on the chest','Pink legs and bill'],call:'Hoarse honking and loud hissing',f:'Not a true goose; it is related to the shelducks.',d:{t:'swim',body:'#b99878',under:'#cdb59a',wing:'#f2f2ef',head:'#ddd0bd',neck:'#cbb69c',mask:'#6b3a28',spot:'#6b3a28',bill:'#e59a9a',leg:'#e9a3a0'}},
+{id:'crested-barbet',n:'Crested Barbet',s:'Trachyphonus vaillantii',r:12.5,c:['garden'],g:['g','kzn'],cm:23,h:'Gardens, bushveld, parks',m:['Yellow face speckled with red','Black band across a yellow chest','Shaggy black crest'],call:'A long, even trill like an alarm clock',f:'Its long trill sounds like an alarm clock going off.',d:{t:'perch',body:'#1a1a1a',head:'#f2d21e',face:'#f2d21e',facedots:'#e03a2a',crest:'#1a1a1a',band:'#1a1a1a',bandW:5,under:'#f2d21e',wingdots:'#ffffff',bill:'#a8b59a',billT:1.3,tail:'#1a1a1a',tailL:1.2}},
+{id:'guineafowl',n:'Helmeted Guineafowl',s:'Numida meleagris',r:13,c:['garden','fynbos'],g:A,cm:56,h:'Farmland, estates, grassland',m:['White-spotted grey body','Bare blue face and neck','Bony "helmet" on the head'],call:'A harsh, rattling "kek-kek-kek-kerrr"',f:'Moves in noisy flocks and roosts in trees at night.',d:{t:'ground',body:'#363b46',spots:'#eef0f3',head:'#4f8fd6',neck:'#4f8fd6',casque:'#c79a52',wattle:'#d22b2b',bill:'#c9a47a',leg:'#3a3a3a'}},
+{id:'grey-go-away',n:'Grey Go-away-bird',s:'Corythaixoides concolor',r:13.5,c:['garden'],g:['g','kzn'],cm:48,h:'Bushveld, gardens, parks',m:['Plain grey all over','Tall pointed crest','Long tail'],call:'A nasal "go-way" or "kweh"',f:'Named after its loud "go-away" call.',d:{t:'perch',sc:1.05,body:'#9a9b9b',head:'#9a9b9b',crest:'#9a9b9b',crestH:1.5,under:'#a9aaaa',tail:'#8a8b8b',tailL:2.2,bill:'#141414',billT:1.2}},
+{id:'cape-sparrow',n:'Cape Sparrow',s:'Passer melanurus',r:14,c:['garden'],g:A,cm:15,h:'Gardens, farms, towns',m:['Black head with a white C behind the eye','Chestnut back','Grey chest'],alike:'house-sparrow',split:'The male Cape Sparrow has a black head with a white C; the male House Sparrow has a grey crown and only a black bib.',f:'Often called a mossie in South Africa.',d:{t:'perch',sc:.8,body:'#a9603b',head:'#141414',throat:'#141414',cheekC:'#ffffff',under:'#b9b9b1',wingbar:'#ffffff',bill:'#141414',billL:.75,billT:1.2,tail:'#6a4a35'}},
+{id:'purple-turaco',n:'Purple-crested Turaco',s:'Gallirex porphyreolophus',r:14.5,c:['garden'],g:['kzn'],cm:43,h:'Coastal forest, leafy gardens',m:['Purple crest','Green body with a red eye-ring','Red wing feathers flash in flight'],call:'A loud, rolling "kok-kok-kok"',f:'Shows bright red wing feathers when it flies.',d:{t:'perch',sc:1.05,body:'#2f7a3e',head:'#5b3a8a',crest:'#5b3a8a',face:'#4ea35a',ring:'#e33b3b',wing:'#2a5a8a',wingbar:'#d82a2a',wbx:-8,under:'#9ac07a',tail:'#2a4a7a',tailL:2,bill:'#141414'}},
+{id:'red-eyed-dove',n:'Red-eyed Dove',s:'Streptopelia semitorquata',r:15,c:['garden'],g:A,cm:35,h:'Gardens, parks, woodland',m:['Big, pinkish-grey dove','Black half-collar','Red ring round the eye'],call:'"I am a red-eyed dove"',alike:'cape-turtle-dove',split:'Red-eyed Dove is bigger and pinker with a red ring round the eye; the Cape Turtle Dove has a dark eye and no ring.',f:'The largest of the common garden doves.',d:{t:'dove',sc:1.08,body:'#8b7f79',head:'#c0aeb5',under:'#c4b0b0',breast:'#b89a9e',collar:'#1a1a1a',eye:'#c72222',ring:'#c72222',bill:'#2a2a2a',tail:'#6a605a',leg:'#b45a5a'}},
+{id:'masked-weaver',n:'Southern Masked Weaver',s:'Ploceus velatus',r:16,c:['garden','water'],g:A,cm:15,h:'Gardens, thornveld, near water',m:['Black mask on the face and throat','Red eye','Bright yellow body'],alike:'cape-weaver',split:'Southern Masked Weaver has a black mask and a red eye; the Cape Weaver has no mask and a pale eye.',f:'The male builds many nests and the female inspects them before choosing one.',d:{t:'perch',body:'#9da22c',head:'#f7d31a',face:'#151515',throat:'#151515',under:'#f7d31a',eye:'#d42222',bill:'#151515',billL:.9,billT:1.3,tail:'#87872a',wing:'#878c28'}},
+{id:'mousebird',n:'Red-faced Mousebird',s:'Urocolius indicus',r:17,c:['garden'],g:A,cm:33,h:'Gardens, thickets, orchards',m:['Bare red skin around the eye','Crest on the head','Very long, stiff tail'],call:'A whistled "tree-ree-ree"',f:'Flies fast and straight in small groups, long tails trailing.',d:{t:'perch',body:'#8b8171',head:'#8b8171',crest:'#8b8171',faceSkin:'#e23b3b',under:'#cbbba3',tail:'#7a7062',tailL:3.2,tailA:28,bill:'#2a2a2a',billL:.7,billT:1.1}},
+{id:'pied-crow',n:'Pied Crow',s:'Corvus albus',r:18,c:['garden'],g:A,cm:48,h:'Towns, roadsides, farmland',m:['Black with a white chest','White collar','Large, heavy bill'],call:'A harsh, croaking "kraak"',f:'A clever scavenger that has spread along roads and towns.',d:{t:'perch',sc:1.1,body:'#121212',head:'#121212',under:'#121212',breast:'#f6f6f2',collar:'#f6f6f2',collarW:6,bill:'#121212',billL:1.25,billT:1.4,billC:.15,tail:'#121212',tailL:1.3}},
+{id:'house-sparrow',n:'House Sparrow',s:'Passer domesticus',r:19,c:['garden'],g:A,cm:14,h:'Towns, shops, farm buildings',m:['Grey crown','Black bib','Brown, streaky back'],alike:'cape-sparrow',split:'The male House Sparrow has a grey crown and a black bib; the male Cape Sparrow has a black head with a white C.',f:'Introduced to South Africa from Europe.',d:{t:'perch',sc:.8,body:'#8b6a4a',head:'#8a8a88',nape:'#9a5a32',face:'#d9d5cd',throat:'#141414',under:'#c9c5bd',wingbar:'#f2f2f2',bill:'#2a2a2a',billL:.75,billT:1.2,tail:'#6a5038'}},
+{id:'kelp-gull',n:'Kelp Gull',s:'Larus dominicanus',r:20,c:['coast'],g:['wc','kzn'],cm:60,h:'Beaches, harbours, rubbish tips',m:['Black back','Big yellow bill with a red spot','White head'],call:'A loud, laughing "ki-ok-ki-ok"',alike:'hartlaubs-gull',split:'Kelp Gull is large with a black back and a yellow bill; Hartlaub\'s Gull is smaller with a pale grey back and a thin dark red bill.',f:'Drops shellfish onto rocks to crack them open.',d:{t:'gull',body:'#1f2024',under:'#ffffff',head:'#ffffff',tip:'#0e0e10',bill:'#f2c32a',billSpot:'#d22b2b',billT:1.1,billL:1.3,leg:'#a5a56a',eye:'#e8e0b0'}},
+{id:'hartlaubs-gull',n:'Hartlaub\'s Gull',s:'Chroicocephalus hartlaubii',r:21,c:['coast'],g:['wc'],cm:38,h:'Beaches, harbours, parks near the sea',m:['Pale grey back','Thin dark red bill','Dark red legs'],alike:'kelp-gull',split:'Hartlaub\'s Gull is small and pale grey with a dark red bill; the Kelp Gull is large with a black back and a yellow bill.',f:'Found mainly along the west coast of southern Africa.',d:{t:'gull',sc:.85,body:'#b9bdc6',under:'#ffffff',head:'#ffffff',tip:'#151515',bill:'#7e1a1a',billL:1,billT:.7,leg:'#7e1a1a'}},
+{id:'cape-canary',n:'Cape Canary',s:'Serinus canicollis',r:22,c:['garden','fynbos'],g:A,cm:13,h:'Gardens, fynbos, grassland',m:['Yellow face and chest','Grey collar on the neck','Small cone-shaped bill'],call:'A long, rolling, warbled song',f:'Sings a long, rolling song from treetops and wires.',d:{t:'perch',sc:.75,body:'#8ea32b',head:'#e3d42a',nape:'#9b9f9b',under:'#e7d92a',throat:'#e7d92a',bill:'#c9a68a',billL:.7,billT:1.1,tail:'#6f7d2a'}},
+{id:'red-bishop',n:'Southern Red Bishop',s:'Euplectes orix',r:22.5,c:['water'],g:A,cm:13,h:'Reed beds, vleis, farmland',m:['Bright orange-red and black (breeding male)','Black face and belly','Puffs up its feathers in reeds'],call:'A sizzling, buzzy chatter',f:'Breeding males puff up their red feathers to display over reed beds.',d:{t:'perch',sc:.8,body:'#8a6a4a',head:'#e8502a',face:'#141414',under:'#141414',breast:'#e8502a',band:'#e8502a',bandW:8,wing:'#8a6a4a',tail:'#6a5038',bill:'#141414',billT:1.3}},
+{id:'fiscal-flycatcher',n:'Fiscal Flycatcher',s:'Melaenornis silens',r:23,c:['garden','fynbos'],g:A,cm:18,h:'Gardens, fynbos, open woodland',m:['Black above, white below','White panel in the wing','Slim, straight bill'],alike:'southern-fiscal',split:'Fiscal Flycatcher has a slim bill and a white wing panel; the Southern Fiscal has a heavy hooked bill and a white shoulder bar.',f:'Watches from a perch and drops to the ground to catch insects.',d:{t:'perch',body:'#1a1a1a',head:'#1a1a1a',under:'#f4f4f0',throat:'#f4f4f0',wingbar:'#ffffff',wbx:-6,tail:'#1a1a1a',tailL:1.3,bill:'#1a1a1a',billT:.7,billL:.85}},
+{id:'sacred-ibis',n:'African Sacred Ibis',s:'Threskiornis aethiopicus',r:24,c:['water'],g:A,cm:80,h:'Wetlands, fields, rubbish tips',m:['White body','Bare black head and neck','Curved black bill'],alike:'hadeda',split:'The African Sacred Ibis is white with a bare black head and neck; the Hadeda is grey-brown and very noisy.',f:'Was revered in ancient Egypt.',d:{t:'tall',body:'#f3f2ec',wing:'#f3f2ec',head:'#141414',neck:'#141414',plumes:'#1d1d22',bill:'#141414',billL:2.2,billC:.9,leg:'#1d1d1d',legL:.9}},
+{id:'cape-spurfowl',n:'Cape Spurfowl',s:'Pternistis capensis',r:25,c:['fynbos','garden'],g:['wc'],cm:42,h:'Fynbos, farmland, estates',m:['Big dark brown game bird','Fine pale streaks all over','Orange-red legs'],call:'A loud, harsh crowing at dawn and dusk',alike:'guineafowl',split:'Cape Spurfowl is brown with fine pale streaks; the Helmeted Guineafowl is grey with white spots and a blue face.',f:'Often seen running across paths and roads in the Cape.',d:{t:'ground',body:'#4b3c30',streak:'#cdbca4',head:'#4b3c30',neck:'#4b3c30',bill:'#d16a2c',leg:'#d36d2d'}},
+{id:'ob-sunbird',n:'Orange-breasted Sunbird',s:'Anthobaphes violacea',r:26,c:['fynbos'],g:['wc'],cm:13,h:'Fynbos, especially flowering ericas',m:['Green head and throat','Orange breast','Long, curved bill'],call:'Fast, metallic twittering',alike:'sd-sunbird',split:'Orange-breasted Sunbird has an orange breast; the Southern Double-collared Sunbird has a red chest band and a grey belly.',f:'Found only in fynbos.',d:{t:'perch',sc:.8,body:'#6e7d2e',head:'#1f8a4c',throat:'#1f8a4c',band:'#5b2a86',bandW:3,breast:'#ff8a1e',under:'#ffc533',tail:'#4b5a2a',tailL:1.6,bill:'#141414',billL:1.3,billC:.75,billT:.6}},
+{id:'cape-sugarbird',n:'Cape Sugarbird',s:'Promerops cafer',r:27,c:['fynbos'],g:['wc'],cm:37,h:'Fynbos with flowering proteas',m:['Very long tail','Long, curved bill','Yellow under the tail'],call:'Harsh, grating and jangling notes',f:'Feeds on protea nectar; the male\'s tail can be longer than its body.',d:{t:'perch',body:'#7b5d40',head:'#6e5238',under:'#ece2cf',breast:'#b88456',throat:'#f5f1e8',vent:'#f2c230',tail:'#5d452f',tailL:3.4,tailA:30,bill:'#1a1a1a',billL:1.7,billC:.7,billT:.7,wing:'#6a4f35'}},
+{id:'malachite-sunbird',n:'Malachite Sunbird',s:'Nectarinia famosa',r:28,c:['fynbos'],g:A,cm:25,h:'Fynbos, mountain grassland, aloes',m:['Glossy green all over','Long tail streamers','Long, curved bill'],call:'A sharp "tseep-tseep"',alike:'sd-sunbird',split:'Malachite Sunbird is green all over with a long tail; the Southern Double-collared Sunbird has a red chest band and a grey belly.',f:'Males lose their green feathers and long tail outside the breeding season.',d:{t:'perch',sc:.85,body:'#16a05a',head:'#16a05a',throat:'#16a05a',under:'#13904f',wingbar:'#f2d21e',wbx:14,wbs:.6,tail:'#0e6b3a',tailL:2.8,tailA:30,bill:'#141414',billL:1.4,billC:.75,billT:.6}},
+{id:'bh-heron',n:'Black-headed Heron',s:'Ardea melanocephala',r:29,c:['water','garden'],g:A,cm:96,h:'Grassland, fields, wetland edges',m:['Black head and back of neck','White throat','Hunts in dry fields as well as water'],call:'A loud, harsh "kaark"',f:'Often hunts rodents and insects in dry grassland, far from water.',d:{t:'tall',body:'#8b9099',wing:'#6f747d',head:'#151515',neck:'#151515',throatW:'#f2f2f2',bill:'#3b3b3b',billL:1.9,billT:.9,leg:'#1e1e1e',legL:1,neckL:1.6,eye:'#e8d020'}},
+{id:'hoopoe',n:'African Hoopoe',s:'Upupa africana',r:30,c:['garden'],g:A,cm:27,h:'Lawns, gardens, open woodland',m:['Cinnamon-orange body','Black and white bars on the wings','Fan-shaped crest'],call:'A soft, hollow "hoop-hoop"',f:'Named after its "hoop-hoop" call.',d:{t:'perch',body:'#d27b3b',head:'#d27b3b',fan:'#d27b3b',wing:'#1a1a1a',stripes:'#ffffff',tail:'#1a1a1a',under:'#e09a62',bill:'#1a1a1a',billL:1.6,billC:.55,billT:.6}},
+{id:'eagle-owl',n:'Spotted Eagle-Owl',s:'Bubo africanus',r:31,c:['raptors','garden'],g:A,cm:45,h:'Suburbs, rocky hills, woodland',m:['Ear tufts','Big yellow eyes','Finely barred below'],call:'A soft "hoo-hooo" at night',f:'The commonest large owl in South Africa, often in suburbs.',d:{t:'owl',body:'#8a8072',head:'#8a8072',face:'#c8bca8',under:'#d9cfbf',bars:'#6a6052',eye:'#f2c32a'}},
+{id:'oystercatcher',n:'African Oystercatcher',s:'Haematopus moquini',r:32,c:['coast'],g:['wc'],cm:44,h:'Rocky shores and sandy beaches',m:['All black','Long, bright orange-red bill','Pink legs'],call:'A loud, piping "klee-weep"',f:'Prises limpets and mussels off rocks with its strong bill.',d:{t:'gull',body:'#121212',under:'#121212',head:'#121212',tip:'#121212',bill:'#ff5a1f',billL:1.9,billT:.6,ring:'#e8331f',eye:'#e8331f',leg:'#eaa3a3'}},
+{id:'cape-cormorant',n:'Cape Cormorant',s:'Phalacrocorax capensis',r:33,c:['coast'],g:['wc'],cm:63,h:'Coast, harbours, offshore rocks',m:['All black','Orange-yellow skin at the base of the bill','Flies low over the sea in long lines'],alike:'african-penguin',split:'Cape Cormorant is all black and flies; the African Penguin is black and white and cannot fly.',f:'Flies low over the sea in long lines, sometimes thousands strong.',d:{t:'upright',sc:.9,body:'#1b1d22',under:'#22252b',head:'#1b1d22',throat:'#f2a21e',bill:'#2b2b2b',hook:1,billL:1.2,billT:.7,eye:'#3bbf7a',leg:'#1b1b1b',longneck:1,ground:'rock'}},
+{id:'african-penguin',n:'African Penguin',s:'Spheniscus demersus',r:34,c:['coast'],g:['wc'],cm:63,h:'Rocky islands and a few mainland beaches',m:['Black band across a white chest','Pink skin above the eye','Brays like a donkey'],call:'A loud braying, like a donkey',alike:'cape-cormorant',split:'The African Penguin is black and white and cannot fly; the Cape Cormorant is all black.',f:'Its numbers have fallen sharply; Boulders Beach near Simon\'s Town has a well-known colony.',d:{t:'upright',body:'#1a1a1d',under:'#fbfbf8',head:'#1a1a1d',band:'#1a1a1d',spots:'#1a1a1d',facePink:'#f3a2a8',stripe:'#fbfbf8',bill:'#1a1a1d',billL:.9,billT:1.1,leg:'#2a2a2a',wing:'#1a1a1d',ground:'rock'}},
+{id:'jackal-buzzard',n:'Jackal Buzzard',s:'Buteo rufofuscus',r:35,c:['raptors'],g:['wc','kzn'],cm:50,h:'Mountains, farmland, roadside poles',m:['Dark slate-grey above','Chestnut chest','Rufous tail'],call:'A yelping "kyaa-ka-ka", like a jackal',f:'Named after its call, which sounds like a yelping jackal.',d:{t:'upright',body:'#2a2b31',head:'#2a2b31',under:'#a9441f',belly:'#2a2b31',bars:'#efe6da',tail:'#b85a2a',bill:'#2b2b2b',hook:1,billT:1.2,cere:'#f2c32a',eye:'#7a3a1a',leg:'#f2c32a'}},
+{id:'african-goshawk',n:'African Goshawk',s:'Accipiter tachiro',r:36,c:['raptors','garden'],g:['wc','kzn'],cm:40,h:'Forest, plantations, leafy gardens',m:['Dark grey above','Fine rufous barring below','Yellow eyes and legs'],call:'A sharp "krit", often while circling high',alike:'rc-sparrowhawk',split:'African Goshawk is finely barred below; the Rufous-chested Sparrowhawk has a plain rufous chest and face.',f:'Often circles high in the morning, giving a sharp clicking call.',d:{t:'upright',sc:.85,body:'#4b505a',head:'#4b505a',under:'#f3ebe3',bars:'#b8622c',eye:'#f2c32a',leg:'#f2c32a',bill:'#2b2b2b',hook:1,cere:'#e8d36a',tail:'#4b505a'}},
+{id:'rc-sparrowhawk',n:'Rufous-chested Sparrowhawk',s:'Accipiter rufiventris',r:37,c:['raptors'],g:A,cm:36,h:'Plantations, forest edges, gardens',m:['Dark grey above','Plain rufous chest and face','Yellow eyes'],call:'A rapid "kew-kew-kew"',alike:'african-goshawk',split:'Rufous-chested Sparrowhawk has a plain rufous chest; the African Goshawk is finely barred below.',f:'Hunts small birds in gardens and plantations.',d:{t:'upright',sc:.82,body:'#3e434c',head:'#3e434c',under:'#c96a3a',face:'#c96a3a',eye:'#f2c32a',leg:'#f2c32a',bill:'#2b2b2b',hook:1,cere:'#e8d36a',tail:'#3e434c'}},
+{id:'fish-eagle',n:'African Fish Eagle',s:'Haliaeetus vocifer',r:38,c:['raptors','water'],g:A,cm:70,h:'Dams, rivers, estuaries',m:['White head and chest','Chestnut belly','Black wings'],call:'A ringing "weee-ah, hyo-hyo-hyo"',f:'Its ringing call is one of the best-known sounds of Africa.',d:{t:'upright',body:'#7a3a1e',head:'#ffffff',under:'#7a3a1e',bib:'#ffffff',wing:'#151515',tail:'#ffffff',bill:'#1a1a1a',hook:1,billT:1.4,cere:'#f2c32a',leg:'#f2c32a',eye:'#5a3a1a'}}
+];
+const BY=Object.fromEntries(B.map(b=>[b.id,b]));
+const EX={/* colours, rarity 1-5, endemic, IUCN, where in SA (own wording, rough guide) */
+'hadeda':[['grey','brown'],1,'','LC','Most of South Africa; scarcer in the dry west'],
+'cape-turtle-dove':[['grey'],1,'','LC','All of South Africa'],
+'cape-weaver':[['yellow','orange','green'],1,'sa','LC','Western Cape east to KwaZulu-Natal and the eastern Free State'],
+'cape-white-eye':[['green','yellow','grey'],1,'sa','LC','Most of South Africa except the arid north-west'],
+'cape-robin-chat':[['orange','grey'],1,'','LC','Most of South Africa'],
+'cape-wagtail':[['grey','white'],1,'','LC','All of South Africa, near water and lawns'],
+'southern-fiscal':[['black','white'],1,'','LC','All of South Africa'],
+'laughing-dove':[['pink','brown','grey'],1,'','LC','All of South Africa'],
+'sd-sunbird':[['green','red','grey'],2,'sa','LC','Western Cape, Eastern Cape and southern KwaZulu-Natal'],
+'cape-bulbul':[['brown','yellow'],1,'sa','LC','South-western and southern Cape, north into Namaqualand'],
+'red-winged-starling':[['black','brown'],2,'','LC','Most of South Africa, wherever there are cliffs or buildings'],
+'egyptian-goose':[['brown','white','pink'],1,'','LC','All of South Africa'],
+'crested-barbet':[['yellow','black','red'],2,'','LC','Northern and eastern South Africa, from Gauteng to KwaZulu-Natal'],
+'guineafowl':[['grey','black','white','blue'],1,'','LC','All of South Africa'],
+'grey-go-away':[['grey'],2,'','LC','North-eastern South Africa, including Gauteng'],
+'cape-sparrow':[['black','white','brown','grey'],1,'sa','LC','All of South Africa'],
+'purple-turaco':[['green','purple','red'],3,'','LC','Eastern KwaZulu-Natal, Mpumalanga and Limpopo'],
+'red-eyed-dove':[['grey','pink','red'],1,'','LC','Eastern and southern South Africa; scarce in the dry west'],
+'masked-weaver':[['yellow','black','green'],1,'','LC','All of South Africa'],
+'mousebird':[['brown','grey','red'],2,'','LC','All of South Africa'],
+'pied-crow':[['black','white'],1,'','LC','All of South Africa'],
+'house-sparrow':[['brown','grey','black'],1,'','LC','Towns throughout South Africa'],
+'kelp-gull':[['black','white','yellow'],1,'','LC','The whole South African coast'],
+'hartlaubs-gull':[['grey','white','red'],2,'sa','LC','West and south-west coast, east to about Cape Agulhas'],
+'cape-canary':[['yellow','green','grey'],2,'sa','LC','Southern and eastern South Africa'],
+'red-bishop':[['red','orange','black'],2,'','LC','All of South Africa'],
+'fiscal-flycatcher':[['black','white'],2,'sa','LC','Southern and central South Africa'],
+'sacred-ibis':[['white','black'],2,'','LC','All of South Africa'],
+'cape-spurfowl':[['brown'],2,'sa','LC','Western Cape and the western Northern Cape'],
+'ob-sunbird':[['orange','green','yellow','purple'],2,'za','LC','Fynbos of the Western Cape and western Eastern Cape'],
+'cape-sugarbird':[['brown','yellow'],2,'za','LC','Fynbos of the Western Cape and western Eastern Cape'],
+'malachite-sunbird':[['green'],2,'','LC','Western and southern Cape, the Highveld and the Drakensberg'],
+'bh-heron':[['grey','black','white'],2,'','LC','All of South Africa'],
+'hoopoe':[['orange','black','white'],3,'','LC','All of South Africa except the driest west'],
+'eagle-owl':[['grey','brown','yellow'],3,'','LC','All of South Africa'],
+'oystercatcher':[['black','red','orange'],3,'sa','LC','Rocky shores from the West Coast round to the Eastern Cape'],
+'cape-cormorant':[['black','orange'],2,'sa','EN','West and south coasts, east to the Eastern Cape'],
+'african-penguin':[['black','white','pink'],5,'sa','CR','Islands and a few beaches from the West Coast to Algoa Bay'],
+'jackal-buzzard':[['grey','brown','orange'],3,'sa','LC','Most of South Africa, especially mountains and farmland'],
+'african-goshawk':[['grey','white','orange'],4,'','LC','Wooded parts of eastern and southern South Africa'],
+'rc-sparrowhawk':[['grey','orange'],4,'','LC','Southern and eastern South Africa, often in plantations'],
+'fish-eagle':[['white','brown','black'],3,'','LC','Rivers, dams and estuaries across most of South Africa']};
+B.forEach(b=>{const e=EX[b.id];b.k=e[0];b.rar=e[1];b.end=e[2];b.iucn=e[3];b.dist=e[4]});
+const RAR=['','Very common','Common','Fairly common','Uncommon','Localised'];
+const IUCN={LC:'Least Concern',NT:'Near Threatened',VU:'Vulnerable',EN:'Endangered',CR:'Critically Endangered'};
+const ENDN={za:'Found only in South Africa',sa:'Found only in southern Africa'};
+const COLORS={black:'#151515',white:'#ffffff',grey:'#9a9b9b',brown:'#8b5e3c',yellow:'#f4d21a',orange:'#ff8a1e',red:'#d9262b',green:'#2c9a4e',blue:'#4f8fd6',pink:'#f0a0b0',purple:'#6b3fa0'};
+const SIZES=[['s','Small','up to sparrow size'],['m','Medium','up to dove size'],['l','Large','bigger than a dove']];
+const sizeOf=b=>b.cm<16?'s':b.cm<=30?'m':'l';
+
+const LEVELS=[[0,'Hatchling'],[60,'Fledgling'],[200,'Spotter'],[450,'Birder'],[900,'Field expert']];
+const INT=[0,1,2,4,8,16];
+const DAY=864e5;
+
+/* ---------- drawing ---------- */
+let uid=0;
+const P=Math.PI/180;
+function sh(hex,a){let h=hex.slice(1);if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);const f=v=>Math.max(0,Math.min(255,Math.round(a<0?v*(1+a):v+(255-v)*a)));return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')}
+const r1=v=>Math.round(v*10)/10;
+function bill(x,y,p,s=1){const L=14*(p.billL||1)*s,t=3.4*(p.billT||1)*s,c=p.billC||0,col=p.bill||'#2b2b2b';const ex=x+L,ey=y+c*L*.55;
+let o=`<path d="M${r1(x-2)},${r1(y-t)} Q${r1(x+L*.55)},${r1(y-t*.5+c*L*.12)} ${r1(ex)},${r1(ey)} Q${r1(x+L*.5)},${r1(y+t*.9+c*L*.3)} ${r1(x-2)},${r1(y+t)} Z" fill="${col}"/>`;
+if(p.hook)o+=`<path d="M${r1(ex-3)},${r1(ey-1)} q4,0 2.5,5" stroke="${col}" stroke-width="${r1(2.4*s)}" fill="none" stroke-linecap="round"/>`;
+if(p.cere)o+=`<rect x="${r1(x-3)}" y="${r1(y-t-.5)}" width="${r1(4*s)}" height="${r1(t*2+1)}" rx="2" fill="${p.cere}"/>`;
+if(p.billSpot)o+=`<circle cx="${r1(x+L*.78)}" cy="${r1(y+t*.45+c*L*.3)}" r="2.1" fill="${p.billSpot}"/>`;return o}
+function eye(x,y,p,r=3.2){let o='';if(p.ring)o+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r+2.3)}" fill="${p.ring}"/>`;const e=p.eye||'#141414';o+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="${e}"/>`;if(e!=='#141414')o+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r*.45)}" fill="#141414"/>`;return o+`<circle cx="${r1(x+r*.35)}" cy="${r1(y-r*.4)}" r="${r1(r*.3)}" fill="#fff" opacity=".9"/>`}
+function ell(cx,cy,rx,ry,fill,rot=0){return `<ellipse cx="${r1(cx)}" cy="${r1(cy)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="${fill}"${rot?` transform="rotate(${rot} ${r1(cx)} ${r1(cy)})"`:''}/>`}
+function dots(cx,cy,w,h,gap,r,col){let o='';for(let y=cy-h;y<=cy+h;y+=gap)for(let x=cx-w+((y/gap)%2?gap/2:0);x<=cx+w;x+=gap)o+=`<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" fill="${col}"/>`;return o}
+function headParts(p,hx,hy,hr){let o='';
+if(p.cap)o+=ell(hx-2,hy-hr*.8,hr,hr*.6,p.cap);
+if(p.nape)o+=ell(hx-hr*.85,hy+hr*.05,hr*.55,hr*.95,p.nape);
+if(p.face)o+=ell(hx+hr*.38,hy+hr*.12,hr*.72,hr*.66,p.face);
+if(p.facedots)o+=dots(hx+hr*.35,hy+hr*.15,hr*.5,hr*.4,4,.9,p.facedots);
+if(p.throat)o+=ell(hx+hr*.5,hy+hr*.9,hr*.65,hr*.5,p.throat);
+if(p.mask)o+=ell(hx+hr*.35,hy-hr*.15,hr*.5,hr*.42,p.mask);
+if(p.faceSkin)o+=ell(hx+hr*.35,hy-hr*.15,hr*.42,hr*.36,p.faceSkin);
+if(p.facePink)o+=ell(hx+hr*.25,hy-hr*.45,hr*.42,hr*.2,p.facePink,-10);
+const ex=hx+hr*.35,ey=hy-hr*.15;
+if(p.brow)o+=`<path d="M${r1(hx-hr*.45)},${r1(ey-hr*.34)} Q${r1(ex)},${r1(ey-hr*.5)} ${r1(hx+hr*.75)},${r1(ey-hr*.32)}" stroke="${p.brow}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+if(p.cheekC)o+=`<path d="M${r1(ex-2)},${r1(ey-hr*.45)} Q${r1(ex-hr*.75)},${r1(ey+hr*.1)} ${r1(ex-hr*.2)},${r1(ey+hr*.75)}" stroke="${p.cheekC}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+if(p.stripe)o+=`<path d="M${r1(ex+hr*.1)},${r1(ey-hr*.55)} Q${r1(hx-hr*.7)},${r1(hy-hr*.1)} ${r1(hx-hr*.1)},${r1(hy+hr*1.1)}" stroke="${p.stripe}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+return o}
+function crest(p,hx,hy,hr){let o='';const h=p.crestH||1;
+if(p.crest)o+=`<path d="M${r1(hx+hr*.1)},${r1(hy-hr*.9)} L${r1(hx-hr*.8)},${r1(hy-hr*(1+.75*h))} L${r1(hx-hr*.45)},${r1(hy-hr*.9)} L${r1(hx-hr*1.25)},${r1(hy-hr*(.9+.5*h))} L${r1(hx-hr*.85)},${r1(hy-hr*.4)} Z" fill="${p.crest}"/>`;
+if(p.fan){for(let i=0;i<6;i++){const a=(-160+i*20)*P,len=hr*1.55,bx=hx-hr*.15,by=hy-hr*.55,tx=bx+Math.cos(a)*len,ty=by+Math.sin(a)*len;
+o+=`<line x1="${r1(bx)}" y1="${r1(by)}" x2="${r1(tx)}" y2="${r1(ty)}" stroke="${p.fan}" stroke-width="5.5" stroke-linecap="round"/><circle cx="${r1(tx)}" cy="${r1(ty)}" r="2.8" fill="#1a1a1a"/>`}}
+return o}
+function perch(p){const dove=p.t==='dove';
+const bx=100,by=dove?90:88,rx=dove?37:33,ry=dove?25:23,rot=dove?-14:-26;
+const hx=dove?127:128,hy=dove?63:60,hr=dove?13.5:16.5;
+const body=p.body,wing=p.wing||sh(body,-.18),head=p.head||body,under=p.under||sh(body,.45),tail=p.tail||sh(body,-.25);
+const ax=Math.cos(rot*P),ay=Math.sin(rot*P),nx=-ay,ny=ax;
+const fx=bx+ax*rx*.68,fy=by+ay*rx*.68;
+const TL=28*(p.tailL||1),ta=(p.tailA||38)*P,dx=-Math.cos(ta)*TL,dy=Math.sin(ta)*TL;
+let o=`<path d="M6,124 Q100,113 194,126" stroke="#8a6440" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M150,121 l18,-12" stroke="#8a6440" stroke-width="4" stroke-linecap="round"/>${ell(171,106,8,4,'#5f9a52',-30)}`;
+o+=`<path d="M80,90 L${r1(78+dx-3)},${r1(92+dy-4)} L${r1(85+dx+4)},${r1(104+dy+3)} L88,104 Z" fill="${tail}"/>`;
+o+=`<path d="M100,104 L97,121 M110,104 L110,121" stroke="${p.leg||'#4a4038'}" stroke-width="3" stroke-linecap="round"/>`;
+const c='c'+(++uid),cw='w'+uid;
+o+=`<clipPath id="${c}">${ell(bx,by,rx,ry,'#000',rot)}</clipPath><g clip-path="url(#${c})"><rect width="200" height="160" fill="${body}"/>`;
+o+=ell(bx+nx*ry*.7+ax*6,by+ny*ry*.7+ay*6,rx*.95,ry*.62,under,rot);
+if(p.breast)o+=ell(fx+nx*7,fy+ny*7,15,13,p.breast);
+if(p.speck)for(let i=0;i<7;i++){const t=-8+i*2.4;o+=`<circle cx="${r1(fx+nx*t+ax*(i%2?2:-1))}" cy="${r1(fy+ny*t+ay*(i%2?2:-1))}" r="1.3" fill="${p.speck}"/>`}
+if(p.band)o+=`<line x1="${r1(fx-nx*24)}" y1="${r1(fy-ny*24)}" x2="${r1(fx+nx*24)}" y2="${r1(fy+ny*24)}" stroke="${p.band}" stroke-width="${p.bandW||5}"/>`;
+if(p.vent)o+=ell(bx-ax*rx*.55+nx*ry*.55,by-ay*rx*.55+ny*ry*.55,9,6,p.vent,rot);
+const wx=bx-ax*6-nx*6,wy=by-ay*6-ny*6;
+o+=`<clipPath id="${cw}">${ell(wx,wy,rx*.72,ry*.55,'#000',rot)}</clipPath>`+ell(wx,wy,rx*.72,ry*.55,wing,rot);
+o+=`<g clip-path="url(#${cw})">`;
+if(p.wingbar){const k=p.wbx??8,s=p.wbs||1;o+=ell(wx+ax*k+nx*2,wy+ay*k+ny*2,7*s,4.5*s,p.wingbar,rot)}
+if(p.stripes)for(let i=-2;i<3;i++){const cx=wx+ax*i*6,cy=wy+ay*i*6;o+=`<line x1="${r1(cx-nx*14)}" y1="${r1(cy-ny*14)}" x2="${r1(cx+nx*14)}" y2="${r1(cy+ny*14)}" stroke="${p.stripes}" stroke-width="2.4"/>`}
+if(p.wingdots)o+=dots(wx,wy,rx*.7,ry*.5,5,1.1,p.wingdots);
+o+=`</g></g>`;
+const nkx=(hx+fx)/2-2,nky=(hy+fy)/2;
+o+=ell(nkx,nky,hr*.72,hr*.72,p.neck||head);
+o+=crest(p,hx,hy,hr);
+const ch='h'+uid;
+o+=`<clipPath id="${ch}"><circle cx="${hx}" cy="${hy}" r="${hr}"/></clipPath><g clip-path="url(#${ch})"><rect width="200" height="160" fill="${head}"/>${headParts(p,hx,hy,hr)}</g>`;
+if(p.collar)o+=`<path d="M${r1(hx-hr*1)},${r1(hy+hr*.5)} Q${r1(hx-hr*.6)},${r1(hy+hr*1.15)} ${r1(hx-hr*(p.collarW?-.2:.05))},${r1(hy+hr*(p.collarW?1.05:.98))}" stroke="${p.collar}" stroke-width="${p.collarW||3.5}" fill="none" stroke-linecap="round"/>`;
+o+=eye(hx+hr*.35,hy-hr*.15,p,dove?2.8:3.2);
+o+=bill(hx+hr*.93,hy+hr*.12,p,dove?.7:1);
+return o}
+function tall(p){const legLen=58*(p.legL||1),lt=150-legLen,bx=92,by=lt-10,nl=p.neckL||1;
+const hx=136+(nl-1)*8,hy=by-34*nl,hr=10;
+const body=p.body,wing=p.wing||sh(body,-.15),head=p.head||body,neck=p.neck||head;
+let o=ell(100,151,48,4,'rgba(0,0,0,.12)');
+o+=`<path d="M88,${r1(lt)} L86,150 M100,${r1(lt)} L104,150" stroke="${p.leg||'#333'}" stroke-width="3.2" stroke-linecap="round"/><path d="M80,150 h12 M98,150 h12" stroke="${p.leg||'#333'}" stroke-width="2.4" stroke-linecap="round"/>`;
+if(p.plumes)o+=`<path d="M64,${r1(by)} q-16,8 -22,20 M66,${r1(by+3)} q-12,10 -14,22 M68,${r1(by-2)} q-18,4 -26,14" stroke="${p.plumes}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+o+=`<path d="M64,${r1(by-4)} L48,${r1(by+6)} L66,${r1(by+8)} Z" fill="${sh(wing,-.15)}"/>`;
+o+=ell(bx,by,33,17,body,-12)+ell(bx-4,by-2,26,12,wing,-12);
+const sx=bx+24,sy=by-8,qx=bx+32+(nl-1)*4,qy=(sy+hy)/2-4;
+o+=`<path d="M${sx},${r1(sy)} Q${r1(qx)},${r1(qy)} ${r1(hx-3)},${r1(hy+4)}" stroke="${neck}" stroke-width="${nl>1?9:8}" fill="none" stroke-linecap="round"/>`;
+if(p.throatW)o+=`<path d="M${sx+4},${r1(sy-2)} Q${r1(qx+5)},${r1(qy)} ${r1(hx+2)},${r1(hy+7)}" stroke="${p.throatW}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+o+=`<circle cx="${r1(hx)}" cy="${r1(hy)}" r="${hr}" fill="${head}"/>`;
+o+=eye(hx+3,hy-2,p,2.6)+bill(hx+8.5,hy+1.5,p,.9);return o}
+function ground(p){const body=p.body,head=p.head||body;const c='c'+(++uid);
+let o=ell(100,150,52,4.5,'rgba(0,0,0,.12)');
+o+=`<path d="M92,120 L90,148 M108,120 L111,148" stroke="${p.leg||'#444'}" stroke-width="3.4" stroke-linecap="round"/><path d="M84,149 h10 M106,149 h10" stroke="${p.leg||'#444'}" stroke-width="2.4" stroke-linecap="round"/>`;
+o+=ell(58,94,14,18,sh(body,-.2),-30);
+o+=`<clipPath id="${c}">${ell(98,96,46,31,'#000',-4)}</clipPath><g clip-path="url(#${c})"><rect width="200" height="160" fill="${body}"/>`;
+if(p.spots)o+=dots(98,96,46,31,7,1.8,p.spots);
+if(p.streak)for(let y=70;y<128;y+=6)for(let x=56+(y%12?3:0);x<146;x+=7)o+=`<path d="M${x},${y} l3,-1" stroke="${p.streak}" stroke-width="1.3" stroke-linecap="round"/>`;
+o+=ell(92,88,30,14,'rgba(0,0,0,.12)',-6)+`</g>`;
+o+=`<path d="M128,80 Q142,68 146,54" stroke="${p.neck||head}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+if(p.casque)o+=`<path d="M143,41 L149,25 L155,41 Z" fill="${p.casque}"/>`;
+o+=`<circle cx="148" cy="48" r="10" fill="${head}"/>`;
+if(p.wattle)o+=ell(153,59,3,4.5,p.wattle);
+o+=eye(151,46,p,2.4)+bill(156,50,p,.75);return o}
+function swim(p){const body=p.body,head=p.head||body;const c='c'+(++uid);
+let o=ell(100,150,52,4.5,'rgba(0,0,0,.12)');
+o+=`<path d="M96,114 L94,148 M108,114 L111,148" stroke="${p.leg}" stroke-width="3.6" stroke-linecap="round"/><path d="M86,149 h12 M104,149 h12" stroke="${p.leg}" stroke-width="3" stroke-linecap="round"/>`;
+o+=`<clipPath id="${c}">${ell(96,96,47,24,'#000',-8)}</clipPath><g clip-path="url(#${c})"><rect width="200" height="160" fill="${body}"/>${ell(104,112,46,14,p.under||sh(body,.3),-8)}${ell(88,88,34,13,p.wing||sh(body,-.2),-8)}${ell(74,92,20,8,'#3a2a22',-8)}`;
+if(p.spot)o+=ell(132,100,6,6,p.spot);
+o+=`</g><path d="M128,88 Q140,72 146,48" stroke="${p.neck||head}" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="148" cy="44" r="12" fill="${head}"/>`;
+if(p.mask)o+=ell(151,43,6.5,5.5,p.mask);
+o+=eye(152,42,p,2.4)+bill(158,47,p,.95);return o}
+function gull(p){const body=p.body,head=p.head||body;
+let o=ell(104,150,48,4.5,'rgba(0,0,0,.12)');
+o+=`<path d="M100,104 L98,148 M110,104 L112,148" stroke="${p.leg}" stroke-width="3.2" stroke-linecap="round"/><path d="M91,149 h11 M106,149 h11" stroke="${p.leg}" stroke-width="2.6" stroke-linecap="round"/>`;
+o+=ell(102,90,40,19,p.under||'#fff',-10);
+o+=`<path d="M62,84 L36,98 L66,96 Z" fill="${p.tip||'#111'}"/>`;
+if(p.tip&&p.tip!==body)o+=`<circle cx="45" cy="95" r="2" fill="#fff"/>`;
+o+=ell(94,83,38,12,body,-10);
+o+=ell(127,72,11,11,head)+`<circle cx="138" cy="62" r="13.5" fill="${head}"/>`;
+o+=eye(142,59,p,2.6)+bill(150,64,p,1);return o}
+function upright(p){const body=p.body,head=p.head||body,under=p.under||'#fff';const c='c'+(++uid),cu='u'+uid,chh='h'+uid;
+const ln=p.longneck,hx=ln?116:110,hy=ln?34:46,hr=ln?13:18;
+let o='';
+if(p.ground==='rock')o+=`<path d="M10,160 Q30,138 70,142 Q110,134 150,144 Q180,140 196,160 Z" fill="#7b7a72"/><path d="M30,150 Q70,144 110,148" stroke="#93928a" stroke-width="3" fill="none"/>`;
+else o+=`<path d="M6,150 Q100,141 194,152" stroke="#8a6440" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+o+=`<path d="M92,134 L86,154 L104,154 L104,136 Z" fill="${p.tail||sh(body,-.2)}"/>`;
+o+=`<clipPath id="${c}">${ell(100,98,29,43,'#000',10)}</clipPath><g clip-path="url(#${c})"><rect width="200" height="160" fill="${body}"/>`;
+o+=`<clipPath id="${cu}">${ell(111,103,20,35,'#000',10)}</clipPath>`+ell(111,103,20,35,under,10);
+o+=`<g clip-path="url(#${cu})">`;
+if(p.belly)o+=`<rect x="80" y="108" width="60" height="50" fill="${p.belly}"/>`;
+if(p.bib)o+=ell(116,70,18,16,p.bib);
+if(p.bars)for(let y=p.belly?110:76;y<138;y+=6)o+=`<line x1="92" y1="${y}" x2="134" y2="${y-2}" stroke="${p.bars}" stroke-width="2"/>`;
+if(p.spots)o+=`<circle cx="110" cy="104" r="1.8" fill="${p.spots}"/><circle cx="117" cy="112" r="1.5" fill="${p.spots}"/><circle cx="106" cy="118" r="1.6" fill="${p.spots}"/>`;
+o+=`</g>`;
+if(p.band)o+=`<path d="M86,72 Q112,92 132,70" stroke="${p.band}" stroke-width="5" fill="none"/>`;
+o+=ell(88,100,13,32,p.wing||sh(body,-.15),10)+`</g>`;
+o+=`<path d="M96,138 L94,150 M106,138 L108,150" stroke="${p.leg||'#333'}" stroke-width="4" stroke-linecap="round"/>`;
+if(ln)o+=`<path d="M108,66 Q110,50 ${hx},${hy+6}" stroke="${body}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+o+=`<clipPath id="${chh}"><circle cx="${hx}" cy="${hy}" r="${hr}"/></clipPath><g clip-path="url(#${chh})"><rect width="200" height="160" fill="${head}"/>${headParts(p,hx,hy,hr)}</g>`;
+o+=eye(hx+hr*.35,hy-hr*.18,p,ln?2.6:3.3)+bill(hx+hr*.92,hy+hr*.15,p,ln?.95:1.1);return o}
+function owl(p){const c='c'+(++uid);
+let o=`<path d="M6,150 Q100,141 194,152" stroke="#8a6440" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+o+=`<clipPath id="${c}">${ell(100,102,32,40,'#000')}</clipPath><g clip-path="url(#${c})"><rect width="200" height="160" fill="${p.body}"/>${ell(100,110,22,32,p.under)}`;
+for(let y=88;y<140;y+=5)o+=`<line x1="80" y1="${y}" x2="120" y2="${y}" stroke="${p.bars}" stroke-width="1.4" opacity=".7"/>`;
+o+=ell(72,104,10,30,sh(p.body,-.15))+ell(128,104,10,30,sh(p.body,-.15))+`</g>`;
+o+=`<path d="M94,140 l-3,9 M100,141 v9 M106,140 l3,9" stroke="#c8b070" stroke-width="3" stroke-linecap="round"/>`;
+o+=`<path d="M78,38 L80,16 L92,32 Z M122,38 L120,16 L108,32 Z" fill="${p.head}"/><circle cx="100" cy="52" r="26" fill="${p.head}"/>`;
+o+=ell(100,55,20,17,p.face)+`<ellipse cx="100" cy="55" rx="20" ry="17" fill="none" stroke="${sh(p.head,-.35)}" stroke-width="2"/>`;
+o+=`<circle cx="91" cy="53" r="6.2" fill="${p.eye}"/><circle cx="109" cy="53" r="6.2" fill="${p.eye}"/><circle cx="91" cy="53" r="3" fill="#111"/><circle cx="109" cy="53" r="3" fill="#111"/><circle cx="92.5" cy="51.5" r="1.1" fill="#fff"/><circle cx="110.5" cy="51.5" r="1.1" fill="#fff"/><path d="M100,58 L97,64 L100,67 L103,64 Z" fill="#2a2420"/>`;return o}
+const T={perch,dove:perch,tall,ground,swim,gull,upright,owl};
+function draw(id,cls='',quiz){const b=BY[id],p=b.d,sc=p.sc||1;shown.add(id);
+if(b.img)return `<img class="bp ${cls}" src="${esc(b.img)}" alt="${quiz?'':'Photo of a '+esc(b.n)}" loading="lazy">`;
+const inner=T[p.t](p);
+return `<svg viewBox="0 0 200 160" class="${cls}" ${quiz?'aria-hidden="true"':`role="img" aria-label="Illustration of a ${esc(b.n)}"`}><g transform="translate(${r1(100-100*sc)} ${r1(150-150*sc)}) scale(${sc})">${inner}</g></svg>`}
+function pip(mood){const happy=mood==='happy';
+return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M46,100 l-2,9 M74,100 l2,9" stroke="#ff8a1e" stroke-width="4" stroke-linecap="round"/><path d="M22,62 Q8,58 10,44 Q24,48 30,58 Z" fill="#14857f"/><circle cx="60" cy="64" r="40" fill="#1fa59f"/><ellipse cx="62" cy="80" rx="27" ry="22" fill="#ffd27a"/><path d="M26,46 Q34,26 50,26 Q44,34 48,40 Z" fill="#14857f"/><path d="M96,70 Q112,74 108,90 Q98,86 92,78 Z" fill="#14857f"/>${happy?'<path d="M40,52 q7,-8 14,0 M68,52 q7,-8 14,0" stroke="#10282c" stroke-width="4" fill="none" stroke-linecap="round"/>':'<circle cx="47" cy="52" r="10" fill="#fff"/><circle cx="75" cy="52" r="10" fill="#fff"/><circle cx="49" cy="53" r="5" fill="#10282c"/><circle cx="77" cy="53" r="5" fill="#10282c"/><circle cx="51" cy="51" r="1.6" fill="#fff"/><circle cx="79" cy="51" r="1.6" fill="#fff"/>'}<path d="M55,62 L67,62 L61,71 Z" fill="#ff8a1e"/><path d="M40,72 Q61,90 82,72" stroke="#10282c" stroke-width="2" fill="none" opacity=".35"/><rect x="48" y="84" width="10" height="12" rx="3" fill="#10282c"/><rect x="64" y="84" width="10" height="12" rx="3" fill="#10282c"/><rect x="56" y="87" width="10" height="4" fill="#10282c"/>${happy?'<circle cx="38" cy="64" r="5" fill="#ff8aa0" opacity=".6"/><circle cx="86" cy="64" r="5" fill="#ff8aa0" opacity=".6"/>':''}</svg>`}
+const IC={
+flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#ff8a1e"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1-3 1 1 2 0 2-2z" fill="#ffd27a"/></svg>',
+star:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#f5b700"/></svg>',
+down:'<svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
+pin:'<svg viewBox="0 0 16 16"><path d="M8 1a5 5 0 0 0-5 5c0 4 5 9 5 9s5-5 5-9a5 5 0 0 0-5-5z" fill="currentColor"/><circle cx="8" cy="6" r="2" fill="#0d4a52"/></svg>',
+x:'<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+learn:'<svg viewBox="0 0 26 26"><path d="M4 12l9-8 9 8v10H16v-6h-6v6H4z" fill="currentColor"/></svg>',
+birds:'<svg viewBox="0 0 26 26"><path d="M4 16c3-7 9-10 15-8l4-2-2 4c1 5-3 10-9 10-3 0-6-1-8-4z" fill="currentColor"/><circle cx="17" cy="10" r="1.5" fill="var(--bg)"/></svg>',
+play:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ff8a1e"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>',
+find:'<svg viewBox="0 0 26 26"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 16l6 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
+medal:'<svg viewBox="0 0 26 26"><path d="M8 2h4l2 6-3 1zM18 2h-4l-2 6 3 1z" fill="currentColor" opacity=".6"/><circle cx="13" cy="16" r="7" fill="currentColor"/><path d="M13 12l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="var(--bg)"/></svg>',
+wave:'<svg viewBox="0 0 70 46"><g stroke="#3fa9b9" stroke-width="5" stroke-linecap="round"><path d="M6 20v6M16 12v22M26 4v38M36 14v18M46 8v30M56 16v14M66 21v4"/></g></svg>',
+eye:'<svg viewBox="0 0 16 16"><path d="M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg>',
+dumb:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ff8a1e"/><path d="M14 26a10 10 0 0 0 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 10v12M18 16l6 6 6-6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'
+};
+const BADGES=[
+{id:'first',n:'First flight',d:'Finish your first lesson',col:'#ff8a1e',g:'wing',t:()=>S.st.sessions>=1},
+{id:'perfect',n:'Sharp eyes',d:'Finish a lesson with no mistakes',col:'#12a37a',g:'eye',t:()=>S.st.perfect>=1},
+{id:'streak3',n:'Three-day perch',d:'Keep a 3-day streak',col:'#e5484d',g:'flame',t:()=>S.best>=3},
+{id:'streak7',n:'Seven-day perch',d:'Keep a 7-day streak',col:'#b3262b',g:'flame',t:()=>S.best>=7},
+{id:'duel10',n:'Look-alike slayer',d:'Win 10 look-alike duels',col:'#6b4bd6',g:'two',t:()=>S.st.duels>=10},
+{id:'call5',n:'Dawn chorus',d:'Get 5 call questions right',col:'#3fa9b9',g:'note',t:()=>S.st.calls>=5},
+{id:'xp250',n:'Busy wings',d:'Earn 250 XP',col:'#f5b700',g:'star',t:()=>S.xp>=250},
+{id:'fynbos',n:'Fynbos five',d:'Learn 5 fynbos birds',col:'#d6457c',g:'flower',t:()=>B.filter(b=>b.c.includes('fynbos')&&learned(b.id)).length>=5},
+{id:'garden10',n:'Garden guru',d:'Learn 10 garden birds',col:'#5a9a3a',g:'leaf',t:()=>B.filter(b=>b.c.includes('garden')&&learned(b.id)).length>=10},
+{id:'coast',n:'Shoreline spotter',d:'Learn every coast and sea bird in the Western Cape',col:'#1f6fb8',g:'wave',t:()=>B.filter(b=>b.c.includes('coast')&&b.g.includes('wc')).every(b=>learned(b.id))},
+{id:'raptor',n:'Raptor ranger',d:'Learn every raptor and owl in your region',col:'#7a4a2a',g:'talon',t:()=>{const r=B.filter(b=>b.c.includes('raptors')&&b.g.includes(S.region));return r.length>0&&r.every(b=>learned(b.id))}},
+{id:'life10',n:'Life lister',d:'Mark 10 birds as seen in the wild',col:'#0d4a52',g:'list',t:()=>Object.values(S.b).filter(x=>x.wild).length>=10}
+];
+const GL={wing:'<path d="M22 44c4-12 14-18 26-16l6-4-3 7c2 9-5 16-15 16-5 0-10-1-14-3z" fill="#fff"/>',eye:'<path d="M14 40s8-12 22-12 22 12 22 12-8 12-22 12-22-12-22-12z" fill="#fff"/><circle cx="36" cy="40" r="6" fill="COL"/>',flame:'<path d="M36 18c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 4-10 6-12 0 4 2 6 4 6-2-6 0-12 2-18z" fill="#fff"/>',two:'<circle cx="28" cy="40" r="9" fill="#fff"/><circle cx="46" cy="40" r="9" fill="#fff" opacity=".7"/>',note:'<path d="M30 50V26l18-4v22" stroke="#fff" stroke-width="4" fill="none"/><circle cx="26" cy="50" r="5" fill="#fff"/><circle cx="44" cy="46" r="5" fill="#fff"/>',star:'<path d="M36 20l4.8 10 11 1.2-8.2 7.4 2.4 10.8L36 44l-10 5.4 2.4-10.8-8.2-7.4 11-1.2z" fill="#fff"/>',flower:'<g fill="#fff"><circle cx="36" cy="28" r="6"/><circle cx="44" cy="36" r="6"/><circle cx="36" cy="44" r="6"/><circle cx="28" cy="36" r="6"/></g><circle cx="36" cy="36" r="4" fill="COL"/>',leaf:'<path d="M22 50c0-18 12-28 30-28 0 18-10 28-30 28z" fill="#fff"/><path d="M22 50l18-18" stroke="COL" stroke-width="2.5"/>',wave:'<path d="M18 40q6-8 12 0t12 0 12 0M18 48q6-8 12 0t12 0 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',talon:'<path d="M24 26q10 4 12 20M34 24q6 8 6 22M44 26q2 10-2 20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',list:'<path d="M24 26h24M24 36h24M24 46h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'};
+function medal(b){return `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="30" fill="${sh(b.col,-.25)}"/><circle cx="36" cy="36" r="30" fill="${b.col}"/><circle cx="36" cy="36" r="24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>${GL[b.g].replaceAll('COL',b.col)}</svg>`}
+
+
+/* ---------- real photos and calls (Wikimedia Commons, free licences only) ---------- */
+const WIKI='https://en.wikipedia.org/w/api.php',COMMONS='https://commons.wikimedia.org/w/api.php',MKEY='birdy-media-v1';
+let MED={};try{MED=JSON.parse(localStorage.getItem(MKEY)||'{}')}catch(e){}
+const FREE=l=>/^(cc[ -]|cc0|public domain|pd)/i.test(String(l||'').trim());
+function plain(h){const d=document.createElement('div');d.innerHTML=String(h||'');return (d.textContent||'').replace(/\s+/g,' ').trim()}
+async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function fileInfo(title,audio){
+ const u=`${COMMONS}?action=query&format=json&origin=*&titles=${encodeURIComponent(title)}&prop=imageinfo${audio?'|videoinfo':''}&iiprop=url|extmetadata&iiurlwidth=800${audio?'&viprop=derivatives':''}`;
+ const d=await getJ(u);const pg=Object.values(d.query?.pages||{})[0]||{};const ii=pg.imageinfo?.[0];if(!ii)return null;
+ const m=ii.extmetadata||{},lic=m.LicenseShortName?.value;if(!FREE(lic))return null;
+ let url=ii.thumburl||ii.url;
+ if(audio){const der=pg.videoinfo?.[0]?.derivatives||[];const mp3=der.find(x=>/mpeg|mp3/i.test(x.type||'')||/\.mp3$/i.test(x.src||''));url=mp3?.src||(/\.(mp3|m4a|wav)$/i.test(ii.url)?ii.url:null);if(!url)return null}
+ return {url,cr:`${plain(m.Artist?.value).slice(0,80)||'Unknown author'} (${lic})`}}
+async function findPhoto(b){const d=await getJ(`${WIKI}?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=name&titles=${encodeURIComponent(b.s)}`);
+ const name=Object.values(d.query?.pages||{})[0]?.pageimage;return name?fileInfo('File:'+name,false):null}
+async function findCall(b){const d=await getJ(`${COMMONS}?action=query&format=json&origin=*&list=search&srnamespace=6&srlimit=6&srsearch=${encodeURIComponent('"'+b.s+'" filetype:audio')}`);
+ for(const r of d.query?.search||[]){try{const f=await fileInfo(r.title,true);if(f)return f}catch(e){}}return null}
+function applyMedia(id){const m=MED[id],b=BY[id];if(!m||!m.ok||!b)return;b.img=m.img||b.img;b.aud=m.aud||b.aud;
+ b.cr=[m.icr&&'Photo: '+m.icr,m.acr&&'Call: '+m.acr].filter(Boolean).join('. ')+(m.icr||m.acr?'. From Wikimedia Commons.':'')}
+function saveMed(){try{localStorage.setItem(MKEY,JSON.stringify(MED))}catch(e){}}
+const pending=new Map();
+function loadMedia(id){const m=MED[id];if(m&&(m.ok||Date.now()-m.t<DAY))return Promise.resolve(m);if(!navigator.onLine)return Promise.resolve(null);
+ if(pending.has(id))return pending.get(id);const b=BY[id];
+ const p=Promise.all([findPhoto(b).catch(()=>null),findCall(b).catch(()=>null)]).then(([ph,ca])=>{
+  MED[id]=ph||ca?{ok:1,t:Date.now(),img:ph?.url,icr:ph?.cr,aud:ca?.url,acr:ca?.cr}:{ok:0,t:Date.now()};saveMed();applyMedia(id);pending.delete(id);return MED[id]});
+ pending.set(id,p);return p}
+let shown=new Set(),reT;
+function queueMedia(){const ids=[...shown].filter(id=>!MED[id]||(!MED[id].ok&&Date.now()-MED[id].t>DAY));shown=new Set();if(!ids.length)return;
+ let i=0;const run=()=>{if(i>=ids.length)return Promise.resolve();const id=ids[i++];return loadMedia(id).then(m=>{if(m&&m.ok)softRender()}).then(run)};run();run();run()}
+function softRender(){clearTimeout(reT);reT=setTimeout(()=>{if(document.activeElement?.id==='lq'){const r=document.getElementById('lr');if(r)r.innerHTML=libResults()}else if(!(view==='lesson'&&L&&L.checked))render()},400)}
+let player=null;
+async function playCall(id){const b=BY[id];if(!b.aud)return;try{
+ let blob=null;if('caches' in window){const c=await caches.open('birdy-media');let hit=await c.match(b.aud);if(!hit&&navigator.onLine){const r=await fetch(b.aud,{mode:'cors'});if(r.ok){await c.put(b.aud,r.clone());hit=r}}if(hit)blob=await hit.blob()}
+ if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(blob?URL.createObjectURL(blob):b.aud);await player.play()}catch(e){toast(navigator.onLine?'This call could not play':'Save birds for offline to hear calls without signal')}}
+async function saveOffline(list){if(!navigator.onLine){toast('Connect to the internet to save birds');return}
+ let n=0;for(const b of list){try{const m=await loadMedia(b.id);if(m&&m.ok){if(m.img)await fetch(m.img,{mode:'no-cors'}).catch(()=>{});if(m.aud&&'caches' in window){const c=await caches.open('birdy-media');if(!await c.match(m.aud)){const r=await fetch(m.aud,{mode:'cors'});if(r.ok)await c.put(m.aud,r)}}}}catch(e){}
+ n++;if(n%5===0||n===list.length)toast(`Saved ${n} of ${list.length} birds for offline`)}
+ S.offline=(S.offline||0)+list.length;save();render()}
+let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(view==='me')render()});
+Object.keys(MED).forEach(applyMedia);
+
+/* ---------- state ---------- */
+const KEY='birdy-v1';
+function fresh(){return {region:'wc',cat:'all',xp:0,day:'',dayXp:0,goal:30,streak:0,last:'',best:0,b:{},u:{},badges:{},st:{sessions:0,duels:0,calls:0,perfect:0},sound:true}}
+let S=fresh(),L=null,view='home',sheet=null,bfil='all',resetArm=false;
+let lib={q:'',size:'',cols:[],cat:'all',reg:'',rar:0};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pad=n=>String(n).padStart(2,'0');
+function dstr(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+const today=()=>dstr(new Date());
+const yday=()=>{const d=new Date();return dstr(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1))};
+function bs(id){return S.b[id]||(S.b[id]={s:0,due:0,seen:0,wild:0,ok:0,no:0})}
+const learned=id=>(S.b[id]?.s||0)>=2;
+function streakNow(){return (S.last===today()||S.last===yday())?S.streak:0}
+function dayXp(){return S.day===today()?S.dayXp:0}
+function level(){let i=0;LEVELS.forEach((l,k)=>{if(S.xp>=l[0])i=k});return i}
+function regionPool(){return B.filter(b=>b.g.includes(S.region)).sort((a,b)=>a.r-b.r)}
+function pool(){return regionPool().filter(b=>S.cat==='all'||b.c.includes(S.cat))}
+const catName=id=>CATS.find(c=>c.id===id).n;
+const regName=id=>REGIONS.find(r=>r.id===id).n;
+function units(){const p=pool(),out=[],count={};let prev=[];
+for(let i=0;i<p.length;i+=4){const birds=p.slice(i,i+4);const tally={};birds.forEach(b=>b.c.forEach(c=>tally[c]=(tally[c]||0)+1));
+const main=S.cat!=='all'?S.cat:Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0];count[main]=(count[main]||0)+1;
+const key=birds.map(b=>b.id).join('|');out.push({type:'unit',key,birds,title:`${catName(main)} ${count[main]}`});prev=prev.concat(birds);
+if(out.filter(u=>u.type==='unit').length%3===0&&i+4<p.length)out.push({type:'cp',key:'cp:'+key,birds:prev.slice(),title:'Checkpoint'})}
+let open=true;out.forEach(u=>{u.lv=S.u[u.key]||0;u.open=open;if(!(u.lv>=1))open=false});return out}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- lesson builder ---------- */
+function distract(b,rp,n=3){const cands=rp.filter(x=>x.id!==b.id);
+const score=x=>(x.id===b.alike?6:0)+(x.c.some(c=>b.c.includes(c))?2:0)+(x.d.t===b.d.t?2:0)+Math.random()*2.5;
+return cands.map(x=>[score(x),x]).sort((p,q)=>q[0]-p[0]).slice(0,n).map(p=>p[1].id)}
+function makeQ(b,k,rp){const ids=rp.map(x=>x.id);
+const opts=()=>shuffle([b.id,...distract(b,rp)]);
+if(k==='duel'){return {k,id:b.id,ans:b.id,opts:shuffle([b.id,b.alike])}}
+if(k==='spot')return {k,id:b.id,ans:b.id,opts:opts()};
+if(k==='clue')return {k,id:b.id,ans:b.id,opts:opts()};
+if(k==='call')return {k,id:b.id,ans:b.id,opts:opts()};
+return {k:'name',id:b.id,ans:b.id,opts:opts()}}
+function kinds(b,rp,nth){const st=bs(b.id).s,ks=[];const hasAlike=b.alike&&rp.some(x=>x.id===b.alike);
+if(nth===0&&st<1)return ['name'];
+ks.push('spot','clue');if(st>=1)ks.push('name');if(b.call)ks.push('call');if(hasAlike)ks.push('duel');return ks}
+function buildLesson(mode,unit){const rp=regionPool(),now=Date.now();
+let picks=[];
+if(mode==='unit'){const tgt=unit.birds;tgt.forEach(b=>picks.push(b,b));
+const known=rp.filter(b=>bs(b.id).seen&&!tgt.includes(b));const due=known.filter(b=>bs(b.id).due<=now).sort((a,b)=>bs(a.id).s-bs(b.id).s);
+shuffle(due.slice(0,4)).slice(0,10-picks.length>2?2:10-picks.length).forEach(b=>picks.push(b));
+while(picks.length<10)picks.push(pick(tgt))}
+else{const src=mode==='cp'?unit.birds:rp.filter(b=>bs(b.id).seen);
+const ranked=shuffle(src).sort((a,b)=>(bs(a.id).due<=now?0:1)-(bs(b.id).due<=now?0:1)||bs(a.id).s-bs(b.id).s);
+picks=ranked.slice(0,10);while(picks.length<10)picks.push(pick(src))}
+const nth={};let qs=picks.map(b=>{const n=nth[b.id]=(nth[b.id]??-1)+1;return makeQ(b,pick(kinds(b,rp,n)),rp)});
+// make sure there is a duel and a call when possible
+if(!qs.some(q=>q.k==='duel')){const i=qs.findIndex(q=>{const b=BY[q.id];return q.k!=='name'&&b.alike&&rp.some(x=>x.id===b.alike)});if(i>=0)qs[i]=makeQ(BY[qs[i].id],'duel',rp)}
+if(!qs.some(q=>q.k==='call')){const i=qs.findIndex(q=>q.k!=='name'&&BY[q.id].call);if(i>=0)qs[i]=makeQ(BY[qs[i].id],'call',rp)}
+// interleave: shuffle, keep each bird's first question easy, avoid back-to-back repeats
+qs=shuffle(qs);
+for(let t=0;t<30;t++){let bad=false;for(let i=1;i<qs.length;i++)if(qs[i].id===qs[i-1].id){const j=Math.floor(Math.random()*qs.length);[qs[i],qs[j]]=[qs[j],qs[i]];bad=true}if(!bad)break}
+const firstSeen={};qs.forEach((q,i)=>{if(firstSeen[q.id]===undefined)firstSeen[q.id]=i});
+Object.entries(firstSeen).forEach(([id,i])=>{if(bs(id).s<1&&qs[i].k!=='name'){const j=qs.findIndex((q,k)=>k>i&&q.id===id&&q.k==='name');if(j>=0)[qs[i],qs[j]]=[qs[j],qs[i]];else qs[i]=makeQ(BY[id],'name',rp)}});
+// intro cards before birds never met
+const out=[];const intro=new Set();qs.forEach(q=>{if(!bs(q.id).seen&&!intro.has(q.id)){intro.add(q.id);out.push({k:'intro',id:q.id})}out.push(q)});
+return {mode,key:unit?unit.key:'practice',title:unit?unit.title:'Practice',qs:out,total:out.filter(q=>q.k!=='intro').length,i:0,sel:null,checked:false,ok:0,bad:0,xp:0,combo:0,bestCombo:0,start:now,again:0,nb:[]}}
+
+/* ---------- sound ---------- */
+let ac=null;
+function tone(ok){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+(ok?[[880,0],[1320,.09]]:[[220,0],[180,.12]]).forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}}
+
+/* ---------- views ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function botd(){const p=regionPool();let h=0;for(const ch of today()+S.region)h=(h*31+ch.charCodeAt(0))>>>0;return p[h%p.length]}
+function top(){return `<header class="top"><div class="brand">${pip()}Birdy</div><div class="stat" title="Day streak">${IC.flame}${streakNow()}</div><div class="stat" title="Total XP">${IC.star}${S.xp}</div></header>`}
+function nav(){const t=[['home','Learn',IC.learn],['lib','Library',IC.find],['birds','My birds',IC.birds],['me','Badges',IC.medal]];return `<nav class="nav">${t.map(([v,n,i])=>`<button data-act="nav" data-v="${v}" class="${view===v?'on':''}" aria-current="${view===v}">${i}${n}</button>`).join('')}</nav>`}
+function home(){const us=units(),b=botd(),dx=dayXp(),pct=Math.min(100,dx/S.goal*100);
+const dueN=regionPool().filter(x=>bs(x.id).seen&&bs(x.id).due<=Date.now()).length;
+let html=`<section class="hero"><button class="chip" data-act="picker">${IC.pin}${esc(regName(S.region))} · ${esc(catName(S.cat))}${IC.down}</button>
+<div class="goal"><span>Daily goal</span><div class="gbar"><i style="width:${pct}%"></i></div><span>${dx} / ${S.goal} XP</span></div>
+<button class="botd" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><small>Bird of the day</small><b>${esc(b.n)}</b><span>${esc(b.m[0])}</span></div></button></section>
+<button class="prac" data-act="practice">${IC.dumb}<div><b>Practise</b><span>${dueN?`${dueN} bird${dueN>1?'s are':' is'} due for review`:'Review the birds you have met'}</span></div></button><div class="path">`;
+let ui=0,curSet=false;
+us.forEach((u,i)=>{if(u.type==='unit'&&ui%3===0){const sec=Math.floor(ui/3)+1;html+=`<div class="sec"><h3>Section ${sec}</h3><p>${sec===1?'Birds you are likely to see this week':'Building your list, commonest first'}</p></div>`}
+const cur=u.open&&!(u.lv>=1)&&!curSet;if(cur)curSet=true;
+const cls=u.type==='cp'?'cp ':'';const st=u.lv>=1?'done':u.open?'':'lock';
+const side=(u.type==='unit'?ui:ui)%2?'r':'';
+const names=u.type==='cp'?`Mixed quiz on all ${u.birds.length} birds so far`:u.birds.map(x=>x.n).join(', ');
+html+=`<div class="row ${side}"><button class="node ${cls}${st}" data-act="unit" data-i="${i}" aria-label="${esc(u.title)}">${cur?'<span class="go">Start</span>':''}${u.type==='cp'?pip(u.lv>=1?'happy':''):draw(u.birds[0].id)}</button><div class="lbl"><b>${esc(u.title)}</b><span>${esc(names)}</span>${u.type==='unit'?`<div class="crown">${[1,2,3].map(k=>`<i class="${u.lv>=k?'on':''}"></i>`).join('')}</div>`:''}</div></div>`;
+if(u.type==='unit')ui++});
+if(!us.length)html+=`<div class="sec"><h3>No birds here yet</h3><p>Try another group, or All birds.</p></div>`;
+return top()+`<main>${html}</div></main>`+nav()}
+function birdsView(){const p=regionPool().filter(b=>bfil==='all'||b.c.includes(bfil));const ln=regionPool().filter(b=>learned(b.id)).length;
+return top()+`<main><div class="ph"><h1>Your birds</h1><p>${ln} of ${regionPool().length} learned in ${esc(regName(S.region))}. Tap a bird for its field marks.</p></div>
+<div class="fil">${CATS.map(c=>`<button data-act="bfil" data-c="${c.id}" class="${bfil===c.id?'on':''}">${c.n}</button>`).join('')}</div>
+<div class="grid">${p.map(b=>{const s=bs(b.id);return `<button class="bc" data-act="bird" data-id="${b.id}"><div class="pv">${draw(b.id)}</div><b>${esc(b.n)}</b><div class="meter">${[1,2,3,4,5].map(k=>`<i class="${s.s>=k?'on':''}"></i>`).join('')}</div>${s.wild?'<em>Seen in the wild</em>':''}</button>`}).join('')}</div></main>`+nav()}
+
+function libList(){const reg=lib.reg||S.region,q=lib.q.trim().toLowerCase();
+let l=B.filter(b=>(reg==='za'||b.g.includes(reg))&&(lib.cat==='all'||b.c.includes(lib.cat))&&(!lib.size||sizeOf(b)===lib.size)&&(!lib.rar||(lib.rar===1?b.rar<=2:b.rar>=3)));
+if(q)l=l.filter(b=>(b.n+' '+b.s+' '+b.m.join(' ')+' '+(b.call||'')+' '+b.k.join(' ')+' '+b.dist).toLowerCase().includes(q));
+const sc=b=>lib.cols.filter(c=>b.k.includes(c)).length;
+if(lib.cols.length)l=l.filter(b=>sc(b)>0);
+return l.sort((a,b)=>sc(b)-sc(a)||a.r-b.r)}
+function libResults(){const l=libList();
+return `<p class="cnt">${l.length} bird${l.length===1?'':'s'}${lib.cols.length?', best matches first':''}</p>`+(l.length?l.map(b=>`<div class="lirow"><button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span>${esc(b.m[0])}; ${esc(b.m[1].charAt(0).toLowerCase()+b.m[1].slice(1))}</span><div class="pills"><i class="r${b.rar}">${RAR[b.rar]}</i>${b.end?`<i>Endemic</i>`:''}${b.iucn!=='LC'?`<i class="th">${IUCN[b.iucn]}</i>`:''}</div></div></button>${b.aud?`<button class="play" data-act="play" data-id="${b.id}" aria-label="Play the call of the ${esc(b.n)}">${IC.play}</button>`:''}</div>`).join(''):`<p class="note">No birds match. Try fewer colours or a wider area.</p>`)}
+function libView(){const reg=lib.reg||S.region;
+return top()+`<main class="lib"><div class="ph"><h1>Field library</h1><p>Search, or pick what you saw to narrow it down.</p></div>
+<div style="padding:8px 16px 0"><input id="lq" type="search" value="${esc(lib.q)}" placeholder="Name, colour, call or place" autocomplete="off" aria-label="Search birds"></div>
+<div style="padding:0 16px"><h4>Area</h4><div class="cats">${[{id:'za',n:'All South Africa'},...REGIONS].map(r=>`<button data-act="lreg" data-r="${r.id}" class="${reg===r.id?'on':''}" aria-pressed="${reg===r.id}">${r.n}</button>`).join('')}</div>
+<h4>Size</h4><div class="cats"><button data-act="lsize" data-s="" class="${lib.size?'':'on'}">Any</button>${SIZES.map(([k,n,d])=>`<button data-act="lsize" data-s="${k}" class="${lib.size===k?'on':''}" title="${d}">${n}, ${d}</button>`).join('')}</div>
+<h4>Colours you saw</h4><div class="sw">${Object.entries(COLORS).map(([k,c])=>`<button data-act="lcol" data-c="${k}" class="${lib.cols.includes(k)?'on':''}" aria-pressed="${lib.cols.includes(k)}"><i style="background:${c}"></i>${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+<h4>Where you saw it</h4><div class="cats">${CATS.map(c=>`<button data-act="lcat" data-c="${c.id}" class="${lib.cat===c.id?'on':''}">${c.n}</button>`).join('')}</div>
+<h4>How often seen</h4><div class="cats">${[[0,'Any'],[1,'Common birds'],[2,'Less common and rare']].map(([v,n])=>`<button data-act="lrar" data-v="${v}" class="${lib.rar===v?'on':''}">${n}</button>`).join('')}</div>
+${lib.q||lib.size||lib.cols.length||lib.cat!=='all'||lib.rar?`<button class="lnk" data-act="lclear">Clear all</button>`:''}</div>
+<div style="padding:4px 16px 0"><button class="btn s" data-act="offline">Save these birds for use without signal</button></div><div class="lr" id="lr">${libResults()}</div></main>`+nav()}
+function meView(){const li=level(),nx=LEVELS[li+1],lo=LEVELS[li][0],pct=nx?Math.round((S.xp-lo)/(nx[0]-lo)*100):100;
+const ln=B.filter(b=>learned(b.id)).length;
+return top()+`<main><div class="lv">${pip('happy')}<div style="flex:1"><h2>${LEVELS[li][1]}</h2><p>${nx?`${nx[0]-S.xp} XP to ${nx[1]}`:'Top level reached'}</p><div class="gbar"><i style="width:${pct}%"></i></div></div></div>
+<div class="nums"><div><b>${ln}</b><span>birds learned</span></div><div><b>${S.st.sessions}</b><span>lessons</span></div><div><b>${S.best}</b><span>best streak</span></div></div>
+<div class="ph"><h1 style="font-size:26px">Badges</h1></div>
+<div class="badges">${BADGES.map(b=>`<div class="bd ${S.badges[b.id]?'':'off'}">${medal(b)}<b>${esc(b.n)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
+<div class="note" style="margin:4px 16px 12px">${installEv?`<button class="btn" data-act="install">Install Birdy</button>`:matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Birdy is installed on this phone.':'<b>Put Birdy on your Home Screen.</b> On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome and tap Install app in the menu.'}</div>
+<details class="about"><summary>About Birdy</summary><p>The birds are Birdy's own drawings, made to show colour patches and bill shapes. When you're online, Birdy fetches real photos and call recordings with free licences from Wikimedia Commons and shows each author's credit; until then, or when a bird has none, the drawing and the call phrase stand in. Range, how often seen and conservation status are Birdy's own short summaries, to be checked against open atlas data; nothing is copied from printed field guides.</p><p>Progress and saved birds stay on this phone only.</p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
+function qview(){const q=L.qs[L.i],b=BY[q.id],done=L.qs.slice(0,L.i).filter(x=>x.k!=='intro').length,pct=Math.round(done/L.total*100);
+let body='',foot='';
+const opt=(id,i,inner,cls='')=>{let st='';if(L.checked){if(id===q.ans)st='ok';else if(id===L.sel)st='bad'}else if(id===L.sel)st='sel';
+return `<button class="opt ${cls} ${st}" data-act="sel" data-id="${id}" ${L.checked?'disabled':''} aria-pressed="${id===L.sel}">${inner}</button>`};
+if(q.k==='intro'){body=`<div class="q intro"><span class="new">New bird</span><div class="pic">${draw(b.id)}</div><h2>${esc(b.n)}</h2><i>${esc(b.s)} · about ${b.cm} cm</i><div class="marks">${b.m.map(m=>`<span>${esc(m)}</span>`).join('')}</div>${b.call?`<p class="note">Call: ${esc(b.call)}</p>`:''}</div>`;
+foot=`<div class="foot"><button class="btn" data-act="next">Got it</button></div>`}
+else{const tagt={name:'Name the bird',spot:'Spot the bird',clue:'Field marks',call:'Call match',duel:'Look-alike duel'}[q.k];
+let h='',inner='';
+if(q.k==='name'){h='What bird is this?';inner=`<div class="pic">${draw(b.id,'',1)}</div><div class="opts">${q.opts.map((id,i)=>opt(id,i,`<span class="k">${i+1}</span>${esc(BY[id].n)}`)).join('')}</div>`}
+if(q.k==='spot'){h=`Which one is the ${esc(b.n)}?`;inner=`<div class="opts tiles">${q.opts.map((id,i)=>opt(id,i,draw(id,'',1)+(L.checked?`<small>${esc(BY[id].n)}</small>`:''),'tile')).join('')}</div>`}
+if(q.k==='clue'){h='Which bird matches these clues?';inner=`<ul class="clues">${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul><div class="opts">${q.opts.map((id,i)=>opt(id,i,`<span class="k">${i+1}</span>${esc(BY[id].n)}`)).join('')}</div>`}
+if(q.k==='call'){h='Which bird calls like this?';inner=`<div class="callc">${IC.wave}<div><q>${esc(b.call.replace(/^"|"$/g,''))}</q><small>Real recordings come in the next version.</small></div></div><div class="opts">${q.opts.map((id,i)=>opt(id,i,`<span class="k">${i+1}</span>${esc(BY[id].n)}`)).join('')}</div>`}
+if(q.k==='duel'){h=`Tap the ${esc(b.n)}`;inner=`<div class="opts tiles">${q.opts.map((id,i)=>opt(id,i,draw(id,'',1)+(L.checked?`<small>${esc(BY[id].n)}</small>`:''),'tile')).join('')}</div>`}
+body=`<div class="q"><span class="tag">${tagt}</span><h2 class="qh">${h}</h2>${inner}</div>`;
+if(!L.checked)foot=`<div class="foot"><button class="btn g" data-act="check" ${L.sel?'':'disabled'}>Check</button></div>`;
+else{const right=L.sel===q.ans;const picked=BY[L.sel];
+let msg='';if(right){msg=q.k==='duel'||(b.split&&Math.random()<.5)?(b.split||b.f):b.f}
+else{msg=(picked&&b.split&&picked.id===b.alike)?b.split:`Look for: ${b.m[0].toLowerCase()}.`}
+const cmp=!right&&picked?`<div class="cmp"><div>${draw(picked.id)}You picked: ${esc(picked.n)}</div><div>${draw(b.id)}Answer: ${esc(b.n)}</div></div>`:'';
+foot=`<div class="foot ${right?'ok':'bad'}"><div class="fb"><h3>${right?pick(['Nice spotting!','Spot on!','Sharp eyes!','Lekker!']):`Not quite: it's the ${esc(b.n)}`}</h3><p>${esc(msg)}</p>${cmp}</div><button class="btn ${right?'g':'r'}" data-act="next">Continue</button></div>`}}
+return `<div class="lesson"><div class="lt"><button class="x" data-act="quit" aria-label="Leave lesson">${IC.x}</button><div class="bar"><i style="width:${pct}%"></i></div><span class="combo">${L.combo>=3?L.combo+' in a row':''}</span></div>${body}${foot}</div>`}
+function endView(){const acc=Math.round(L.ok/Math.max(1,L.ok+L.bad)*100),secs=Math.round((L.end-L.start)/1000),mm=Math.floor(secs/60),ss=pad(secs%60);
+return `<div class="end">${pip('happy')}<h1>${acc===100?'Perfect lesson!':'Lesson complete!'}</h1><p>${esc(L.title)}${streakNow()>1?` · ${streakNow()}-day streak`:streakNow()===1?' · streak started':''}</p>
+<div class="tiles3"><div style="border-color:#f5b700"><span style="background:#f5b700">XP earned</span><b>${L.xp}</b></div><div style="border-color:#12a37a"><span style="background:#12a37a">Accuracy</span><b>${acc}%</b></div><div style="border-color:#3fa9b9"><span style="background:#3fa9b9">Time</span><b>${mm}:${ss}</b></div></div>
+${L.nb.length?`<h3>New badge${L.nb.length>1?'s':''}</h3><div class="nb">${L.nb.map(id=>{const b=BADGES.find(x=>x.id===id);return `<div>${medal(b)}<b>${esc(b.n)}</b></div>`}).join('')}</div>`:''}
+<div style="flex:1"></div><button class="btn" data-act="home">Continue</button></div>`}
+function sheetView(){if(!sheet)return '';let inner='';
+if(sheet.t==='picker'){inner=`<h2>Where are you birding?</h2>
+<button class="opt place" data-act="near"><span>Near me</span><small>Use my location to pick the birds around me</small></button>${sheet.near?`<p class="note">Location isn't available in this preview. In the full app, Birdy picks your area from your phone's location. Choose a region below for now.</p>`:''}
+<h4>South Africa</h4>${REGIONS.map(r=>`<button class="opt place ${S.region===r.id?'sel':''}" data-act="region" data-r="${r.id}" aria-pressed="${S.region===r.id}"><span>${r.n}</span><small>${r.d} · ${B.filter(b=>b.g.includes(r.id)).length} birds</small></button>`).join('')}
+<p class="soon">Coming later: ${SOON.join(', ')}.</p>
+<h2 style="font-size:22px">What do you want to learn?</h2><div class="cats">${CATS.map(c=>`<button data-act="cat" data-c="${c.id}" class="${S.cat===c.id?'on':''}" aria-pressed="${S.cat===c.id}">${c.n}</button>`).join('')}</div>
+<button class="btn" data-act="close">Done</button>`}
+if(sheet.t==='unit'){const u=units()[sheet.i];
+inner=`<h2>${esc(u.title)}</h2>${u.open?'':`<p class="note">Finish the step before this one to unlock it.</p>`}
+${u.type==='cp'?`<p>A mixed quiz on all ${u.birds.length} birds you have learned so far, with look-alikes and calls.</p>`:u.birds.map(b=>`<div class="mini">${draw(b.id)}<div><b>${esc(b.n)}</b><br><span style="color:var(--mute);font-size:14px">${esc(b.m[0])}</span></div></div>`).join('')}
+${u.open?`<button class="btn" data-act="start" data-i="${sheet.i}">${u.lv>=1?'Practise again':'Start lesson'} · +${u.type==='cp'?150:100} XP max</button>`:''}<button class="btn s" data-act="close">Close</button>`}
+if(sheet.t==='bird'){const b=BY[sheet.id],s=bs(b.id),al=b.alike&&BY[b.alike];
+inner=`<div class="det" style="display:flex;flex-direction:column;gap:12px"><div class="pic">${draw(b.id)}</div><div><h2>${esc(b.n)}</h2><i style="color:var(--mute)">${esc(b.s)}</i></div>
+<div class="meter">${[1,2,3,4,5].map(k=>`<i class="${s.s>=k?'on':''}"></i>`).join('')}</div>
+<div class="pills"><i class="r${b.rar}">${RAR[b.rar]}</i>${b.end?`<i>${ENDN[b.end]}</i>`:''}<i class="${b.iucn!=='LC'?'th':''}">${IUCN[b.iucn]}</i></div>
+<dl><dt>Size</dt><dd>About ${b.cm} cm</dd><dt>Habitat</dt><dd>${esc(b.h)}</dd><dt>Range</dt><dd>${esc(b.dist)}</dd>${b.call?`<dt>Call</dt><dd>${esc(b.call)}</dd>`:''}</dl>
+${b.aud?`<button class="btn s" data-act="play" data-id="${b.id}">Play the call</button>`:''}${b.cr?`<p style="font-size:13px;color:var(--mute)">${esc(b.cr)}</p>`:''}
+<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div><p>${esc(b.f)}</p>
+${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with ${esc(al.n)}.</b> ${esc(b.split)}</p></div>`:''}
+<button class="btn ${s.wild?'s':'g'}" data-act="wild" data-id="${b.id}">${s.wild?'Seen in the wild ✓ (tap to undo)':'I have seen this bird'}</button>
+<p style="font-size:13px;color:var(--mute)">${b.img?'':'Illustration for learning, not a photo. '}How often seen and range are a rough guide for now, written by Birdy; they will be checked against atlas data.</p><button class="btn s" data-act="close">Close</button></div>`}
+return `<div class="sbg" data-act="bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div></div>`}
+let toastT;
+function toast(msg){clearTimeout(toastT);document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);toastT=setTimeout(()=>d.remove(),1800)}
+function render(){const app=document.getElementById('app');let h;
+if(view==='lesson')h=qview();else if(view==='end')h=endView();else if(view==='birds')h=birdsView();else if(view==='me')h=meView();else if(view==='lib')h=libView();else h=home();
+const sc=sheet?document.querySelector('.sheet')?.scrollTop:0;
+const y=window.scrollY||0;app.innerHTML=h+sheetView();queueMedia();if(view==='lib'&&!sheet&&y)window.scrollTo(0,y);
+if(sheet&&sc)document.querySelector('.sheet').scrollTop=sc;
+snap()}
+
+/* ---------- actions ---------- */
+function startLesson(mode,unit){L=buildLesson(mode,unit);if(!L.qs.length){toast('No birds to practise yet');L=null;return}view='lesson';sheet=null;window.scrollTo(0,0);render()}
+function check(){const q=L.qs[L.i];if(!L.sel||L.checked)return;L.checked=true;const ok=L.sel===q.ans,s=bs(q.id),now=Date.now();
+if(ok){L.ok++;L.combo++;L.bestCombo=Math.max(L.bestCombo,L.combo);const x=q.k==='duel'?15:10;L.xp+=x;s.s=Math.min(5,s.s+1);s.due=now+INT[s.s]*DAY;s.ok++;
+if(q.k==='duel')S.st.duels++;if(q.k==='call')S.st.calls++;if(L.combo===3||L.combo===5||L.combo===8)setTimeout(()=>toast(`${L.combo} in a row!`),50)}
+else{L.bad++;L.combo=0;s.s=Math.max(0,s.s-1);s.due=now;s.no++;
+if(L.again<3&&!q.again){L.again++;const rp=regionPool();const nq=makeQ(BY[q.id],q.k==='intro'?'name':q.k,rp);nq.again=1;L.qs.push(nq);L.total++}}
+tone(ok);save();render()}
+function next(){const q=L.qs[L.i];if(q.k==='intro'){bs(q.id).seen=1}L.i++;L.sel=null;L.checked=false;
+if(L.i>=L.qs.length)return finish();render();window.scrollTo(0,0)}
+function finish(){L.end=Date.now();const t=today();
+if(L.bad===0){L.xp+=20;S.st.perfect++}
+if(S.day!==t){S.day=t;S.dayXp=0}S.dayXp+=L.xp;S.xp+=L.xp;
+if(S.last!==t){S.streak=S.last===yday()?S.streak+1:1;S.last=t}S.best=Math.max(S.best,S.streak);
+S.st.sessions++;if(L.mode!=='practice')S.u[L.key]=Math.min(3,(S.u[L.key]||0)+1);
+BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t()){S.badges[b.id]=t;L.nb.push(b.id)}});
+save();view='end';render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+if(a==='bg'){if(e.target===el){sheet=null;render()}return}
+if(a!=='reset')resetArm=false;
+switch(a){
+case 'nav':view=el.dataset.v;sheet=null;render();window.scrollTo(0,0);break;
+case 'picker':sheet={t:'picker'};render();break;
+case 'near':sheet.near=1;render();break;
+case 'region':S.region=el.dataset.r;save();render();break;
+case 'cat':S.cat=el.dataset.c;save();render();break;
+case 'close':sheet=null;render();break;
+case 'bird':sheet={t:'bird',id:el.dataset.id};render();break;
+case 'unit':sheet={t:'unit',i:+el.dataset.i};render();break;
+case 'start':{const u=units()[+el.dataset.i];startLesson(u.type==='cp'?'cp':'unit',u);break}
+case 'practice':{if(!regionPool().some(b=>bs(b.id).seen)){toast('Finish your first lesson to unlock practice');break}startLesson('practice',null);break}
+case 'sel':if(!L.checked){L.sel=el.dataset.id;render()}break;
+case 'check':check();break;
+case 'next':next();break;
+case 'quit':L=null;view='home';render();break;
+case 'home':L=null;view='home';render();window.scrollTo(0,0);break;
+case 'bfil':bfil=el.dataset.c;render();break;
+case 'lreg':lib.reg=el.dataset.r;render();break;
+case 'lsize':lib.size=el.dataset.s;render();break;
+case 'lcol':{const c=el.dataset.c;lib.cols=lib.cols.includes(c)?lib.cols.filter(x=>x!==c):lib.cols.concat(c);render();break}
+case 'lcat':lib.cat=el.dataset.c;render();break;
+case 'lrar':lib.rar=+el.dataset.v;render();break;
+case 'play':playCall(el.dataset.id);break;
+case 'offline':saveOffline(libList());break;
+case 'install':if(installEv){installEv.prompt();installEv=null}break;
+case 'lclear':lib={q:'',size:'',cols:[],cat:'all',reg:lib.reg,rar:0};render();break;
+case 'wild':{const s=bs(el.dataset.id);s.wild=s.wild?0:1;if(s.wild){const t=today();BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t()){S.badges[b.id]=t;setTimeout(()=>toast('New badge: '+b.n),60)}})}save();render();break}
+case 'reset':if(resetArm){const keep={region:S.region,cat:S.cat};S=Object.assign(fresh(),keep);save();resetArm=false;toast('Progress erased')}else resetArm=true;render();break}});
+document.addEventListener('input',e=>{if(e.target.id==='lq'){lib.q=e.target.value;const r=document.getElementById('lr');if(r)r.innerHTML=libResults();snap()}});
+document.addEventListener('keydown',e=>{if(view!=='lesson'||sheet)return;const q=L.qs[L.i];
+if(e.key==='Enter'){e.preventDefault();if(q.k==='intro'||L.checked)next();else check();return}
+const n=parseInt(e.key,10);if(n>=1&&q.opts&&n<=q.opts.length&&!L.checked){L.sel=q.opts[n-1];render()}});
+addEventListener('claude:export',e=>e.detail?.setRows?.('.grid',regionPool().map(b=>({Bird:b.n,'Scientific name':b.s,'Field marks':b.m.join('; '),Call:b.call||'',Learned:learned(b.id)?'Yes':'No','Seen in the wild':bs(b.id).wild?'Yes':'No'}))));
+function snap(){try{window.claude?.hot?.snapshot?.(()=>({S,L,view,lib}))}catch(e){}}
+function start(d){d=d||{};let saved=null;try{const t=localStorage.getItem(KEY);if(t)saved=JSON.parse(t)}catch(e){}
+S=Object.assign(fresh(),saved||{},d.S||{});S.st=Object.assign(fresh().st,S.st);
+if(d.lib)lib=Object.assign(lib,d.lib);
+if(d.L&&(d.view==='lesson'||d.view==='end')){L=d.L;view=d.view}else if(d.view&&d.view!=='lesson'&&d.view!=='end')view=d.view;
+render();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
