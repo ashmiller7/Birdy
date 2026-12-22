@@ -6,6 +6,6 @@ Birdy is a Home Screen web app. Open it in Safari on iPhone and tap Share, then 
 
 ## Photos and calls
 
-When online, Birdy loads photos and call recordings with free licences from Wikimedia Commons and shows each author's credit. Birds without a free photo or recording use Birdy's own drawings and a written call phrase.
+When online, Birdy loads the full list of South African birds, and where each is recorded, from research-grade iNaturalist records. Photos come from iNaturalist and Wikimedia Commons and calls from Wikimedia Commons, all with free licences and each author's credit. Birds without a free photo or recording use Birdy's own drawings and a written call phrase.
 
 Range, how often seen and conservation status are Birdy's own short summaries, to be checked against open atlas data.

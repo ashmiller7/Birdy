@@ -355,7 +355,7 @@ svg.ill{width:100%;height:auto}
 <script>
 {
 /* ---------- data ---------- */
-const REGIONS=[{id:'wc',n:'Western Cape',d:'Cape Town, the Winelands and the coast'},{id:'g',n:'Gauteng',d:'Johannesburg, Pretoria and the Highveld'},{id:'kzn',n:'KwaZulu-Natal',d:'Durban, the Midlands and the coast'},{id:'kr',n:'Kruger and Lowveld',d:'Kruger National Park and the Lowveld bushveld'},{id:'gr',n:'Garden Route',d:'Mossel Bay to Tsitsikamma: forest, fynbos and coast'}];
+const REGIONS=[{id:'wc',n:'Western Cape',d:'Cape Town, the Winelands and the coast',box:[-34.9,17.8,-31.9,24.0]},{id:'g',n:'Gauteng',d:'Johannesburg, Pretoria and the Highveld',box:[-26.95,27.2,-25.1,29.1]},{id:'kzn',n:'KwaZulu-Natal',d:'Durban, the Midlands and the coast',box:[-31.1,28.85,-26.8,32.95]},{id:'kr',n:'Kruger and Lowveld',d:'Kruger National Park and the Lowveld bushveld',box:[-25.6,30.8,-22.3,32.05]},{id:'gr',n:'Garden Route',d:'Mossel Bay to Tsitsikamma: forest, fynbos and coast',box:[-34.25,21.8,-33.55,24.1]},{id:'karoo',n:'Karoo',d:'The Great Karoo: Beaufort West, Graaff-Reinet, Karoo National Park',box:[-33.4,20.5,-31.0,25.0]},{id:'kal',n:'Kalahari',d:'Kgalagadi Transfrontier Park and the Kalahari',box:[-26.95,19.9,-24.7,21.1]},{id:'berg',n:'Drakensberg',d:'The KwaZulu-Natal Drakensberg and its foothills',box:[-30.2,28.8,-28.6,29.9]}];
 const SOON=['Eastern Cape','Kenya','United Kingdom','Australia'];
 const CATS=[{id:'all',n:'All birds'},{id:'garden',n:'Garden birds'},{id:'fynbos',n:'Fynbos specials'},{id:'coast',n:'Coast and sea'},{id:'water',n:'Water birds'},{id:'raptors',n:'Raptors and owls'},{id:'bush',n:'Bushveld birds'}];
 const A=['wc','g','kzn'];
@@ -694,8 +694,8 @@ o+=ell(100,55,20,17,p.face)+`<ellipse cx="100" cy="55" rx="20" ry="17" fill="non
 o+=`<circle cx="91" cy="53" r="6.2" fill="${p.eye}"/><circle cx="109" cy="53" r="6.2" fill="${p.eye}"/><circle cx="91" cy="53" r="3" fill="#111"/><circle cx="109" cy="53" r="3" fill="#111"/><circle cx="92.5" cy="51.5" r="1.1" fill="#fff"/><circle cx="110.5" cy="51.5" r="1.1" fill="#fff"/><path d="M100,58 L97,64 L100,67 L103,64 Z" fill="#2a2420"/>`;return o}
 const T={perch,dove:perch,tall,ground,swim,gull,upright,owl};
 const cssUrl=u=>String(u).replace(/["'()\s\\]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
-function draw(id,cls='',quiz){const b=BY[id],p=b.d,sc=p.sc||1;shown.add(id);const st=photoState(id);
-if(st==='ready')return `<img class="bp ${cls}" src="${esc(b.img)}" alt="${quiz?'':'Photo of a '+esc(b.n)}" decoding="async">`;
+function draw(id,cls='',quiz){const b=BY[id],p=b.d||DEFD,sc=p.sc||1;shown.add(id);const u=b.thumb||b.img;const st=photoState(id,u);
+if(st==='ready')return `<img class="bp ${cls}" src="${esc(u)}" alt="${quiz?'':'Photo of a '+esc(b.n)}" decoding="async">`;
 if(st!=='none')return `<div class="sk ${cls}" role="img" aria-label="Loading photo"></div>`;
 const inner=T[p.t](p);
 return `<svg viewBox="0 0 200 160" class="ill ${cls}" ${quiz?'aria-hidden="true"':`role="img" aria-label="Illustration of a ${esc(b.n)}"`}><g transform="translate(${r1(100-100*sc)} ${r1(150-150*sc)}) scale(${sc})">${inner}</g></svg>`}
@@ -703,11 +703,10 @@ function frame(id,o={}){const b=BY[id];shown.add(id);const st=photoState(id);let
 if(st==='ready')inner=`<div class="fbg" style="background-image:url('${cssUrl(b.img)}')"></div><img src="${esc(b.img)}" alt="${o.quiz?'':'Photo of a '+esc(b.n)}" decoding="async">`;
 else if(st==='none')inner=draw(id,'',o.quiz)+(o.quiz?'':'<span class="illt">Illustration</span>');
 else inner='<div class="sk"></div>';
-const cr=st==='ready'&&o.credit&&MED[id]?.icr?`<span class="cr">${esc(MED[id].icr)}</span>`:'';
+const cr=st==='ready'&&o.credit&&b.icr?`<span class="cr">${esc(b.icr)}</span>`:'';
 return `<div class="frame ${o.cls||''}">${inner}${cr}</div>`}
 const TIERS=[{n:'Common',c:'t1',p:1},{n:'Uncommon',c:'t2',p:3},{n:'Rare',c:'t3',p:6},{n:'Special',c:'t4',p:10}];
-const tierOf=b=>TIERS[b.rar<=2?0:b.rar===3?1:b.rar===4?2:3];
-const tierPill=b=>{const t=tierOf(b);return `<i class="tier ${t.c}">${t.n}</i>`};
+const tierPill=(b,r)=>{const t=tierOf(b,r);return `<i class="tier ${t.c}">${t.n}</i>`};
 function playBtn(b,big){return b.aud?`<button class="${big?'bigplay':'play'}" data-act="play" data-id="${b.id}" aria-label="Play the call of the ${esc(b.n)}">${IC.play}${big?'<span>Play the call</span>':''}</button>`:''}
 function qview(){const q=L.qs[L.i],b=BY[q.id],done=L.qs.slice(0,L.i).filter(x=>!INFO.includes(x.k)).length,pct=Math.round(done/Math.max(1,L.total)*100);
 let body='',foot='';
@@ -718,13 +717,13 @@ if(q.k==='learn'||q.k==='intro'){const al=b.alike&&BY[b.alike]&&(bs(b.alike).see
  const nextIsLearn=L.qs[L.i+1]?.k==='learn';
  body=`<div class="q learn"><div class="lhead"><span class="new">New bird</span>${tierPill(b)}</div>${frame(b.id,{credit:1})}
  <div><h2>${esc(b.n)}</h2><i class="sci">${esc(b.s)} · about ${b.cm} cm</i></div>
- <div class="how"><b>How to recognise it</b><ol>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ol></div>
+ ${b.m.length?`<div class="how"><b>How to recognise it</b><ol>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ol></div>`:`<div class="how"><b>About this bird</b><p>${b.sum?esc(b.sum)+' <small>From Wikipedia.</small>':b.sum===undefined?'Loading…':'Look closely at its colours and shape in the photo.'}</p></div>`}
  ${b.call||b.aud?`<div class="listen"><div><b>Listen for</b><p>${esc(b.call||'Play the recording')}</p></div>${playBtn(b)}</div>`:''}
- <p class="where"><b>Where:</b> ${esc(b.h)}</p>
+ <p class="where"><b>Where:</b> ${esc(b.h||recLine(b)||'')}</p>
  ${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with the ${esc(al.n)}.</b> ${esc(b.split||al.split||'')}</p></div>`:''}</div>`;
  foot=`<div class="foot"><button class="btn" data-act="next">${nextIsLearn?'Next bird':'Recap'}</button></div>`}
 else if(q.k==='recap'){body=`<div class="q"><span class="tag">Quick recap</span><h2 class="qh">Remember these ${q.ids.length} birds</h2><p class="sub">Look at each one and say its name to yourself. The quiz mixes them up next.</p>
- <div class="rgrid">${q.ids.map(id=>`<div class="rc">${draw(id)}<b>${esc(BY[id].n)}</b><span>${esc(BY[id].m[0])}</span></div>`).join('')}</div></div>`;
+ <div class="rgrid">${q.ids.map(id=>`<div class="rc">${draw(id)}<b>${esc(BY[id].n)}</b><span>${esc(mk0(BY[id]))}</span></div>`).join('')}</div></div>`;
  foot=`<div class="foot"><button class="btn" data-act="next">Start the quiz</button></div>`}
 else{const tagt={name:'Name the bird',spot:'Spot the bird',clue:'Field marks',call:'Call match',duel:'Look-alike duel',gap:'Fill the gap',match:'Match them up',odd:'Odd one out'}[q.k];
 let h='',inner='';
@@ -747,8 +746,8 @@ if(!L.checked)foot=`<div class="foot"><button class="btn g" data-act="check" ${L
 else{const right=L.right;let msg='',cmp='';
  if(q.k==='match')msg=right?'All four matched.':'Look again at the ones marked in red.';
  else if(q.k==='odd'){const o=BY[q.ans];msg=`The ${o.n} is the odd one out. ${o.n}: ${o.h.charAt(0).toLowerCase()+o.h.slice(1)}.`}
- else if(q.k==='gap')msg=right?b.f:`It's “${q.ans}”. ${q.v==='mark'?'The full field mark: '+b.m.find(m=>new RegExp('\\b'+q.ans+'\\b','i').test(m)):'The '+b.n+'.'}`;
- else{const picked=BY[L.sel];if(right)msg=q.k==='duel'||(b.split&&Math.random()<.5)?(b.split||b.f):b.f;else msg=(picked&&b.split&&picked.id===b.alike)?b.split:`Look for: ${b.m[0].toLowerCase()}.`;
+ else if(q.k==='gap')msg=right?(b.f||mk0(b)):`It's “${q.ans}”. ${q.v==='mark'?'The full field mark: '+b.m.find(m=>new RegExp('\\b'+q.ans+'\\b','i').test(m)):'The '+b.n+'.'}`;
+ else{const picked=BY[L.sel];if(right)msg=q.k==='duel'||(b.split&&Math.random()<.5)?(b.split||b.f):(b.f||mk0(b)||'');else msg=(picked&&b.split&&picked.id===b.alike)?b.split:b.m[0]?`Look for: ${b.m[0].toLowerCase()}.`:'Compare the two photos below.';
   if(!right&&picked)cmp=`<div class="cmp"><div>${draw(picked.id)}You picked: ${esc(picked.n)}</div><div>${draw(b.id)}Answer: ${esc(b.n)}</div></div>`}
  const head=right?pick(['Nice spotting!','Spot on!','Sharp eyes!','Lekker!','Well spotted!']):q.k==='match'?'Not quite':q.k==='odd'?`Not quite: it's the ${esc(BY[q.ans].n)}`:q.k==='gap'?'Not quite':`Not quite: it's the ${esc(b.n)}`;
  foot=`<div class="foot ${right?'ok':'bad'}"><div class="fb"><h3>${head}</h3><p>${esc(msg)}</p>${cmp}</div><button class="btn ${right?'g':'r'}" data-act="next">Continue</button></div>`}}
@@ -829,28 +828,75 @@ async function findPhoto(b){const wp=await wikiPage(b).catch(()=>({}));const can
  const seen=new Set();for(const [,t] of cands.sort((x,y)=>y[0]-x[0])){if(seen.has(t))continue;seen.add(t);try{const f=await fileInfo(t,false);if(f)return f}catch(e){}}return null}
 async function findCall(b){const wp=b._wp||{};const qs=[`"${b.s}" filetype:audio`,`${b.s} filetype:audio`];if(wp.q)qs.push(`haswbstatement:P180=${wp.q} filetype:audio`);
  const tried=new Set();for(const q of qs){for(const t of await commonsSearch(q,8).catch(()=>[])){if(tried.has(t))continue;tried.add(t);if(/spectrogram|sonogram|video|\.webm$/i.test(t))continue;const low=t.toLowerCase();if(!low.includes(b.s.split(' ')[0].toLowerCase()))continue;try{const f=await fileInfo(t,true);if(f)return f}catch(e){}}}return null}
-function applyMedia(id){const m=MED[id],b=BY[id];if(!m||!b)return;if(m.img)b.img=m.img;else delete b.img;if(m.aud)b.aud=m.aud;
- b.cr=[m.icr&&'Photo: '+m.icr,m.acr&&'Call: '+m.acr].filter(Boolean).join('. ')+(m.icr||m.acr?'. From Wikimedia Commons.':'')}
+function applyMedia(id){const m=MED[id],b=BY[id];if(!m||!b)return;if(b.src!=='inat'){if(m.img){b.img=m.img;b.icr=m.icr+' (Wikimedia Commons)'}else{delete b.img;delete b.icr}}if(m.aud){b.aud=m.aud;b.acr=m.acr+' (Wikimedia Commons)'}}
 function saveMed(){try{localStorage.setItem(MKEY,JSON.stringify(MED))}catch(e){}}
 const pending=new Map();
-function needsLoad(id){const m=MED[id];if(!m)return true;const now=Date.now();return (!m.img&&now-(m.t||0)>DAY)||(!m.aud&&now-(m.at||0)>DAY)}
-function loadMedia(id){if(!needsLoad(id))return Promise.resolve(MED[id]);if(!navigator.onLine)return Promise.resolve(MED[id]||null);
- if(pending.has(id))return pending.get(id);const b=BY[id],old=MED[id]||{},now=Date.now();
- const wantImg=!old.img&&now-(old.t||0)>DAY,wantAud=!old.aud&&now-(old.at||0)>DAY;
+function wantsImg(id){const m=MED[id];return BY[id].src!=='inat'&&!(m&&m.img)&&Date.now()-((m&&m.t)||0)>DAY}
+function wantsAud(id){const m=MED[id];return !(m&&m.aud)&&Date.now()-((m&&m.at)||0)>DAY}
+function needsLoad(id,aud){return wantsImg(id)||(aud&&wantsAud(id))}
+function loadMedia(id,aud){if(!needsLoad(id,aud))return Promise.resolve(MED[id]);if(!navigator.onLine)return Promise.resolve(MED[id]||null);
+ const pk=id+(aud?':a':'');if(pending.has(pk))return pending.get(pk);const b=BY[id],old=MED[id]||{},now=Date.now();
+ const wantImg=wantsImg(id),wantAud=aud&&wantsAud(id);
  const p=(async()=>{const ph=wantImg?await findPhoto(b).catch(()=>null):null;const ca=wantAud?await findCall(b).catch(()=>null):null;
   const m=Object.assign({},old);if(wantImg){m.t=now;if(ph){m.img=ph.url;m.icr=ph.cr;m.if=ph.title}}if(wantAud){m.at=now;if(ca){m.aud=ca.url;m.acr=ca.cr}}
-  m.ok=m.img||m.aud?1:0;MED[id]=m;saveMed();applyMedia(id);if(m.img)await warm(m.img);pending.delete(id);return m})();
- pending.set(id,p);return p}
+  m.ok=m.img||m.aud?1:0;MED[id]=m;saveMed();applyMedia(id);if(b.img)await warm(b.img);pending.delete(pk);return m})();
+ pending.set(pk,p);return p}
 /* fetch the picture itself so it is ready before it is shown */
 const warmed=new Set();
-function warm(url){if(!url||warmed.has(url))return Promise.resolve();return new Promise(res=>{const im=new Image();im.onload=im.onerror=()=>{warmed.add(url);res()};im.src=url;setTimeout(res,6000)})}
-function photoState(id){const b=BY[id],m=MED[id];if(b.img)return warmed.has(b.img)?'ready':'warming';if(navigator.onLine&&(!m||(!m.img&&Date.now()-(m.t||0)>DAY)))return 'loading';return 'none'}
-async function wrongPhoto(id){const m=MED[id];if(!m||!m.img)return;S.badimg=S.badimg||{};(S.badimg[id]=S.badimg[id]||[]).push(m.if||'');save();
- delete m.img;delete m.icr;delete m.if;m.t=0;applyMedia(id);delete BY[id].img;saveMed();toast('Thanks. Looking for a better photo');render();await loadMedia(id);render()}
+const badU=new Set();
+function warm(url){if(!url||warmed.has(url)||badU.has(url))return Promise.resolve();return new Promise(res=>{const im=new Image();im.onload=()=>{warmed.add(url);res()};im.onerror=()=>{badU.add(url);res()};im.src=url;setTimeout(res,8000)})}
+const wantU=new Set();
+function photoState(id,u){const b=BY[id];u=u||b.img;if(u&&badU.has(u))u=null;if(u){if(warmed.has(u))return 'ready';wantU.add(u);return 'warming'}if(navigator.onLine&&wantsImg(id))return 'loading';return 'none'}
+async function wrongPhoto(id){const b=BY[id],m=MED[id]||(MED[id]={});S.badimg=S.badimg||{};const bl=(S.badimg[id]=S.badimg[id]||[]);
+ if(b.src==='inat'){bl.push('inat');delete b.src;delete b.thumb}else{bl.push(m.if||'');delete m.img;delete m.icr;delete m.if}
+ m.t=0;delete b.img;delete b.icr;save();saveMed();toast('Thanks. Looking for a better photo');render();await loadMedia(id);render()}
 let shown=new Set(),reT;
-function queueMedia(){const ids=[...shown];shown=new Set();const work=ids.filter(id=>(navigator.onLine&&needsLoad(id))||(BY[id].img&&!warmed.has(BY[id].img)));if(!work.length)return;
- let i=0;const run=()=>{if(i>=work.length)return Promise.resolve();const id=work[i++];const p=navigator.onLine&&needsLoad(id)?loadMedia(id):warm(BY[id].img);return p.then(()=>softRender()).catch(()=>{}).then(run)};run();run();run();run()}
+function queueMedia(){const ids=[...shown].filter(id=>navigator.onLine&&wantsImg(id));shown=new Set();const us=[...wantU];wantU.clear();
+ const work=[...ids.map(id=>()=>loadMedia(id)),...us.map(u=>()=>warm(u))];if(!work.length)return;
+ let i=0;const run=()=>{if(i>=work.length)return Promise.resolve();const f=work[i++];return f().then(()=>softRender()).catch(()=>{}).then(run)};for(let k=0;k<5;k++)run()}
 function softRender(){clearTimeout(reT);reT=setTimeout(()=>{if(drag)return softRender();if(document.activeElement?.id==='lq'){const r=document.getElementById('lr');if(r)r.innerHTML=libResults()}else if(document.activeElement?.id==='sq'){const r=document.getElementById('sr');if(r)r.innerHTML=sgResults()}else if(view==='prep')return;else if(!(view==='lesson'&&L&&L.checked))render()},250)}
+/* ---------- the full South African list, loaded on the phone from iNaturalist ---------- */
+const INAT='https://api.inaturalist.org/v1/observations/species_counts',ZA_PLACE=6986,DKEY='birdy-data-v1',DATA_AGE=14*DAY;
+const DEFD={t:'perch',body:'#9aa3a6',head:'#8a9396',under:'#c8cdcf',bill:'#333333',tail:'#7a8386'};
+let DS={master:null,packs:{}};try{DS=Object.assign(DS,JSON.parse(localStorage.getItem(DKEY)||'{}'))}catch(e){}
+function saveDS(){try{localStorage.setItem(DKEY,JSON.stringify(DS))}catch(e){}}
+const norm=s=>String(s||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z]+/g,' ').trim();
+function packParams(id){if(id==='za')return `place_id=${ZA_PLACE}`;const r=REGIONS.find(x=>x.id===id);if(!r||!r.box)return null;const [a,b,c,d]=r.box;return `swlat=${a}&swlng=${b}&nelat=${c}&nelng=${d}`}
+async function fetchCounts(params){const out=[];for(let page=1;page<=3;page++){
+ const d=await getJ(`${INAT}?${params}&taxon_id=3&quality_grade=research&per_page=500&page=${page}&locale=en&preferred_place_id=${ZA_PLACE}`);
+ for(const r of d.results||[]){const t=r.taxon||{};if(t.rank!=='species'||!t.name)continue;const ph=t.default_photo||{};const lic=ph.license_code;
+  out.push({tx:t.id,s:t.name,n:t.preferred_common_name||t.english_common_name||t.name,c:r.count||0,ph:lic&&ph.medium_url?ph.medium_url:'',pc:lic?String(ph.attribution||'').replace(/\s+/g,' ').slice(0,120):''})}
+ if((d.results||[]).length<500)break}return out}
+const loadingPacks=new Set(),failAt={};let dataErr='';
+async function ensurePack(id){if(!id||loadingPacks.has(id))return;const have=id==='za'?DS.master:DS.packs[id];if(have&&Date.now()-have.at<DATA_AGE)return;const pp=packParams(id);if(!pp||!navigator.onLine||Date.now()-(failAt[id]||0)<5*60e3)return;
+ loadingPacks.add(id);try{const list=await fetchCounts(pp);if(!list.length)throw new Error('empty');
+  if(id==='za')DS.master={at:Date.now(),list};else DS.packs[id]={at:Date.now(),map:Object.fromEntries(list.map(x=>[x.tx,x.c])),extra:list.filter(x=>!DS.master||!DS.master.list.some(m=>m.tx===x.tx))};
+  saveDS();mergeData();dataErr=''}catch(e){dataErr=id;failAt[id]=Date.now()}finally{loadingPacks.delete(id)}render()}
+const CUR=B.length;/* the hand-written core birds come first in B */
+function addBird(m){const b={id:'i'+m.tx,n:m.n.replace(/(^|\s)([a-z])/g,(x,a,c)=>a+c.toUpperCase()),s:m.s,r:500,c:[],g:[],cm:0,h:'',m:[],k:[],call:'',f:'',d:DEFD,dist:'',end:'',iucn:'',rar:3,x:1,tx:m.tx};B.push(b);BY[b.id]=b;return b}
+function matchCore(m){const s=norm(m.s),n=norm(m.n),ep=s.split(' ')[1];
+ return B.slice(0,CUR).find(b=>norm(b.s)===s||norm(b.n)===n||(ep&&norm(b.s).split(' ')[1]===ep&&norm(b.n).split(' ').pop()===n.split(' ').pop()))}
+function useInatPhoto(b,m){if(!m.ph||badList(b.id).includes('inat'))return;b.thumb=m.ph;b.img=m.ph.replace(/\/medium\./,'/large.');b.icr=m.pc+' (via iNaturalist)';b.src='inat'}
+function mergeData(){const ms=DS.master;if(!ms)return;const byTx={};
+ ms.list.forEach(m=>{let b=B.find(x=>x.tx===m.tx)||matchCore(m);if(!b)b=addBird(m);b.tx=m.tx;b.zc=m.c;useInatPhoto(b,m);byTx[m.tx]=b});
+ /* birds found in a pack's area but missing from the national list (rare edge cases) */
+ Object.values(DS.packs).forEach(p=>(p.extra||[]).forEach(m=>{if(!byTx[m.tx]){const b=B.find(x=>x.tx===m.tx)||matchCore(m)||addBird(m);b.tx=m.tx;useInatPhoto(b,m);byTx[m.tx]=b}}));
+ /* rarity for extra birds across South Africa, from how often they are recorded */
+ const zs=ms.list.map(m=>m.c).sort((a,b)=>b-a);const pct=c=>{const i=zs.findIndex(x=>x<=c);return (i<0?zs.length:i)/zs.length};
+ B.forEach(b=>{if(b.x&&b.zc!==undefined){const p=pct(b.zc);b.rar=p<.25?1:p<.5?2:p<.75?3:p<.92?4:5}});
+ Object.entries(DS.packs).forEach(([pid,p])=>{const cs=Object.values(p.map).sort((a,b)=>b-a);p.sorted=cs;
+  Object.entries(p.map).forEach(([tx,c])=>{const b=byTx[tx];if(!b)return;b.pc=b.pc||{};b.pc[pid]=c;if(!b.g.includes(pid))b.g.push(pid)})});
+ B.forEach(b=>{if(b.src==='inat')return;applyMedia(b.id)})}
+/* rarity tier of a bird in an area: from records when we have them, otherwise the hand-set level */
+function tierOf(b,r){r=r||S.region;const p=r==='za'?null:DS.packs[r];let rar=b.rar;
+ if(p&&p.sorted&&b.pc&&b.pc[r]!==undefined){const i=p.sorted.findIndex(x=>x<=b.pc[r]);const q=(i<0?p.sorted.length:i)/p.sorted.length;rar=q<.45?2:q<.75?3:q<.92?4:5}
+ else if(r==='za'&&b.zc!==undefined&&!b.x){/* keep hand-set level for core birds */}
+ return TIERS[rar<=2?0:rar===3?1:rar===4?2:3]}
+function recLine(b,r){r=r||S.region;const c=r==='za'?b.zc:b.pc?.[r];if(c===undefined)return '';return `Recorded ${c.toLocaleString()} time${c===1?'':'s'} ${r==='za'?'in South Africa':'in '+regName(r)} on iNaturalist`}
+/* a short description from Wikipedia for birds without hand-written notes */
+async function wikiSummary(b){if(b.sum!==undefined||b._sumP)return;b._sumP=1;try{const d=await getJ(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(b.s.replace(/ /g,'_'))}`);
+ const t=String(d.extract||'').replace(/\s+/g,' ').trim();b.sum=t.split(/(?<=\.)\s+/).slice(0,3).join(' ').slice(0,420)}catch(e){b.sum=''}softRender()}
+const mk0=b=>b.m[0]||(b.sum?b.sum.split(/(?<=\.)\s/)[0]:'');
 let player=null;
 async function playCall(id){const b=BY[id];if(!b.aud)return;try{
  let blob=null;if('caches' in window){const c=await caches.open('birdy-media');let hit=await c.match(b.aud);if(!hit&&navigator.onLine){const r=await fetch(b.aud,{mode:'cors'});if(r.ok){await c.put(b.aud,r.clone());hit=r}}if(hit)blob=await hit.blob()}
@@ -878,9 +924,11 @@ const learned=id=>(S.b[id]?.s||0)>=2;
 function streakNow(){return (S.last===today()||S.last===yday())?S.streak:0}
 function dayXp(){return S.day===today()?S.dayXp:0}
 function level(){let i=0;LEVELS.forEach((l,k)=>{if(S.xp>=l[0])i=k});return i}
-function regionPool(){const r=S.region;const l=B.filter(b=>r==='za'||b.g.includes(r));const o=ORDER[r];if(o){const ix=id=>{const i=o.indexOf(id);return i<0?999:i};return l.sort((a,b)=>ix(a.id)-ix(b.id)||a.r-b.r)}return l.sort((a,b)=>a.r-b.r)}
+function poolOf(r){const l=B.filter(b=>r==='za'||b.g.includes(r));const o=ORDER[r];const ix=id=>{const i=o?o.indexOf(id):-1;return i<0?999:i};const cnt=b=>r==='za'?(b.zc||0):(b.pc?.[r]||0);
+ return l.sort((a,b)=>(a.x?1:0)-(b.x?1:0)||(a.x?cnt(b)-cnt(a):(ix(a.id)-ix(b.id)||a.r-b.r)))}
+function regionPool(){return poolOf(S.region)}
 function pool(){return regionPool().filter(b=>S.cat==='all'||b.c.includes(S.cat))}
-const catName=id=>CATS.find(c=>c.id===id).n;
+const catName=id=>(CATS.find(c=>c.id===id)||{n:'More birds'}).n;
 const regName=id=>id==='za'?'All South Africa':(REGIONS.find(r=>r.id===id)||{n:'All South Africa'}).n;
 function units(){const p=pool(),out=[],count={};let prev=[];
 for(let i=0;i<p.length;i+=4){const birds=p.slice(i,i+4);const tally={};birds.forEach(b=>b.c.forEach(c=>tally[c]=(tally[c]||0)+1));
@@ -928,7 +976,7 @@ if(k==='call'&&!b.call&&!b.aud)k='clue';
 if(['spot','clue','call'].includes(k))return {k,id:b.id,ans:b.id,opts:opts()};
 return {k:'name',id:b.id,ans:b.id,opts:opts()}}
 const EASY=['spot','name','gap'],HARD=['clue','call','duel','gap','name','spot'];
-function kindFor(b,rp,first){const st=bs(b.id).s;const hasAlike=b.alike&&rp.some(x=>x.id===b.alike);
+function kindFor(b,rp,first){const st=bs(b.id).s;if(!b.m.length){const ks=first&&st<2?['spot','name','gap']:['name','spot','gap','name'];if(b.aud)ks.push('call');return pick(ks)}const hasAlike=b.alike&&rp.some(x=>x.id===b.alike);
  let ks=first&&st<2?EASY.slice():HARD.slice();if(!hasAlike)ks=ks.filter(k=>k!=='duel');if(!b.call&&!b.aud)ks=ks.filter(k=>k!=='call');return pick(ks)}
 /* order questions so no bird comes twice in a row and none right after its teaching card */
 function arrange(qs,avoidFirst){qs=shuffle(qs);const bad=(a,i)=>{const id=a[i].id,prev=a[i-1]?.id;return (i>0&&id===prev)||(i===0&&avoidFirst&&id===avoidFirst)};
@@ -965,25 +1013,27 @@ function tone(ok){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window
 
 /* ---------- views ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function botd(){const p=regionPool();let h=0;for(const ch of today()+S.region)h=(h*31+ch.charCodeAt(0))>>>0;return p[h%p.length]}
+function botd(){const p=regionPool().slice(0,40);let h=0;for(const ch of today()+S.region)h=(h*31+ch.charCodeAt(0))>>>0;return p[h%p.length]}
 function top(){return `<header class="top"><div class="brand">${pip()}Birdy</div><div class="stat" title="Day streak">${IC.flame}${streakNow()}</div><div class="stat" title="Total XP">${IC.star}${S.xp}</div></header>`}
 function nav(){const t=[['home','Learn',IC.learn],['lib','Library',IC.find],['birds','My birds',IC.birds],['seen','Sightings',IC.list],['me','Badges',IC.medal]];return `<nav class="nav">${t.map(([v,n,i])=>`<button data-act="nav" data-v="${v}" class="${view===v?'on':''}" aria-current="${view===v}">${i}${n}</button>`).join('')}</nav>`}
-function packLine(r){const l=B.filter(b=>r==='za'||b.g.includes(r));const seen=l.filter(b=>S.b[b.id]?.wild).length;const rare=l.filter(b=>b.rar>=4).length;return `${l.length} birds · ${rare} rare or special to find · ${seen} seen`}
+function packLine(r){const l=B.filter(b=>r==='za'||b.g.includes(r));if(!l.length)return navigator.onLine?'Loads its birds when you open it':'Needs internet the first time';const seen=l.filter(b=>S.b[b.id]?.wild).length;const rare=l.filter(b=>tierOf(b,r).p>=6).length;return `${l.length} birds · ${rare} rare or special to find · ${seen} seen`}
+let pathMore=0;
 function home(){const us=units(),b=botd(),dx=dayXp(),pct=Math.min(100,dx/S.goal*100);
 const dueN=regionPool().filter(x=>bs(x.id).seen&&bs(x.id).due<=Date.now()).length;
 let html=`<section class="hero"><button class="chip" data-act="picker">${IC.pin}${esc(regName(S.region))} · ${esc(catName(S.cat))}${IC.down}</button><p class="packl">${packLine(S.region)}</p>
 <div class="goal"><span>Daily goal</span><div class="gbar"><i style="width:${pct}%"></i></div><span>${dx} / ${S.goal} XP</span></div>
-<button class="botd" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><small>Bird of the day</small><b>${esc(b.n)}</b><span>${esc(b.m[0])}</span></div></button></section>
+<button class="botd" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><small>Bird of the day</small><b>${esc(b.n)}</b><span>${esc(mk0(b))}</span></div></button></section>
 <button class="prac" data-act="practice">${IC.dumb}<div><b>Practise</b><span>${dueN?`${dueN} bird${dueN>1?'s are':' is'} due for review`:'Review the birds you have met'}</span></div></button><div class="path">`;
-let ui=0,curSet=false;
-us.forEach((u,i)=>{if(u.type==='unit'&&ui%3===0){const sec=Math.floor(ui/3)+1;html+=`<div class="sec"><h3>Section ${sec}</h3><p>${sec===1?'Birds you are likely to see this week':'Building your list, commonest first'}</p></div>`}
+let ui=0,curSet=false,curSec=0,cut=false;us.forEach((u,i)=>{if(u.open&&!(u.lv>=1)&&!curSec)curSec=Math.floor(ui/3)+1;if(u.type==='unit')ui++});ui=0;const maxSec=Math.max(curSec,1)+2+pathMore*5;
+us.forEach((u,i)=>{if(cut)return;if(u.type==='unit'&&ui%3===0&&Math.floor(ui/3)+1>maxSec){cut=true;return}if(u.type==='unit'&&ui%3===0){const sec=Math.floor(ui/3)+1;html+=`<div class="sec"><h3>Section ${sec}</h3><p>${sec===1?'Birds you are likely to see this week':'Building your list, commonest first'}</p></div>`}
 const cur=u.open&&!(u.lv>=1)&&!curSet;if(cur)curSet=true;
 const cls=u.type==='cp'?'cp ':'';const st=u.lv>=1?'done':u.open?'':'lock';
 const side=(u.type==='unit'?ui:ui)%2?'r':'';
 const names=u.type==='cp'?`Mixed quiz on all ${u.birds.length} birds so far`:u.birds.map(x=>x.n).join(', ');
 html+=`<div class="row ${side}"><button class="node ${cls}${st}" data-act="unit" data-i="${i}" aria-label="${esc(u.title)}">${cur?'<span class="go">Start</span>':''}${u.type==='cp'?pip(u.lv>=1?'happy':''):draw(u.birds[0].id)}</button><div class="lbl"><b>${esc(u.title)}</b><span>${esc(names)}</span>${u.type==='unit'?`<div class="crown">${[1,2,3].map(k=>`<i class="${u.lv>=k?'on':''}"></i>`).join('')}</div>`:''}</div></div>`;
 if(u.type==='unit')ui++});
-if(!us.length)html+=`<div class="sec"><h3>No birds here yet</h3><p>Try another group, or All birds.</p></div>`;
+if(cut)html+=`<button class="btn s" data-act="pmore">Show more steps (${us.filter(u=>u.type==='unit').length-ui} more)</button>`;
+if(!us.length)html+=loadingPacks.has(S.region)?`<div class="sec"><h3>Loading this area's birds</h3><p>This takes a few seconds the first time.</p></div>`:`<div class="sec"><h3>No birds here yet</h3><p>${navigator.onLine?'Try another group, or All birds.':'Connect to the internet once to load this area.'}</p></div>`;
 return top()+`<main>${html}</div></main>`+nav()}
 function birdsView(){const p=regionPool().filter(b=>bfil==='all'||b.c.includes(bfil));const ln=regionPool().filter(b=>learned(b.id)).length;
 return top()+`<main><div class="ph"><h1>Your birds</h1><p>${ln} of ${regionPool().length} learned in ${esc(regName(S.region))}. Tap a bird for its field marks.</p></div>
@@ -993,22 +1043,22 @@ return top()+`<main><div class="ph"><h1>Your birds</h1><p>${ln} of ${regionPool(
 function fdate(d){if(!d)return '';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
 function tickBtn(b){const on=!!bs(b.id).wild;return `<button class="tick ${on?'on':''}" data-act="tick" data-id="${b.id}" aria-pressed="${on}" aria-label="${on?'Seen: untick':'Tick off'} ${esc(b.n)}">${IC.check}</button>`}
 function setSeen(id,on){const s=bs(id);if(on){const firstTime=!s.wd;s.wild=1;s.wd=s.wd||today();if(firstTime)setTimeout(()=>celebrate(BY[id]),30);else toast('Ticked off');const t=today();BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t()){S.badges[b.id]=t;setTimeout(()=>toast('New badge: '+b.n),60)}})}else{s.wild=0;delete s.wd}save()}
-function spotPts(l){return l.filter(b=>S.b[b.id]?.wild).reduce((a,b)=>a+tierOf(b).p,0)}
-function celebrate(b){const t=tierOf(b),ti=TIERS.indexOf(t);if(ti===0){toast(`Ticked off · +${t.p} point`);return}
+function spotPts(l,r){return l.filter(b=>S.b[b.id]?.wild).reduce((a,b)=>a+tierOf(b,r).p,0)}
+function celebrate(b){const r=view==='seen'?sg.reg:S.region,t=tierOf(b,r),ti=TIERS.indexOf(t);if(ti===0){toast(`Ticked off · +${t.p} point`);return}
  document.querySelector('.rare')?.remove();const d=document.createElement('div');d.className='rare';d.dataset.act='rclose';
- d.innerHTML=`<div><div class="burst"></div><span class="tier ${t.c}">${t.n}</span><h2>${ti===3?'Special sighting!':ti===2?'Rare find!':'Nice find!'}</h2>${frame(b.id)}<b>${esc(b.n)}</b><span class="pp">+${t.p} spotter points</span><p class="sub">${esc(b.dist)}</p><button class="btn" data-act="rclose">Brilliant</button></div>`;
+ d.innerHTML=`<div><div class="burst"></div><span class="tier ${t.c}">${t.n}</span><h2>${ti===3?'Special sighting!':ti===2?'Rare find!':'Nice find!'}</h2>${frame(b.id)}<b>${esc(b.n)}</b><span class="pp">+${t.p} spotter points</span><p class="sub">${esc(b.dist||recLine(b,r))}</p><button class="btn" data-act="rclose">Brilliant</button></div>`;
  document.body.appendChild(d);if(S.sound)tone(true)}
-function sgPool(){return B.filter(b=>sg.reg==='za'||b.g.includes(sg.reg))}
+function sgPool(){return poolOf(sg.reg)}
 function sgList(){const q=sg.q.trim().toLowerCase();let l=sgPool();
 if(sg.f==='seen')l=l.filter(b=>bs(b.id).wild);else if(sg.f==='todo')l=l.filter(b=>!bs(b.id).wild);
 if(q)l=l.filter(b=>(b.n+' '+b.s).toLowerCase().includes(q));
 return sg.f==='seen'?l.sort((a,b)=>(bs(b.id).wd||'').localeCompare(bs(a.id).wd||'')||a.n.localeCompare(b.n)):l.sort((a,b)=>a.n.localeCompare(b.n))}
-function sgResults(){const l=sgList();
-return `<p class="cnt">${l.length} bird${l.length===1?'':'s'}</p>`+(l.length?l.map(b=>{const s=bs(b.id);return `<div class="lirow">${tickBtn(b)}<button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span><i>${esc(b.s)}</i></span><div class="pills">${tierPill(b)}</div>${s.wild?`<em>${s.wd?'First seen '+esc(fdate(s.wd)):'Seen'}</em>`:''}</div></button></div>`}).join(''):`<p class="note">${sg.f==='seen'?'No birds ticked off here yet. Tick a bird when you see it in the wild.':'Nothing matches. Try another name or area.'}</p>`)}
-function sightView(){const p=sgPool(),n=p.filter(b=>bs(b.id).wild).length,pc=p.length?Math.round(n/p.length*100):0,all=B.filter(b=>bs(b.id).wild).length;
+function sgResults(){const all=sgList(),l=all.slice(0,sgCap);
+return `<p class="cnt">${all.length} bird${all.length===1?'':'s'}</p>`+(l.length?l.map(b=>{const s=bs(b.id);return `<div class="lirow">${tickBtn(b)}<button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span><i>${esc(b.s)}</i></span><div class="pills">${tierPill(b,sg.reg)}</div>${s.wild?`<em>${s.wd?'First seen '+esc(fdate(s.wd)):'Seen'}</em>`:''}</div></button></div>`}).join(''):`<p class="note">${sg.f==='seen'?'No birds ticked off here yet. Tick a bird when you see it in the wild.':'Nothing matches. Try another name or area.'}</p>`)+(all.length>l.length?`<button class="btn s" data-act="smore">Show more birds (${all.length-l.length} more)</button>`:'')}
+function sightView(){ensurePack('za');if(sg.reg!=='za')ensurePack(sg.reg);const p=sgPool(),n=p.filter(b=>bs(b.id).wild).length,pc=p.length?Math.round(n/p.length*100):0,all=B.filter(b=>bs(b.id).wild).length;
 return top()+`<main class="lib"><div class="ph"><h1>Sightings</h1><p>Tick off each bird the first time you see it in the wild. Your list stays on this phone.</p></div>
-<div style="padding:0 16px"><div class="pts"><b>${n} of ${p.length} seen in ${sg.reg==='za'?'all of South Africa':esc(regName(sg.reg))}</b><span>${spotPts(p)} points</span></div><div class="sgbar"><i style="width:${pc}%"></i></div>
-<div class="tiers">${TIERS.map(t=>{const tl=p.filter(b=>tierOf(b)===t);return `<div><span class="tier ${t.c}">${t.n}</span><b>${tl.filter(b=>S.b[b.id]?.wild).length}/${tl.length}</b></div>`}).join('')}</div>
+<div style="padding:0 16px"><div class="pts"><b>${n} of ${p.length} seen in ${sg.reg==='za'?'all of South Africa':esc(regName(sg.reg))}</b><span>${spotPts(p,sg.reg)} points</span></div><div class="sgbar"><i style="width:${pc}%"></i></div>
+${loadingPacks.has(sg.reg)?'<p class="note">Loading the birds recorded in this area…</p>':''}<div class="tiers">${TIERS.map(t=>{const tl=p.filter(b=>tierOf(b,sg.reg)===t);return `<div><span class="tier ${t.c}">${t.n}</span><b>${tl.filter(b=>S.b[b.id]?.wild).length}/${tl.length}</b></div>`}).join('')}</div>
 <h4>Area</h4><div class="cats">${[{id:'za',n:'All South Africa'},...REGIONS].map(r=>`<button data-act="sreg" data-r="${r.id}" class="${sg.reg===r.id?'on':''}" aria-pressed="${sg.reg===r.id}">${r.n}</button>`).join('')}</div>
 <h4>Show</h4><div class="cats">${[['all','All birds'],['seen','Seen'],['todo','Still to see']].map(([v,t])=>`<button data-act="sf" data-v="${v}" class="${sg.f===v?'on':''}" aria-pressed="${sg.f===v}">${t}</button>`).join('')}</div>
 <div style="padding-top:12px"><input id="sq" type="search" value="${esc(sg.q)}" placeholder="Find a bird by name" autocomplete="off" aria-label="Find a bird on your list"></div>
@@ -1018,13 +1068,15 @@ async function copyList(){const l=B.filter(b=>bs(b.id).wild).sort((a,b)=>(bs(a.i
 const txt='My Birdy sightings ('+l.length+')\n'+l.map(b=>`${b.n} (${b.s})${bs(b.id).wd?', first seen '+fdate(bs(b.id).wd):''}`).join('\n');
 try{await navigator.clipboard.writeText(txt);toast('List copied')}catch(e){toast('Copying is not available here')}}
 function libList(){const reg=lib.reg||S.region,q=lib.q.trim().toLowerCase();
-let l=B.filter(b=>(reg==='za'||b.g.includes(reg))&&(lib.cat==='all'||b.c.includes(lib.cat))&&(!lib.size||sizeOf(b)===lib.size)&&(!lib.rar||(lib.rar===1?b.rar<=2:b.rar>=3)));
+let l=B.filter(b=>(reg==='za'||b.g.includes(reg))&&(lib.cat==='all'||b.c.includes(lib.cat))&&(!lib.size||(b.cm&&sizeOf(b)===lib.size))&&(!lib.rar||(lib.rar===1?b.rar<=2:b.rar>=3)));
 if(q)l=l.filter(b=>(b.n+' '+b.s+' '+b.m.join(' ')+' '+(b.call||'')+' '+b.k.join(' ')+' '+b.dist).toLowerCase().includes(q));
 const sc=b=>lib.cols.filter(c=>b.k.includes(c)).length;
 if(lib.cols.length)l=l.filter(b=>sc(b)>0);
 return l.sort((a,b)=>sc(b)-sc(a)||a.r-b.r)}
-function libResults(){const l=libList();
-return `<p class="cnt">${l.length} bird${l.length===1?'':'s'}${lib.cols.length?', best matches first':''}</p>`+(l.length?l.map(b=>`<div class="lirow"><button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span>${esc(b.m[0])}; ${esc(b.m[1].charAt(0).toLowerCase()+b.m[1].slice(1))}</span><div class="pills">${tierPill(b)}${b.end?`<i>Endemic</i>`:''}${b.iucn!=='LC'?`<i class="th">${IUCN[b.iucn]}</i>`:''}</div></div></button>${tickBtn(b)}${b.aud?`<button class="play" data-act="play" data-id="${b.id}" aria-label="Play the call of the ${esc(b.n)}">${IC.play}</button>`:''}</div>`).join(''):`<p class="note">No birds match. Try fewer colours or a wider area.</p>`)}
+function libLine(b){return b.m.length>1?`${esc(b.m[0])}; ${esc(b.m[1].charAt(0).toLowerCase()+b.m[1].slice(1))}`:esc(recLine(b,lib.reg||S.region))}
+let libCap=60,sgCap=80;
+function libResults(){const all=libList(),l=all.slice(0,libCap);
+return `<p class="cnt">${all.length} bird${all.length===1?'':'s'}${lib.cols.length?', best matches first':''}</p>`+(l.length?l.map(b=>`<div class="lirow"><button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span>${libLine(b)}</span><div class="pills">${tierPill(b,lib.reg||S.region)}${b.end?`<i>Endemic</i>`:''}${b.iucn!=='LC'?`<i class="th">${IUCN[b.iucn]}</i>`:''}</div></div></button>${tickBtn(b)}${b.aud?`<button class="play" data-act="play" data-id="${b.id}" aria-label="Play the call of the ${esc(b.n)}">${IC.play}</button>`:''}</div>`).join(''):`<p class="note">No birds match. Try fewer colours or a wider area. Colour and size filters only cover the core birds for now.</p>`)+(all.length>l.length?`<button class="btn s" data-act="lmore">Show more birds (${all.length-l.length} more)</button>`:'')}
 function libView(){const reg=lib.reg||S.region;
 return top()+`<main class="lib"><div class="ph"><h1>Field library</h1><p>Search, or pick what you saw to narrow it down.</p></div>
 <div style="padding:8px 16px 0"><input id="lq" type="search" value="${esc(lib.q)}" placeholder="Name, colour, call or place" autocomplete="off" aria-label="Search birds"></div>
@@ -1042,7 +1094,7 @@ return top()+`<main><div class="lv">${pip('happy')}<div style="flex:1"><h2>${LEV
 <div class="ph"><h1 style="font-size:26px">Badges</h1></div>
 <div class="badges">${BADGES.map(b=>`<div class="bd ${S.badges[b.id]?'':'off'}">${medal(b)}<b>${esc(b.n)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
 <div class="note" style="margin:4px 16px 12px">${installEv?`<button class="btn" data-act="install">Install Birdy</button>`:matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Birdy is installed on this phone.':'<b>Put Birdy on your Home Screen.</b> On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome and tap Install app in the menu.'}</div>
-<details class="about"><summary>About Birdy</summary><p>The birds are Birdy's own drawings, made to show colour patches and bill shapes. When you're online, Birdy fetches real photos and call recordings with free licences from Wikimedia Commons and shows each author's credit. If a photo shows the wrong bird, open the bird and tap "Wrong bird in this photo?" and Birdy picks another. Without signal, birds you saved still show their photos; others show a drawing. Range, how often seen and conservation status are Birdy's own short summaries, to be checked against open atlas data; nothing is copied from printed field guides.</p><p>Progress and saved birds stay on this phone only.</p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
+<details class="about"><summary>About Birdy</summary><p>The birds are Birdy's own drawings, made to show colour patches and bill shapes. When you're online, Birdy fetches real photos and call recordings with free licences from Wikimedia Commons and shows each author's credit. If a photo shows the wrong bird, open the bird and tap "Wrong bird in this photo?" and Birdy picks another. Without signal, birds you saved still show their photos; others show a drawing. Range, how often seen and conservation status are Birdy's own short summaries, to be checked against open atlas data; nothing is copied from printed field guides.</p><p>The list of South African birds, where each one is recorded and how rare it is in each area come from research-grade records shared on iNaturalist; many photos come from iNaturalist too, each with its photographer's credit. Progress and saved birds stay on this phone only.</p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
 function endView(){const acc=Math.round(L.ok/Math.max(1,L.ok+L.bad)*100),secs=Math.round((L.end-L.start)/1000),mm=Math.floor(secs/60),ss=pad(secs%60);
 return `<div class="end">${pip('happy')}<h1>${acc===100?'Perfect lesson!':'Lesson complete!'}</h1><p>${esc(L.title)}${streakNow()>1?` · ${streakNow()}-day streak`:streakNow()===1?' · streak started':''}</p>
 <div class="tiles3"><div style="border-color:#f5b700"><span style="background:#f5b700">XP earned</span><b>${L.xp}</b></div><div style="border-color:#12a37a"><span style="background:#12a37a">Accuracy</span><b>${acc}%</b></div><div style="border-color:#3fa9b9"><span style="background:#3fa9b9">Time</span><b>${mm}:${ss}</b></div></div>
@@ -1058,18 +1110,18 @@ if(sheet.t==='picker'){inner=`<h2>Where are you birding?</h2>
 <button class="btn" data-act="close">Done</button>`}
 if(sheet.t==='unit'){const u=units()[sheet.i];
 inner=`<h2>${esc(u.title)}</h2>${u.open?'':`<p class="note">Finish the step before this one to unlock it.</p>`}
-${u.type==='cp'?`<p>A mixed quiz on all ${u.birds.length} birds you have learned so far, with look-alikes and calls.</p>`:u.birds.map(b=>`<div class="mini">${draw(b.id)}<div><b>${esc(b.n)}</b><br><span style="color:var(--mute);font-size:14px">${esc(b.m[0])}</span></div></div>`).join('')}
+${u.type==='cp'?`<p>A mixed quiz on all ${u.birds.length} birds you have learned so far, with look-alikes and calls.</p>`:u.birds.map(b=>`<div class="mini">${draw(b.id)}<div><b>${esc(b.n)}</b><br><span style="color:var(--mute);font-size:14px">${esc(mk0(b))}</span></div></div>`).join('')}
 ${u.open?`<button class="btn" data-act="start" data-i="${sheet.i}">${u.lv>=1?'Practise again':'Start lesson'} · +${u.type==='cp'?150:100} XP max</button>`:''}<button class="btn s" data-act="close">Close</button>`}
-if(sheet.t==='bird'){const b=BY[sheet.id],s=bs(b.id),al=b.alike&&BY[b.alike];
+if(sheet.t==='bird'){const b=BY[sheet.id],s=bs(b.id),al=b.alike&&BY[b.alike];if(b.x)wikiSummary(b);loadMedia(b.id,true).then(()=>softRender());
 inner=`<div class="det" style="display:flex;flex-direction:column;gap:12px">${frame(b.id,{credit:1})}${b.img?`<button class="wrongp" data-act="wrongp" data-id="${b.id}">Wrong bird in this photo? Find another</button>`:''}<div><h2>${esc(b.n)}</h2><i style="color:var(--mute)">${esc(b.s)}</i></div>
 <div class="meter">${[1,2,3,4,5].map(k=>`<i class="${s.s>=k?'on':''}"></i>`).join('')}</div>
-<div class="pills">${tierPill(b)}<i class="r${b.rar}">${RAR[b.rar]}</i>${b.end?`<i>${ENDN[b.end]}</i>`:''}<i class="${b.iucn!=='LC'?'th':''}">${IUCN[b.iucn]}</i></div>
-<dl><dt>Size</dt><dd>About ${b.cm} cm</dd><dt>Habitat</dt><dd>${esc(b.h)}</dd><dt>Range</dt><dd>${esc(b.dist)}</dd>${b.call?`<dt>Call</dt><dd>${esc(b.call)}</dd>`:''}</dl>
-${b.aud?playBtn(b,1):''}${b.cr?`<p style="font-size:13px;color:var(--mute)">${esc(b.cr)}</p>`:''}
-<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div><p>${esc(b.f)}</p>
+<div class="pills">${tierPill(b)}${b.x?'':`<i class="r${b.rar}">${RAR[b.rar]}</i>`}${b.end?`<i>${ENDN[b.end]}</i>`:''}${b.iucn?`<i class="${b.iucn!=='LC'?'th':''}">${IUCN[b.iucn]}</i>`:''}</div>
+<dl>${b.cm?`<dt>Size</dt><dd>About ${b.cm} cm</dd>`:''}${b.h?`<dt>Habitat</dt><dd>${esc(b.h)}</dd>`:''}${b.dist?`<dt>Range</dt><dd>${esc(b.dist)}</dd>`:''}${recLine(b)?`<dt>Records</dt><dd>${esc(recLine(b))}</dd>`:''}${b.call?`<dt>Call</dt><dd>${esc(b.call)}</dd>`:''}</dl>
+${b.aud?playBtn(b,1):''}${b.acr?`<p style="font-size:13px;color:var(--mute)">Call: ${esc(b.acr)}</p>`:''}
+${b.m.length?`<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}${b.f?`<p>${esc(b.f)}</p>`:''}${b.x?(b.sum?`<p>${esc(b.sum)} <span style="font-size:12px;color:var(--mute)">From Wikipedia.</span></p>`:b.sum===undefined?'<div class="sk" style="aspect-ratio:6/1"></div>':''):''}
 ${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with ${esc(al.n)}.</b> ${esc(b.split)}</p></div>`:''}
 <button class="btn ${s.wild?'s':'g'}" data-act="wild" data-id="${b.id}">${s.wild?'Seen in the wild ✓'+(s.wd?', '+esc(fdate(s.wd)):'')+' (tap to undo)':'Tick off: I have seen this bird'}</button>
-<p style="font-size:13px;color:var(--mute)">${b.img?'':'Illustration for learning, not a photo. '}${b.aud?'':'No free recording of its call found yet. '}How often seen and range are a rough guide for now, written by Birdy; they will be checked against atlas data.</p><button class="btn s" data-act="close">Close</button></div>`}
+<p style="font-size:13px;color:var(--mute)">${b.img?'':'Illustration for learning, not a photo. '}${b.aud?'':'No free recording of its call found yet. '}${b.x?'Where it is found and how rare it is come from records shared on iNaturalist, so busy places and easy-to-photograph birds get more records.':'Range is a rough guide written by Birdy; area rarity comes from records shared on iNaturalist.'}</p><button class="btn s" data-act="close">Close</button></div>`}
 return `<div class="sbg" data-act="bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div></div>`}
 let toastT;
 function toast(msg){clearTimeout(toastT);document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);toastT=setTimeout(()=>d.remove(),1800)}
@@ -1084,15 +1136,15 @@ snap()}
 async function startLesson(mode,unit){const nl=buildLesson(mode,unit);if(!nl.qs.length){toast('No birds to practise yet');return}
 const ids=new Set();nl.qs.forEach(q=>{[q.id,...(q.opts||[]),...(q.birds||[]),...(q.ids||[])].forEach(x=>{if(BY[x])ids.add(x)});const a=BY[q.id]?.alike;if(a&&BY[a])ids.add(a)});
 L=nl;view='prep';sheet=null;window.scrollTo(0,0);render();
-if(navigator.onLine)await Promise.race([Promise.all([...ids].map(id=>loadMedia(id).then(m=>m&&m.img?warm(m.img):null).catch(()=>{}))),new Promise(r=>setTimeout(r,8000))]);
-else await Promise.all([...ids].map(id=>BY[id].img?warm(BY[id].img):null));
+if(navigator.onLine)await Promise.race([Promise.all([...ids].map(id=>loadMedia(id,true).then(()=>{const b=BY[id];return Promise.all([b.img&&warm(b.img),b.thumb&&warm(b.thumb),b.x&&wikiSummary(b)])}).catch(()=>{}))),new Promise(r=>setTimeout(r,9000))]);
+else await Promise.all([...ids].map(id=>Promise.all([BY[id].img&&warm(BY[id].img),BY[id].thumb&&warm(BY[id].thumb)])));
 if(view!=='prep'||L!==nl)return;view='lesson';render()}
 function upd(id,ok){const s=bs(id),now=Date.now();if(ok){s.s=Math.min(5,s.s+1);s.due=now+INT[s.s]*DAY;s.ok++}else{s.s=Math.max(0,s.s-1);s.due=now;s.no++}}
 function check(){const q=L.qs[L.i];if(!L.sel||L.checked||INFO.includes(q.k))return;L.checked=true;let ok;
 if(q.k==='match'){ok=q.birds.every(id=>L.pairs[id]===id);q.birds.forEach(id=>upd(id,L.pairs[id]===id))}else{ok=L.sel===q.ans;upd(q.id,ok)}
 L.right=ok;
 if(ok){L.ok++;L.combo++;L.bestCombo=Math.max(L.bestCombo,L.combo);L.xp+=({match:20,odd:15,duel:15,gap:12,call:12})[q.k]||10;
-if(q.k==='duel')S.st.duels++;if(q.k==='call')S.st.calls++;if(L.combo===3||L.combo===5||L.combo===8)setTimeout(()=>toast(`${L.combo} in a row!`),50)}
+if(q.k==='duel')S.st.duels++;if(q.k==='call')S.st.calls++;if(L.combo===3||L.combo===5||L.combo===8){const c=L.combo;setTimeout(()=>toast(`${c} in a row!`),50)}}
 else{L.bad++;L.combo=0;
 if(L.again<3&&!q.again){L.again++;const rp=regionPool();const nq=q.k==='match'?matchQ(BY[q.birds[0]],rp,q.birds.slice(1)):makeQ(BY[q.id],q.k,rp);if(nq){nq.again=1;L.qs.push(nq);L.total++}}}
 tone(ok);save();render()}
@@ -1113,7 +1165,7 @@ switch(a){
 case 'nav':view=el.dataset.v;sheet=null;render();window.scrollTo(0,0);break;
 case 'picker':sheet={t:'picker'};render();break;
 case 'near':sheet.near=1;render();break;
-case 'region':S.region=el.dataset.r;save();render();break;
+case 'region':S.region=el.dataset.r;save();pathMore=0;ensurePack(S.region);render();break;
 case 'cat':S.cat=el.dataset.c;save();render();break;
 case 'close':sheet=null;render();break;
 case 'bird':sheet={t:'bird',id:el.dataset.id};render();break;
@@ -1130,7 +1182,7 @@ case 'next':next();break;
 case 'quit':L=null;view='home';render();break;
 case 'home':L=null;view='home';render();window.scrollTo(0,0);break;
 case 'bfil':bfil=el.dataset.c;render();break;
-case 'lreg':lib.reg=el.dataset.r;render();break;
+case 'lreg':lib.reg=el.dataset.r;libCap=60;ensurePack(lib.reg);render();break;
 case 'lsize':lib.size=el.dataset.s;render();break;
 case 'lcol':{const c=el.dataset.c;lib.cols=lib.cols.includes(c)?lib.cols.filter(x=>x!==c):lib.cols.concat(c);render();break}
 case 'lcat':lib.cat=el.dataset.c;render();break;
@@ -1140,7 +1192,10 @@ case 'offline':saveOffline(libList());break;
 case 'install':if(installEv){installEv.prompt();installEv=null}break;
 case 'lclear':lib={q:'',size:'',cols:[],cat:'all',reg:lib.reg,rar:0};render();break;
 case 'wild':case 'tick':{const id=el.dataset.id,on=!bs(id).wild;setSeen(id,on);if(!on)toast('Unticked');render();break}
-case 'sreg':sg.reg=el.dataset.r;render();break;
+case 'sreg':sg.reg=el.dataset.r;sgCap=80;render();break;
+case 'lmore':libCap+=60;render();break;
+case 'smore':sgCap+=80;render();break;
+case 'pmore':pathMore++;render();break;
 case 'sf':sg.f=el.dataset.v;render();break;
 case 'copylist':copyList();break;
 case 'reset':if(resetArm){const keep={region:S.region,cat:S.cat};S=Object.assign(fresh(),keep);save();resetArm=false;toast('Progress erased')}else resetArm=true;render();break}});
@@ -1161,7 +1216,7 @@ function start(d){d=d||{};let saved=null;try{const t=localStorage.getItem(KEY);i
 S=Object.assign(fresh(),saved||{},d.S||{});S.st=Object.assign(fresh().st,S.st);
 if(d.lib)lib=Object.assign(lib,d.lib);
 if(d.L&&(d.view==='lesson'||d.view==='end')){L=d.L;view=d.view}else if(d.view&&d.view!=='lesson'&&d.view!=='end')view=d.view;
-regionPool().slice(0,16).forEach(b=>{if(b.img)warm(b.img).then(softRender)});render();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+mergeData();regionPool().slice(0,16).forEach(b=>{const u=b.thumb||b.img;if(u)warm(u).then(softRender)});render();ensurePack('za').then(()=>ensurePack(S.region)).then(async()=>{for(const r of REGIONS){if(r.id!==S.region){await new Promise(x=>setTimeout(x,1500));await ensurePack(r.id)}}});if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
