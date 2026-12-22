@@ -1,6 +1,6 @@
 # Birdy
 
-Learn to identify South African birds in short daily lessons, with streaks, badges, a field library for bird walks and a sightings list to tick off the birds you've seen.
+Learn to identify South African birds in short daily lessons, with streaks, badges, a field library for bird walks and a sightings list to tick off the birds you've seen, and area packs such as Kruger and Lowveld and the Garden Route.
 
 Birdy is a Home Screen web app. Open it in Safari on iPhone and tap Share, then Add to Home Screen, or open it in Chrome on Android and choose Install app.
 
