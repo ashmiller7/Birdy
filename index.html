@@ -75,8 +75,8 @@ main{flex:1}
 .crown i{width:14px;height:6px;border-radius:3px;background:var(--line)}
 .crown i.on{background:var(--gold)}
 .row.r .crown{justify-content:flex-end}
-.nav{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
-.nav button{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;color:var(--mute)}
+.nav{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav button{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:12px;color:var(--mute)}
 .nav button.on{color:var(--hi)}
 .nav svg{width:26px;height:26px}
 .ph{padding:18px 16px 4px}
@@ -118,6 +118,12 @@ main{flex:1}
 .lr{display:flex;flex-direction:column;gap:8px;padding:10px 16px 24px}
 .cnt{font-weight:800;font-size:14px;color:var(--mute)}
 .lirow{display:flex;gap:8px;align-items:center}
+.tick{width:44px;height:44px;flex:none;border:2.5px solid var(--line);border-radius:12px;background:var(--card);display:grid;place-items:center;padding:0;color:transparent}
+.tick svg{width:24px;height:24px}
+.tick.on{background:#2e9d57;border-color:#2e9d57;color:#fff}
+.sgbar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 2px}
+.sgbar i{display:block;height:100%;background:#2e9d57;border-radius:999px}
+.li em{display:block;font-style:normal;font-size:13px;font-weight:800;color:#2e9d57}
 .play{width:52px;height:52px;flex:none;border:0;background:none;padding:0;display:grid;place-items:center}
 .play svg{width:44px;height:44px}
 .li{flex:1;display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:6px 12px 6px 6px;text-align:left;width:100%}
@@ -483,6 +489,8 @@ return `<svg viewBox="0 0 200 160" class="${cls}" ${quiz?'aria-hidden="true"':`r
 function pip(mood){const happy=mood==='happy';
 return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M46,100 l-2,9 M74,100 l2,9" stroke="#ff8a1e" stroke-width="4" stroke-linecap="round"/><path d="M22,62 Q8,58 10,44 Q24,48 30,58 Z" fill="#14857f"/><circle cx="60" cy="64" r="40" fill="#1fa59f"/><ellipse cx="62" cy="80" rx="27" ry="22" fill="#ffd27a"/><path d="M26,46 Q34,26 50,26 Q44,34 48,40 Z" fill="#14857f"/><path d="M96,70 Q112,74 108,90 Q98,86 92,78 Z" fill="#14857f"/>${happy?'<path d="M40,52 q7,-8 14,0 M68,52 q7,-8 14,0" stroke="#10282c" stroke-width="4" fill="none" stroke-linecap="round"/>':'<circle cx="47" cy="52" r="10" fill="#fff"/><circle cx="75" cy="52" r="10" fill="#fff"/><circle cx="49" cy="53" r="5" fill="#10282c"/><circle cx="77" cy="53" r="5" fill="#10282c"/><circle cx="51" cy="51" r="1.6" fill="#fff"/><circle cx="79" cy="51" r="1.6" fill="#fff"/>'}<path d="M55,62 L67,62 L61,71 Z" fill="#ff8a1e"/><path d="M40,72 Q61,90 82,72" stroke="#10282c" stroke-width="2" fill="none" opacity=".35"/><rect x="48" y="84" width="10" height="12" rx="3" fill="#10282c"/><rect x="64" y="84" width="10" height="12" rx="3" fill="#10282c"/><rect x="56" y="87" width="10" height="4" fill="#10282c"/>${happy?'<circle cx="38" cy="64" r="5" fill="#ff8aa0" opacity=".6"/><circle cx="86" cy="64" r="5" fill="#ff8aa0" opacity=".6"/>':''}</svg>`}
 const IC={
+check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+list:'<svg viewBox="0 0 26 26"><rect x="3" y="3" width="20" height="20" rx="5" fill="currentColor"/><path d="M8 13.5l3.5 3.5L18.5 9" stroke="var(--bg)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#ff8a1e"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1-3 1 1 2 0 2-2z" fill="#ffd27a"/></svg>',
 star:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#f5b700"/></svg>',
 down:'<svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
@@ -561,6 +569,7 @@ const KEY='birdy-v1';
 function fresh(){return {region:'wc',cat:'all',xp:0,day:'',dayXp:0,goal:30,streak:0,last:'',best:0,b:{},u:{},badges:{},st:{sessions:0,duels:0,calls:0,perfect:0},sound:true}}
 let S=fresh(),L=null,view='home',sheet=null,bfil='all',resetArm=false;
 let lib={q:'',size:'',cols:[],cat:'all',reg:'',rar:0};
+let sg={q:'',reg:'za',f:'all'};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const pad=n=>String(n).padStart(2,'0');
 function dstr(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
@@ -629,7 +638,7 @@ function tone(ok){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function botd(){const p=regionPool();let h=0;for(const ch of today()+S.region)h=(h*31+ch.charCodeAt(0))>>>0;return p[h%p.length]}
 function top(){return `<header class="top"><div class="brand">${pip()}Birdy</div><div class="stat" title="Day streak">${IC.flame}${streakNow()}</div><div class="stat" title="Total XP">${IC.star}${S.xp}</div></header>`}
-function nav(){const t=[['home','Learn',IC.learn],['lib','Library',IC.find],['birds','My birds',IC.birds],['me','Badges',IC.medal]];return `<nav class="nav">${t.map(([v,n,i])=>`<button data-act="nav" data-v="${v}" class="${view===v?'on':''}" aria-current="${view===v}">${i}${n}</button>`).join('')}</nav>`}
+function nav(){const t=[['home','Learn',IC.learn],['lib','Library',IC.find],['birds','My birds',IC.birds],['seen','Sightings',IC.list],['me','Badges',IC.medal]];return `<nav class="nav">${t.map(([v,n,i])=>`<button data-act="nav" data-v="${v}" class="${view===v?'on':''}" aria-current="${view===v}">${i}${n}</button>`).join('')}</nav>`}
 function home(){const us=units(),b=botd(),dx=dayXp(),pct=Math.min(100,dx/S.goal*100);
 const dueN=regionPool().filter(x=>bs(x.id).seen&&bs(x.id).due<=Date.now()).length;
 let html=`<section class="hero"><button class="chip" data-act="picker">${IC.pin}${esc(regName(S.region))} · ${esc(catName(S.cat))}${IC.down}</button>
@@ -651,6 +660,27 @@ return top()+`<main><div class="ph"><h1>Your birds</h1><p>${ln} of ${regionPool(
 <div class="fil">${CATS.map(c=>`<button data-act="bfil" data-c="${c.id}" class="${bfil===c.id?'on':''}">${c.n}</button>`).join('')}</div>
 <div class="grid">${p.map(b=>{const s=bs(b.id);return `<button class="bc" data-act="bird" data-id="${b.id}"><div class="pv">${draw(b.id)}</div><b>${esc(b.n)}</b><div class="meter">${[1,2,3,4,5].map(k=>`<i class="${s.s>=k?'on':''}"></i>`).join('')}</div>${s.wild?'<em>Seen in the wild</em>':''}</button>`}).join('')}</div></main>`+nav()}
 
+function fdate(d){if(!d)return '';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+function tickBtn(b){const on=!!bs(b.id).wild;return `<button class="tick ${on?'on':''}" data-act="tick" data-id="${b.id}" aria-pressed="${on}" aria-label="${on?'Seen: untick':'Tick off'} ${esc(b.n)}">${IC.check}</button>`}
+function setSeen(id,on){const s=bs(id);if(on){s.wild=1;s.wd=s.wd||today();const t=today();BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t()){S.badges[b.id]=t;setTimeout(()=>toast('New badge: '+b.n),60)}})}else{s.wild=0;delete s.wd}save()}
+function sgPool(){return B.filter(b=>sg.reg==='za'||b.g.includes(sg.reg))}
+function sgList(){const q=sg.q.trim().toLowerCase();let l=sgPool();
+if(sg.f==='seen')l=l.filter(b=>bs(b.id).wild);else if(sg.f==='todo')l=l.filter(b=>!bs(b.id).wild);
+if(q)l=l.filter(b=>(b.n+' '+b.s).toLowerCase().includes(q));
+return sg.f==='seen'?l.sort((a,b)=>(bs(b.id).wd||'').localeCompare(bs(a.id).wd||'')||a.n.localeCompare(b.n)):l.sort((a,b)=>a.n.localeCompare(b.n))}
+function sgResults(){const l=sgList();
+return `<p class="cnt">${l.length} bird${l.length===1?'':'s'}</p>`+(l.length?l.map(b=>{const s=bs(b.id);return `<div class="lirow">${tickBtn(b)}<button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span><i>${esc(b.s)}</i></span>${s.wild?`<em>${s.wd?'First seen '+esc(fdate(s.wd)):'Seen'}</em>`:''}</div></button></div>`}).join(''):`<p class="note">${sg.f==='seen'?'No birds ticked off here yet. Tick a bird when you see it in the wild.':'Nothing matches. Try another name or area.'}</p>`)}
+function sightView(){const p=sgPool(),n=p.filter(b=>bs(b.id).wild).length,pc=p.length?Math.round(n/p.length*100):0,all=B.filter(b=>bs(b.id).wild).length;
+return top()+`<main class="lib"><div class="ph"><h1>Sightings</h1><p>Tick off each bird the first time you see it in the wild. Your list stays on this phone.</p></div>
+<div style="padding:0 16px"><b>${n} of ${p.length} seen in ${sg.reg==='za'?'all of South Africa':esc(regName(sg.reg))}</b><div class="sgbar"><i style="width:${pc}%"></i></div>
+<h4>Area</h4><div class="cats">${[{id:'za',n:'All South Africa'},...REGIONS].map(r=>`<button data-act="sreg" data-r="${r.id}" class="${sg.reg===r.id?'on':''}" aria-pressed="${sg.reg===r.id}">${r.n}</button>`).join('')}</div>
+<h4>Show</h4><div class="cats">${[['all','All birds'],['seen','Seen'],['todo','Still to see']].map(([v,t])=>`<button data-act="sf" data-v="${v}" class="${sg.f===v?'on':''}" aria-pressed="${sg.f===v}">${t}</button>`).join('')}</div>
+<div style="padding-top:12px"><input id="sq" type="search" value="${esc(sg.q)}" placeholder="Find a bird by name" autocomplete="off" aria-label="Find a bird on your list"></div>
+${all?`<div style="padding-top:10px"><button class="btn s" data-act="copylist">Copy my list (${all} bird${all===1?'':'s'})</button></div>`:''}</div>
+<div class="lr" id="sr">${sgResults()}</div></main>`+nav()}
+async function copyList(){const l=B.filter(b=>bs(b.id).wild).sort((a,b)=>(bs(a.id).wd||'').localeCompare(bs(b.id).wd||'')||a.n.localeCompare(b.n));
+const txt='My Birdy sightings ('+l.length+')\n'+l.map(b=>`${b.n} (${b.s})${bs(b.id).wd?', first seen '+fdate(bs(b.id).wd):''}`).join('\n');
+try{await navigator.clipboard.writeText(txt);toast('List copied')}catch(e){toast('Copying is not available here')}}
 function libList(){const reg=lib.reg||S.region,q=lib.q.trim().toLowerCase();
 let l=B.filter(b=>(reg==='za'||b.g.includes(reg))&&(lib.cat==='all'||b.c.includes(lib.cat))&&(!lib.size||sizeOf(b)===lib.size)&&(!lib.rar||(lib.rar===1?b.rar<=2:b.rar>=3)));
 if(q)l=l.filter(b=>(b.n+' '+b.s+' '+b.m.join(' ')+' '+(b.call||'')+' '+b.k.join(' ')+' '+b.dist).toLowerCase().includes(q));
@@ -658,7 +688,7 @@ const sc=b=>lib.cols.filter(c=>b.k.includes(c)).length;
 if(lib.cols.length)l=l.filter(b=>sc(b)>0);
 return l.sort((a,b)=>sc(b)-sc(a)||a.r-b.r)}
 function libResults(){const l=libList();
-return `<p class="cnt">${l.length} bird${l.length===1?'':'s'}${lib.cols.length?', best matches first':''}</p>`+(l.length?l.map(b=>`<div class="lirow"><button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span>${esc(b.m[0])}; ${esc(b.m[1].charAt(0).toLowerCase()+b.m[1].slice(1))}</span><div class="pills"><i class="r${b.rar}">${RAR[b.rar]}</i>${b.end?`<i>Endemic</i>`:''}${b.iucn!=='LC'?`<i class="th">${IUCN[b.iucn]}</i>`:''}</div></div></button>${b.aud?`<button class="play" data-act="play" data-id="${b.id}" aria-label="Play the call of the ${esc(b.n)}">${IC.play}</button>`:''}</div>`).join(''):`<p class="note">No birds match. Try fewer colours or a wider area.</p>`)}
+return `<p class="cnt">${l.length} bird${l.length===1?'':'s'}${lib.cols.length?', best matches first':''}</p>`+(l.length?l.map(b=>`<div class="lirow"><button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span>${esc(b.m[0])}; ${esc(b.m[1].charAt(0).toLowerCase()+b.m[1].slice(1))}</span><div class="pills"><i class="r${b.rar}">${RAR[b.rar]}</i>${b.end?`<i>Endemic</i>`:''}${b.iucn!=='LC'?`<i class="th">${IUCN[b.iucn]}</i>`:''}</div></div></button>${tickBtn(b)}${b.aud?`<button class="play" data-act="play" data-id="${b.id}" aria-label="Play the call of the ${esc(b.n)}">${IC.play}</button>`:''}</div>`).join(''):`<p class="note">No birds match. Try fewer colours or a wider area.</p>`)}
 function libView(){const reg=lib.reg||S.region;
 return top()+`<main class="lib"><div class="ph"><h1>Field library</h1><p>Search, or pick what you saw to narrow it down.</p></div>
 <div style="padding:8px 16px 0"><input id="lq" type="search" value="${esc(lib.q)}" placeholder="Name, colour, call or place" autocomplete="off" aria-label="Search birds"></div>
@@ -722,15 +752,15 @@ inner=`<div class="det" style="display:flex;flex-direction:column;gap:12px"><div
 ${b.aud?`<button class="btn s" data-act="play" data-id="${b.id}">Play the call</button>`:''}${b.cr?`<p style="font-size:13px;color:var(--mute)">${esc(b.cr)}</p>`:''}
 <div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div><p>${esc(b.f)}</p>
 ${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with ${esc(al.n)}.</b> ${esc(b.split)}</p></div>`:''}
-<button class="btn ${s.wild?'s':'g'}" data-act="wild" data-id="${b.id}">${s.wild?'Seen in the wild ✓ (tap to undo)':'I have seen this bird'}</button>
+<button class="btn ${s.wild?'s':'g'}" data-act="wild" data-id="${b.id}">${s.wild?'Seen in the wild ✓'+(s.wd?', '+esc(fdate(s.wd)):'')+' (tap to undo)':'Tick off: I have seen this bird'}</button>
 <p style="font-size:13px;color:var(--mute)">${b.img?'':'Illustration for learning, not a photo. '}How often seen and range are a rough guide for now, written by Birdy; they will be checked against atlas data.</p><button class="btn s" data-act="close">Close</button></div>`}
 return `<div class="sbg" data-act="bg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div></div>`}
 let toastT;
 function toast(msg){clearTimeout(toastT);document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);toastT=setTimeout(()=>d.remove(),1800)}
 function render(){const app=document.getElementById('app');let h;
-if(view==='lesson')h=qview();else if(view==='end')h=endView();else if(view==='birds')h=birdsView();else if(view==='me')h=meView();else if(view==='lib')h=libView();else h=home();
+if(view==='lesson')h=qview();else if(view==='end')h=endView();else if(view==='birds')h=birdsView();else if(view==='me')h=meView();else if(view==='lib')h=libView();else if(view==='seen')h=sightView();else h=home();
 const sc=sheet?document.querySelector('.sheet')?.scrollTop:0;
-const y=window.scrollY||0;app.innerHTML=h+sheetView();queueMedia();if(view==='lib'&&!sheet&&y)window.scrollTo(0,y);
+const y=window.scrollY||0;app.innerHTML=h+sheetView();queueMedia();if((view==='lib'||view==='seen')&&!sheet&&y)window.scrollTo(0,y);
 if(sheet&&sc)document.querySelector('.sheet').scrollTop=sc;
 snap()}
 
@@ -780,14 +810,17 @@ case 'play':playCall(el.dataset.id);break;
 case 'offline':saveOffline(libList());break;
 case 'install':if(installEv){installEv.prompt();installEv=null}break;
 case 'lclear':lib={q:'',size:'',cols:[],cat:'all',reg:lib.reg,rar:0};render();break;
-case 'wild':{const s=bs(el.dataset.id);s.wild=s.wild?0:1;if(s.wild){const t=today();BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t()){S.badges[b.id]=t;setTimeout(()=>toast('New badge: '+b.n),60)}})}save();render();break}
+case 'wild':case 'tick':{const id=el.dataset.id,on=!bs(id).wild;setSeen(id,on);if(el.dataset.act==='tick')toast(on?'Ticked off':'Unticked');render();break}
+case 'sreg':sg.reg=el.dataset.r;render();break;
+case 'sf':sg.f=el.dataset.v;render();break;
+case 'copylist':copyList();break;
 case 'reset':if(resetArm){const keep={region:S.region,cat:S.cat};S=Object.assign(fresh(),keep);save();resetArm=false;toast('Progress erased')}else resetArm=true;render();break}});
-document.addEventListener('input',e=>{if(e.target.id==='lq'){lib.q=e.target.value;const r=document.getElementById('lr');if(r)r.innerHTML=libResults();snap()}});
+document.addEventListener('input',e=>{if(e.target.id==='lq'){lib.q=e.target.value;const r=document.getElementById('lr');if(r)r.innerHTML=libResults();snap()}if(e.target.id==='sq'){sg.q=e.target.value;const r=document.getElementById('sr');if(r)r.innerHTML=sgResults();snap()}});
 document.addEventListener('keydown',e=>{if(view!=='lesson'||sheet)return;const q=L.qs[L.i];
 if(e.key==='Enter'){e.preventDefault();if(q.k==='intro'||L.checked)next();else check();return}
 const n=parseInt(e.key,10);if(n>=1&&q.opts&&n<=q.opts.length&&!L.checked){L.sel=q.opts[n-1];render()}});
 addEventListener('claude:export',e=>e.detail?.setRows?.('.grid',regionPool().map(b=>({Bird:b.n,'Scientific name':b.s,'Field marks':b.m.join('; '),Call:b.call||'',Learned:learned(b.id)?'Yes':'No','Seen in the wild':bs(b.id).wild?'Yes':'No'}))));
-function snap(){try{window.claude?.hot?.snapshot?.(()=>({S,L,view,lib}))}catch(e){}}
+function snap(){try{window.claude?.hot?.snapshot?.(()=>({S,L,view,lib,sg}))}catch(e){}}
 function start(d){d=d||{};let saved=null;try{const t=localStorage.getItem(KEY);if(t)saved=JSON.parse(t)}catch(e){}
 S=Object.assign(fresh(),saved||{},d.S||{});S.st=Object.assign(fresh().st,S.st);
 if(d.lib)lib=Object.assign(lib,d.lib);
