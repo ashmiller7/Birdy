@@ -348,6 +348,28 @@ svg.ill{width:100%;height:auto}
 .prep .bar{width:70%;max-width:280px;flex:none}
 .prep .bar i{width:40%;animation:ld 1.1s ease-in-out infinite alternate}
 @keyframes ld{from{margin-left:0}to{margin-left:60%}}
+/* welcome and next lesson */
+.welcome{flex:1;display:flex;flex-direction:column;gap:14px;padding:calc(28px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.welcome>svg{width:110px;height:110px;align-self:center}
+.welcome h1{font-size:32px;text-align:center;color:var(--deep)}
+@media (prefers-color-scheme:dark){.welcome h1{color:var(--title)}}
+.welcome .lead{text-align:center;color:var(--mute);font-size:17px}
+.wsteps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wsteps li{display:flex;gap:12px;align-items:center;background:var(--sky);border-radius:16px;padding:10px 14px;font-size:15px}
+.wsteps b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;min-width:72px;color:var(--deep)}
+@media (prefers-color-scheme:dark){.wsteps b{color:var(--title)}}
+.welcome h3{font-size:20px;margin-top:6px}
+.wareas{display:grid;gap:8px}
+.lnk2{border:0;background:none;color:var(--mute);font-weight:800;min-height:44px}
+.next{margin:16px 16px 4px;border-radius:22px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 2px 12px rgba(10,40,44,.08);padding:16px;display:flex;flex-direction:column;gap:10px}
+.next small{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--sund)}
+.next h2{font-size:24px}
+.nbirds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nbirds div{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;line-height:1.15;color:var(--mute);text-align:center}
+.nbirds img.bp,.nbirds .sk,.nbirds svg{aspect-ratio:1;border-radius:12px;object-fit:cover}
+.next .sub{margin:0;text-align:center}
+.pathh{padding:14px 16px 0;font-size:20px}
+.qflag{border:0;background:none;color:inherit;opacity:.7;font-size:13px;font-weight:800;text-decoration:underline;padding:4px 0;align-self:flex-start}
 </style>
 </head>
 <body>
@@ -694,16 +716,16 @@ o+=ell(100,55,20,17,p.face)+`<ellipse cx="100" cy="55" rx="20" ry="17" fill="non
 o+=`<circle cx="91" cy="53" r="6.2" fill="${p.eye}"/><circle cx="109" cy="53" r="6.2" fill="${p.eye}"/><circle cx="91" cy="53" r="3" fill="#111"/><circle cx="109" cy="53" r="3" fill="#111"/><circle cx="92.5" cy="51.5" r="1.1" fill="#fff"/><circle cx="110.5" cy="51.5" r="1.1" fill="#fff"/><path d="M100,58 L97,64 L100,67 L103,64 Z" fill="#2a2420"/>`;return o}
 const T={perch,dove:perch,tall,ground,swim,gull,upright,owl};
 const cssUrl=u=>String(u).replace(/["'()\s\\]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));
-function draw(id,cls='',quiz){const b=BY[id],p=b.d||DEFD,sc=p.sc||1;shown.add(id);const u=b.thumb||b.img;const st=photoState(id,u);
+function draw(id,cls='',quiz,pi){const b=BY[id],p=b.d||DEFD,sc=p.sc||1;shown.add(id);const P=pic(b,pi),u=P.t||P.u;const st=photoState(id,u);
 if(st==='ready')return `<img class="bp ${cls}" src="${esc(u)}" alt="${quiz?'':'Photo of a '+esc(b.n)}" decoding="async">`;
 if(st!=='none')return `<div class="sk ${cls}" role="img" aria-label="Loading photo"></div>`;
 const inner=T[p.t](p);
 return `<svg viewBox="0 0 200 160" class="ill ${cls}" ${quiz?'aria-hidden="true"':`role="img" aria-label="Illustration of a ${esc(b.n)}"`}><g transform="translate(${r1(100-100*sc)} ${r1(150-150*sc)}) scale(${sc})">${inner}</g></svg>`}
-function frame(id,o={}){const b=BY[id];shown.add(id);const st=photoState(id);let inner;
-if(st==='ready')inner=`<div class="fbg" style="background-image:url('${cssUrl(b.img)}')"></div><img src="${esc(b.img)}" alt="${o.quiz?'':'Photo of a '+esc(b.n)}" decoding="async">`;
+function frame(id,o={}){const b=BY[id];shown.add(id);const P=pic(b,o.pi),u=P.u;const st=photoState(id,u);let inner;
+if(st==='ready')inner=`<div class="fbg" style="background-image:url('${cssUrl(u)}')"></div><img src="${esc(u)}" alt="${o.quiz?'':'Photo of a '+esc(b.n)}" decoding="async">`;
 else if(st==='none')inner=draw(id,'',o.quiz)+(o.quiz?'':'<span class="illt">Illustration</span>');
 else inner='<div class="sk"></div>';
-const cr=st==='ready'&&o.credit&&b.icr?`<span class="cr">${esc(b.icr)}</span>`:'';
+const cr=st==='ready'&&o.credit&&P.cr?`<span class="cr">${esc(P.cr)}</span>`:'';
 return `<div class="frame ${o.cls||''}">${inner}${cr}</div>`}
 const TIERS=[{n:'Common',c:'t1',p:1},{n:'Uncommon',c:'t2',p:3},{n:'Rare',c:'t3',p:6},{n:'Special',c:'t4',p:10}];
 const tierPill=(b,r)=>{const t=tierOf(b,r);return `<i class="tier ${t.c}">${t.n}</i>`};
@@ -717,29 +739,29 @@ if(q.k==='learn'||q.k==='intro'){const al=b.alike&&BY[b.alike]&&(bs(b.alike).see
  const nextIsLearn=L.qs[L.i+1]?.k==='learn';
  body=`<div class="q learn"><div class="lhead"><span class="new">New bird</span>${tierPill(b)}</div>${frame(b.id,{credit:1})}
  <div><h2>${esc(b.n)}</h2><i class="sci">${esc(b.s)} · about ${b.cm} cm</i></div>
- ${b.m.length?`<div class="how"><b>How to recognise it</b><ol>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ol></div>`:`<div class="how"><b>About this bird</b><p>${b.sum?esc(b.sum)+' <small>From Wikipedia.</small>':b.sum===undefined?'Loading…':'Look closely at its colours and shape in the photo.'}</p></div>`}
+ ${b.m.length?`<div class="how"><b>How to recognise it</b><ol>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ol>${b.x?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:`<div class="how"><b>About this bird</b><p>${b.sum?esc(b.sum)+' <small>From Wikipedia.</small>':b.sum===undefined?'Loading…':'Look closely at its colours and shape in the photo.'}</p></div>`}
  ${b.call||b.aud?`<div class="listen"><div><b>Listen for</b><p>${esc(b.call||'Play the recording')}</p></div>${playBtn(b)}</div>`:''}
  <p class="where"><b>Where:</b> ${esc(b.h||recLine(b)||'')}</p>
  ${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with the ${esc(al.n)}.</b> ${esc(b.split||al.split||'')}</p></div>`:''}</div>`;
  foot=`<div class="foot"><button class="btn" data-act="next">${nextIsLearn?'Next bird':'Recap'}</button></div>`}
 else if(q.k==='recap'){body=`<div class="q"><span class="tag">Quick recap</span><h2 class="qh">Remember these ${q.ids.length} birds</h2><p class="sub">Look at each one and say its name to yourself. The quiz mixes them up next.</p>
- <div class="rgrid">${q.ids.map(id=>`<div class="rc">${draw(id)}<b>${esc(BY[id].n)}</b><span>${esc(mk0(BY[id]))}</span></div>`).join('')}</div></div>`;
+ <div class="rgrid">${q.ids.map(id=>`<div class="rc">${draw(id,'',0,1)}<b>${esc(BY[id].n)}</b><span>${esc(mk0(BY[id]))}</span></div>`).join('')}</div></div>`;
  foot=`<div class="foot"><button class="btn" data-act="next">Start the quiz</button></div>`}
 else{const tagt={name:'Name the bird',spot:'Spot the bird',clue:'Field marks',call:'Call match',duel:'Look-alike duel',gap:'Fill the gap',match:'Match them up',odd:'Odd one out'}[q.k];
 let h='',inner='';
-if(q.k==='name'){h='What bird is this?';inner=frame(b.id,{quiz:1})+nameOpts()}
-if(q.k==='spot'){h=`Which one is the ${esc(b.n)}?`;inner=`<div class="opts tiles">${q.opts.map(id=>opt(id,draw(id,'',1)+(L.checked?`<small>${esc(BY[id].n)}</small>`:''),'tile')).join('')}</div>`}
+if(q.k==='name'){h='What bird is this?';inner=frame(b.id,{quiz:1,pi:q.pi})+nameOpts()}
+if(q.k==='spot'){h=`Which one is the ${esc(b.n)}?`;inner=`<div class="opts tiles">${q.opts.map(id=>opt(id,draw(id,'',1,q.pi)+(L.checked?`<small>${esc(BY[id].n)}</small>`:''),'tile')).join('')}</div>`}
 if(q.k==='clue'){h='Which bird matches these field marks?';inner=`<ul class="clues">${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`+nameOpts()}
 if(q.k==='call'){h=b.aud?'Listen. Which bird is calling?':'Which bird makes this call?';
  inner=(b.aud?`<div class="callc">${playBtn(b,1)}${L.checked&&b.call?`<p>${esc(b.call)}</p>`:''}</div>`:`<div class="callc">${IC.wave}<q>${esc(b.call.replace(/^"|"$/g,''))}</q></div>`)+nameOpts()}
-if(q.k==='duel'){h=`These two are easy to mix up. Tap the ${esc(b.n)}`;inner=`<div class="opts tiles">${q.opts.map(id=>opt(id,draw(id,'',1)+(L.checked?`<small>${esc(BY[id].n)}</small>`:''),'tile')).join('')}</div>`}
+if(q.k==='duel'){h=`These two are easy to mix up. Tap the ${esc(b.n)}`;inner=`<div class="opts tiles">${q.opts.map(id=>opt(id,draw(id,'',1,q.pi)+(L.checked?`<small>${esc(BY[id].n)}</small>`:''),'tile')).join('')}</div>`}
 if(q.k==='gap'){h=q.v==='name'?'Complete the name':`Fill the gap in this field mark of the ${esc(b.n)}`;
  const filled=L.checked?q.text.replace('____',`<u>${esc(q.ans)}</u>`):esc(q.text).replace('____','<span class="blank">'+(L.sel?esc(L.sel):'&nbsp;')+'</span>');
- inner=(q.v==='name'?frame(b.id,{quiz:1}):`<div class="mrow">${draw(b.id)}<b>${esc(b.n)}</b></div>`)+`<p class="gapt">${q.v==='mark'?'“':''}${filled}${q.v==='mark'?'”':''}</p><div class="opts words">${q.opts.map(w=>opt(w,esc(w),'word')).join('')}</div>`}
-if(q.k==='odd'){h=`Three of these are ${esc(q.lab)}. Which one isn't?`;inner=`<div class="opts tiles">${q.opts.map(id=>opt(id,draw(id,'',1)+`<small>${esc(BY[id].n)}</small>`,'tile')).join('')}</div>`}
+ inner=(q.v==='name'?frame(b.id,{quiz:1,pi:q.pi}):`<div class="mrow">${draw(b.id,'',0,q.pi)}<b>${esc(b.n)}</b></div>`)+`<p class="gapt">${q.v==='mark'?'“':''}${filled}${q.v==='mark'?'”':''}</p><div class="opts words">${q.opts.map(w=>opt(w,esc(w),'word')).join('')}</div>`}
+if(q.k==='odd'){h=`Three of these are ${esc(q.lab)}. Which one isn't?`;inner=`<div class="opts tiles">${q.opts.map(id=>opt(id,draw(id,'',1,q.pi)+`<small>${esc(BY[id].n)}</small>`,'tile')).join('')}</div>`}
 if(q.k==='match'){h='Drag each name onto its bird';const used=Object.values(L.pairs);
  inner=`<p class="sub">Or tap a name, then tap the bird. Tap a bird to clear it.</p><div class="mgrid">${q.birds.map(id=>{const nm=L.pairs[id];let st='';if(L.checked)st=nm===id?'ok':'bad';
-  return `<button class="mslot ${st} ${nm?'full':''}" data-act="mdrop" data-drop="${id}" ${L.checked?'disabled':''}>${draw(id,'',1)}<span>${nm?esc(BY[nm].n):'Drop a name here'}</span>${L.checked&&nm!==id?`<small>It's the ${esc(BY[id].n)}</small>`:''}</button>`}).join('')}</div>
+  return `<button class="mslot ${st} ${nm?'full':''}" data-act="mdrop" data-drop="${id}" ${L.checked?'disabled':''}>${draw(id,'',1,q.pi)}<span>${nm?esc(BY[nm].n):'Drop a name here'}</span>${L.checked&&nm!==id?`<small>It's the ${esc(BY[id].n)}</small>`:''}</button>`}).join('')}</div>
   ${L.checked?'':`<div class="chips">${q.names.map(id=>used.includes(id)?'':`<button class="chipn ${L.pk===id?'on':''}" data-act="mpick" data-drag="${id}" data-id="${id}">${esc(BY[id].n)}</button>`).join('')}</div>`}`}
 body=`<div class="q"><span class="tag">${tagt}</span><h2 class="qh">${h}</h2>${inner}</div>`;
 if(!L.checked)foot=`<div class="foot"><button class="btn g" data-act="check" ${L.sel?'':'disabled'}>Check</button></div>`;
@@ -750,7 +772,8 @@ else{const right=L.right;let msg='',cmp='';
  else{const picked=BY[L.sel];if(right)msg=q.k==='duel'||(b.split&&Math.random()<.5)?(b.split||b.f):(b.f||mk0(b)||'');else msg=(picked&&b.split&&picked.id===b.alike)?b.split:b.m[0]?`Look for: ${b.m[0].toLowerCase()}.`:'Compare the two photos below.';
   if(!right&&picked)cmp=`<div class="cmp"><div>${draw(picked.id)}You picked: ${esc(picked.n)}</div><div>${draw(b.id)}Answer: ${esc(b.n)}</div></div>`}
  const head=right?pick(['Nice spotting!','Spot on!','Sharp eyes!','Lekker!','Well spotted!']):q.k==='match'?'Not quite':q.k==='odd'?`Not quite: it's the ${esc(BY[q.ans].n)}`:q.k==='gap'?'Not quite':`Not quite: it's the ${esc(b.n)}`;
- foot=`<div class="foot ${right?'ok':'bad'}"><div class="fb"><h3>${head}</h3><p>${esc(msg)}</p>${cmp}</div><button class="btn ${right?'g':'r'}" data-act="next">Continue</button></div>`}}
+ const fu=(q.k==='name'||(q.k==='gap'&&q.v==='name'))?pic(b,q.pi).u:'';
+ foot=`<div class="foot ${right?'ok':'bad'}"><div class="fb"><h3>${head}</h3><p>${esc(msg)}</p>${cmp}${fu?`<button class="qflag" data-act="flagq" data-id="${b.id}" data-u="${esc(fu)}">Wrong bird in this photo?</button>`:''}</div><button class="btn ${right?'g':'r'}" data-act="next">Continue</button></div>`}}
 return `<div class="lesson"><div class="lt"><button class="x" data-act="quit" aria-label="Leave lesson">${IC.x}</button><div class="bar"><i style="width:${pct}%"></i></div><span class="combo">${L.combo>=3?L.combo+' in a row':''}</span></div>${body}${foot}</div>`}
 function pip(mood){const happy=mood==='happy';
 return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="110" rx="30" ry="5" fill="rgba(0,0,0,.12)"/><path d="M46,100 l-2,9 M74,100 l2,9" stroke="#ff8a1e" stroke-width="4" stroke-linecap="round"/><path d="M22,62 Q8,58 10,44 Q24,48 30,58 Z" fill="#14857f"/><circle cx="60" cy="64" r="40" fill="#1fa59f"/><ellipse cx="62" cy="80" rx="27" ry="22" fill="#ffd27a"/><path d="M26,46 Q34,26 50,26 Q44,34 48,40 Z" fill="#14857f"/><path d="M96,70 Q112,74 108,90 Q98,86 92,78 Z" fill="#14857f"/>${happy?'<path d="M40,52 q7,-8 14,0 M68,52 q7,-8 14,0" stroke="#10282c" stroke-width="4" fill="none" stroke-linecap="round"/>':'<circle cx="47" cy="52" r="10" fill="#fff"/><circle cx="75" cy="52" r="10" fill="#fff"/><circle cx="49" cy="53" r="5" fill="#10282c"/><circle cx="77" cy="53" r="5" fill="#10282c"/><circle cx="51" cy="51" r="1.6" fill="#fff"/><circle cx="79" cy="51" r="1.6" fill="#fff"/>'}<path d="M55,62 L67,62 L61,71 Z" fill="#ff8a1e"/><path d="M40,72 Q61,90 82,72" stroke="#10282c" stroke-width="2" fill="none" opacity=".35"/><rect x="48" y="84" width="10" height="12" rx="3" fill="#10282c"/><rect x="64" y="84" width="10" height="12" rx="3" fill="#10282c"/><rect x="56" y="87" width="10" height="4" fill="#10282c"/>${happy?'<circle cx="38" cy="64" r="5" fill="#ff8aa0" opacity=".6"/><circle cx="86" cy="64" r="5" fill="#ff8aa0" opacity=".6"/>':''}</svg>`}
@@ -873,7 +896,7 @@ async function ensurePack(id){if(!id||loadingPacks.has(id))return;const have=id=
   if(id==='za')DS.master={at:Date.now(),list};else DS.packs[id]={at:Date.now(),map:Object.fromEntries(list.map(x=>[x.tx,x.c])),extra:list.filter(x=>!DS.master||!DS.master.list.some(m=>m.tx===x.tx))};
   saveDS();mergeData();dataErr=''}catch(e){dataErr=id;failAt[id]=Date.now()}finally{loadingPacks.delete(id)}render()}
 const CUR=B.length;/* the hand-written core birds come first in B */
-function addBird(m){const b={id:'i'+m.tx,n:m.n.replace(/(^|\s)([a-z])/g,(x,a,c)=>a+c.toUpperCase()),s:m.s,r:500,c:[],g:[],cm:0,h:'',m:[],k:[],call:'',f:'',d:DEFD,dist:'',end:'',iucn:'',rar:3,x:1,tx:m.tx};B.push(b);BY[b.id]=b;return b}
+function addBird(m){const b={id:'i'+m.tx,n:m.n.replace(/(^|\s)([a-z])/g,(x,a,c)=>a+c.toUpperCase()),s:m.s,r:500,c:[],g:[],cm:0,h:'',m:[],k:[],call:'',f:'',d:DEFD,dist:'',end:'',iucn:'',rar:3,x:1,tx:m.tx};B.push(b);BY[b.id]=b;applyNotes(b);return b}
 function matchCore(m){const s=norm(m.s),n=norm(m.n),ep=s.split(' ')[1];
  return B.slice(0,CUR).find(b=>norm(b.s)===s||norm(b.n)===n||(ep&&norm(b.s).split(' ')[1]===ep&&norm(b.n).split(' ').pop()===n.split(' ').pop()))}
 function useInatPhoto(b,m){if(!m.ph||badList(b.id).includes('inat'))return;b.thumb=m.ph;b.img=m.ph.replace(/\/medium\./,'/large.');b.icr=m.pc+' (via iNaturalist)';b.src='inat'}
@@ -886,7 +909,7 @@ function mergeData(){const ms=DS.master;if(!ms)return;const byTx={};
  B.forEach(b=>{if(b.x&&b.zc!==undefined){const p=pct(b.zc);b.rar=p<.25?1:p<.5?2:p<.75?3:p<.92?4:5}});
  Object.entries(DS.packs).forEach(([pid,p])=>{const cs=Object.values(p.map).sort((a,b)=>b-a);p.sorted=cs;
   Object.entries(p.map).forEach(([tx,c])=>{const b=byTx[tx];if(!b)return;b.pc=b.pc||{};b.pc[pid]=c;if(!b.g.includes(pid))b.g.push(pid)})});
- B.forEach(b=>{if(b.src==='inat')return;applyMedia(b.id)})}
+ B.forEach(b=>{if(b.src==='inat')return;applyMedia(b.id)});assignAlikes()}
 /* rarity tier of a bird in an area: from records when we have them, otherwise the hand-set level */
 function tierOf(b,r){r=r||S.region;const p=r==='za'?null:DS.packs[r];let rar=b.rar;
  if(p&&p.sorted&&b.pc&&b.pc[r]!==undefined){const i=p.sorted.findIndex(x=>x<=b.pc[r]);const q=(i<0?p.sorted.length:i)/p.sorted.length;rar=q<.45?2:q<.75?3:q<.92?4:5}
@@ -897,6 +920,61 @@ function recLine(b,r){r=r||S.region;const c=r==='za'?b.zc:b.pc?.[r];if(c===undef
 async function wikiSummary(b){if(b.sum!==undefined||b._sumP)return;b._sumP=1;try{const d=await getJ(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(b.s.replace(/ /g,'_'))}`);
  const t=String(d.extract||'').replace(/\s+/g,' ').trim();b.sum=t.split(/(?<=\.)\s+/).slice(0,3).join(' ').slice(0,420)}catch(e){b.sum=''}softRender()}
 const mk0=b=>b.m[0]||(b.sum?b.sum.split(/(?<=\.)\s/)[0]:'');
+/* ---------- notes for every bird: field marks, size, habitat and call from its Wikipedia description ---------- */
+const NKEY='birdy-notes-v1',PKEY='birdy-photos-v1';let NOTES={},PHOTOS={};
+try{NOTES=JSON.parse(localStorage.getItem(NKEY)||'{}')}catch(e){}try{PHOTOS=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){}
+function saveKV(k,o){try{localStorage.setItem(k,JSON.stringify(o))}catch(e){const ks=Object.keys(o);ks.slice(0,Math.ceil(ks.length/3)).forEach(x=>delete o[x]);try{localStorage.setItem(k,JSON.stringify(o))}catch(e2){}}}
+const RAPT=/eagle|hawk|falcon|kestrel|buzzard|harrier|kite|vulture|owl|sparrowhawk|goshawk|osprey|secretarybird|bateleur|hobby/i;
+const WATERN=/heron|egret|bittern|duck|goose|teal|pochard|grebe|coot|moorhen|gallinule|crake|rail\b|stork|ibis|spoonbill|flamingo|pelican|cormorant|darter|kingfisher|plover|sandpiper|stint|godwit|curlew|whimbrel|greenshank|redshank|snipe|avocet|stilt|jacana|thick-knee|pratincole|tern\b|gull|skimmer|swamphen|finfoot/i;
+const COASTN=/gull|tern\b|gannet|albatross|petrel|shearwater|prion|skua|penguin|oystercatcher|tropicbird|booby|noddy|jaeger/i;
+const COLMAP={chestnut:'brown',olive:'green',lilac:'purple',turquoise:'blue',rufous:'orange',buff:'brown',cream:'white',maroon:'red',scarlet:'red',crimson:'red',golden:'yellow'};
+function inferCats(b){if(!b.x)return;const h=b.h||'',add=c=>{if(!b.c.includes(c))b.c.push(c)};
+ if(RAPT.test(b.n))add('raptors');if(COASTN.test(b.n)||/\b(sea|ocean|marine|offshore|pelagic|seashore|shoreline)\b/i.test(h))add('coast');
+ if(WATERN.test(b.n)||/\b(wetlands?|marsh(es)?|swamps?|rivers?|lakes?|dams?|ponds?|reed ?beds?|estuar\w*|lagoons?|vleis?)\b/i.test(h))add('water');
+ if(/fynbos|protea/i.test(h))add('fynbos');if(/\bgardens?\b|suburb|\bparks?\b/i.test(h))add('garden');if(/savann?a|bushveld|woodland|thornveld|acacia|mopane/i.test(h))add('bush')}
+function applyNotes(b){const n=NOTES[b.id];if(!b.x)return;if(n){b.m=n.m||[];if(n.cm)b.cm=n.cm;if(n.h)b.h=n.h;if(n.call)b.call=n.call;if(n.k&&n.k.length)b.k=n.k}inferCats(b)}
+function wikiSections(txt){const out=[];let cur={h:'intro',l:1,t:''};txt.split('\n').forEach(line=>{const m=line.match(/^(=+)\s*(.+?)\s*=+\s*$/);if(m){out.push(cur);cur={h:m[2],l:m[1].length,t:''}}else cur.t+=line+' '});out.push(cur);return out}
+function wikiSents(t){return String(t).replace(/\s+/g,' ').replace(/\([^)]*\)/g,'').replace(/\s+([,.;])/g,'$1').split(/(?<=[.!?])\s+(?=[A-Z"])/).map(s=>s.trim()).filter(s=>s.length>24&&s.length<300)}
+function maskName(b,s){let r=s;const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ [b.n,b.s,b.n.replace(/-/g,' ')].forEach(nm=>{r=r.replace(new RegExp('\\b(the |The )?'+esc2(nm)+"('s)?\\b",'gi'),(m,the,pos)=>pos?"this bird's":'this bird')});
+ r=r.replace(new RegExp('\\b'+esc2(b.s.split(' ')[0])+'\\b','g'),'this genus');return r.replace(/^this bird/,'This bird')}
+function shorten(s,max=125){if(s.length<=max)return s;const c=s.slice(0,max);const i=Math.max(c.lastIndexOf(', '),c.lastIndexOf('; '));return (i>50?c.slice(0,i):c.slice(0,c.lastIndexOf(' ')))+'…'}
+function parseNotes(b,txt){const secs=wikiSections(txt);const pick2=re=>secs.filter(x=>re.test(x.h)).map(x=>x.t).join(' ');
+ const desc=pick2(/descript|identif|appearance|plumage|morpholog|characteristic/i)||secs[0].t;const all=desc+' '+secs[0].t;
+ const VA=VOC.flat().concat(Object.keys(COLMAP));const score=s=>{const w=s.toLowerCase();let n=0;VA.forEach(v=>{if(new RegExp('\\b'+v+'\\b').test(w))n++});return n};
+ const cand=wikiSents(desc).filter(s=>!/\b(subspecies|ssp|described by|first described|binomial|etymolog|taxonom|phylogen|DNA|weighs?|weight|grams?|wingspan|clade|specific name)\b/i.test(s));
+ const m=cand.map((s,i)=>[score(s),i,s]).filter(x=>x[0]>=2).sort((a,c)=>c[0]-a[0]).slice(0,3).sort((a,c)=>a[1]-c[1]).map(x=>shorten(maskName(b,x[2])));
+ let cm=0;const mm=all.match(/(\d{1,3}(?:\.\d)?)\s*(?:–|-|to)\s*(\d{1,3}(?:\.\d)?)\s*(cm|centimetres|centimeters)/i)||all.match(/(\d{1,3}(?:\.\d)?)\s*(cm|centimetres|centimeters)\b/i);
+ if(mm){const a=+mm[1],c=isNaN(+mm[2])?a:+mm[2];cm=Math.round((a+c)/2)}
+ const hs=wikiSents(pick2(/habitat|distribution|range/i)).find(s=>/\b(habitat|found|lives|occurs|inhabits|prefers|forest|grassland|wetland|woodland|savann|coast|scrub|desert|river)\b/i.test(s));
+ const vs=wikiSents(pick2(/voice|call|vocal|song/i))[0];
+ const k=[...new Set(VA.filter(c=>new RegExp('\\b'+c+'\\b','i').test(desc)).map(c=>COLMAP[c]||c).filter(c=>COLORS[c]))];
+ return {t:Date.now(),m,cm,h:hs?shorten(maskName(b,hs),140):'',call:vs?shorten(maskName(b,vs),140):'',k}}
+const notesP=new Map();
+function fetchNotes(b){if(!b.x)return Promise.resolve();const n=NOTES[b.id];if(n&&(n.m.length||Date.now()-n.t<7*DAY))return Promise.resolve();if(!navigator.onLine)return Promise.resolve();
+ if(notesP.has(b.id))return notesP.get(b.id);
+ const p=getJ(`${WIKI}?action=query&format=json&origin=*&redirects=1&prop=extracts&explaintext=1&exsectionformat=wiki&titles=${encodeURIComponent(b.s)}`).then(d=>{const pg=Object.values(d.query?.pages||{})[0]||{};
+  NOTES[b.id]=parseNotes(b,pg.extract||'');saveKV(NKEY,NOTES);applyNotes(b);if(!b.sum){const s=wikiSents(wikiSections(pg.extract||'')[0].t).slice(0,3).join(' ');if(s)b.sum=shorten(s,420)}}).catch(()=>{}).finally(()=>notesP.delete(b.id));
+ notesP.set(b.id,p);return p}
+/* close relatives in the same genus become look-alikes */
+function assignAlikes(){const byG={};B.forEach(b=>{const g=b.s.split(' ')[0];(byG[g]=byG[g]||[]).push(b)});
+ B.forEach(b=>{if(b.alike)return;const sib=(byG[b.s.split(' ')[0]]||[]).filter(x=>x.id!==b.id).sort((a,c)=>(c.zc||0)-(a.zc||0))[0];if(sib){b.alike=sib.id;b.split=b.split||`The ${b.n} and the ${sib.n} are close relatives. Check the field marks carefully.`}})}
+/* several photos per bird, so lessons don't rely on one picture */
+const photoP=new Map();
+async function fetchPhotos(list){if(navigator.onLine)await Promise.all(list.filter(b=>!b.tx).slice(0,10).map(b=>commonsAlts(b).catch(()=>{})));const now=Date.now();const need=list.filter(b=>b.tx&&!(PHOTOS[b.id]&&now-PHOTOS[b.id].t<30*DAY)&&!photoP.has(b.id));if(!need.length||!navigator.onLine)return;
+ for(let i=0;i<need.length;i+=30){const ch=need.slice(i,i+30);const p=getJ(`https://api.inaturalist.org/v1/taxa/${ch.map(b=>b.tx).join(',')}?locale=en`).then(d=>{
+  for(const t of d.results||[]){const b=B.find(x=>x.tx===t.id);if(!b)continue;
+   const ps=(t.taxon_photos||[]).map(tp=>tp.photo).filter(p=>p&&p.license_code&&(p.medium_url||p.url)).slice(0,6).map(p=>{const med=p.medium_url||String(p.url).replace('/square.','/medium.');return {t:med,u:med.replace('/medium.','/large.'),cr:String(p.attribution||'').replace(/\s+/g,' ').slice(0,120)+' (via iNaturalist)'}});
+   PHOTOS[b.id]={t:Date.now(),ps}}saveKV(PKEY,PHOTOS)}).catch(()=>{}).finally(()=>ch.forEach(b=>photoP.delete(b.id)));ch.forEach(b=>photoP.set(b.id,p));await p}}
+async function commonsAlts(b){if(PHOTOS[b.id]&&Date.now()-PHOTOS[b.id].t<30*DAY)return;const wp=await wikiPage(b).catch(()=>({}));const titles=[];
+ if(wp.q)titles.push(...await commonsSearch(`haswbstatement:P180=${wp.q} filetype:bitmap`,12).catch(()=>[]));if(titles.length<4)titles.push(...await commonsSearch(`"${b.s}" filetype:bitmap`,12).catch(()=>[]));
+ const ranked=[...new Set(titles)].map(t=>[scoreFile(b,t),t]).filter(x=>x[0]>=2&&x[1]!==MED[b.id]?.if).sort((a,c)=>c[0]-a[0]).slice(0,4);
+ const ps=[];if(b.img)ps.push({t:b.thumb||b.img,u:b.img,cr:b.icr});for(const [,t] of ranked){try{const f=await fileInfo(t,false);if(f)ps.push({t:f.url,u:f.url,cr:f.cr+' (Wikimedia Commons)'})}catch(e){}}
+ PHOTOS[b.id]={t:Date.now(),ps};saveKV(PKEY,PHOTOS)}
+function photoList(b){const bl=badList(b.id);const ps=(PHOTOS[b.id]?.ps||[]).filter(p=>!bl.includes(p.u));return ps}
+/* pick a photo: 0 is the main one; other numbers give a different picture where one exists */
+function pic(b,pi){const ps=photoList(b);if(pi&&ps.length>1){const c=pi===1?ps.slice(1):ps.length>3?ps.slice(2):ps.slice(1);return c[pi%c.length]}return {t:b.thumb||b.img,u:b.img,cr:b.icr}}
+function flagPhoto(id,u){const b=BY[id];if(!u)return;if(u===b.img||u===b.thumb){wrongPhoto(id);return}S.badimg=S.badimg||{};(S.badimg[id]=S.badimg[id]||[]).push(u);save();toast('Thanks. That photo won\'t be used again');render()}
 let player=null;
 async function playCall(id){const b=BY[id];if(!b.aud)return;try{
  let blob=null;if('caches' in window){const c=await caches.open('birdy-media');let hit=await c.match(b.aud);if(!hit&&navigator.onLine){const r=await fetch(b.aud,{mode:'cors'});if(r.ok){await c.put(b.aud,r.clone());hit=r}}if(hit)blob=await hit.blob()}
@@ -1003,7 +1081,7 @@ function buildLesson(mode,unit){const rp=regionPool(),now=Date.now();const out=[
   const m=matchQ(picks[0],rp,picks.slice(1,4).map(b=>b.id));if(m)qs.splice(3,0,m);const o=oddQ(pick(picks),src.length>=4?src:rp);if(o)qs.push(o);
   if(mode==='cp'){const d=src.find(b=>b.alike&&src.some(x=>x.id===b.alike));if(d)qs.push(makeQ(d,'duel',rp))}
   qs=arrange(qs,null)}
- out.push(...qs);
+ qs.forEach(q=>{q.pi=2+Math.floor(Math.random()*4)});out.push(...qs);
  return {mode,key:unit?unit.key:'practice',title:unit?unit.title:'Practice',qs:out,total:out.filter(q=>!INFO.includes(q.k)).length,i:0,sel:null,checked:false,pairs:{},pk:null,ok:0,bad:0,xp:0,combo:0,bestCombo:0,start:now,again:0,nb:[]}}
 const INFO=['learn','recap','intro'];
 /* ---------- sound ---------- */
@@ -1018,12 +1096,21 @@ function top(){return `<header class="top"><div class="brand">${pip()}Birdy</div
 function nav(){const t=[['home','Learn',IC.learn],['lib','Library',IC.find],['birds','My birds',IC.birds],['seen','Sightings',IC.list],['me','Badges',IC.medal]];return `<nav class="nav">${t.map(([v,n,i])=>`<button data-act="nav" data-v="${v}" class="${view===v?'on':''}" aria-current="${view===v}">${i}${n}</button>`).join('')}</nav>`}
 function packLine(r){const l=B.filter(b=>r==='za'||b.g.includes(r));if(!l.length)return navigator.onLine?'Loads its birds when you open it':'Needs internet the first time';const seen=l.filter(b=>S.b[b.id]?.wild).length;const rare=l.filter(b=>tierOf(b,r).p>=6).length;return `${l.length} birds · ${rare} rare or special to find · ${seen} seen`}
 let pathMore=0;
+function welcomeView(){return `<div class="welcome">${pip('happy')}<h1>Welcome to Birdy</h1><p class="lead">Learn South Africa's birds a few minutes a day, then tick them off when you see them.</p>
+<ol class="wsteps"><li><b>Learn</b><span>Short lessons teach a few birds, then quiz you</span></li><li><b>Spot</b><span>Tick off the birds you see in Sightings</span></li><li><b>Collect</b><span>Rare finds earn extra points and badges</span></li></ol>
+<h3>Where will you go birding?</h3><div class="wareas">${[{id:'za',n:'All South Africa',d:'General learning: every bird, commonest first'},...REGIONS].map(r=>`<button class="opt place ${S.region===r.id?'sel':''}" data-act="wreg" data-r="${r.id}" aria-pressed="${S.region===r.id}"><span>${esc(r.n)}</span><small>${esc(r.d)}</small></button>`).join('')}</div>
+<button class="btn" data-act="wstart">Start my first lesson</button><button class="lnk2" data-act="wskip">Look around first</button></div>`}
+function nextCard(us){const ci=us.findIndex(u=>u.open&&!(u.lv>=1));const first=!S.st.sessions;
+ if(ci<0)return us.length?`<section class="next"><small>All steps done</small><h2>Keep your birds sharp</h2><p class="sub">Practise mixes the birds you know, with the ones you find hardest first.</p><button class="btn" data-act="practice">Practise now</button></section>`:'';
+ const u=us[ci],bs4=(u.type==='cp'?shuffle(u.birds):u.birds).slice(0,4);
+ return `<section class="next"><small>${first?'Your first lesson':'Next lesson'}</small><h2>${esc(u.title)}</h2><div class="nbirds">${bs4.map(b=>`<div>${draw(b.id)}<span>${esc(b.n)}</span></div>`).join('')}</div>
+ <button class="btn" data-act="start" data-i="${ci}">${u.type==='cp'?'Start checkpoint':'Start lesson'}</button><p class="sub">${u.type==='cp'?`A mixed quiz on ${u.birds.length} birds`:`About 3 minutes · ${u.birds.length} birds · up to 100 XP`}</p></section>`}
 function home(){const us=units(),b=botd(),dx=dayXp(),pct=Math.min(100,dx/S.goal*100);
 const dueN=regionPool().filter(x=>bs(x.id).seen&&bs(x.id).due<=Date.now()).length;
 let html=`<section class="hero"><button class="chip" data-act="picker">${IC.pin}${esc(regName(S.region))} · ${esc(catName(S.cat))}${IC.down}</button><p class="packl">${packLine(S.region)}</p>
 <div class="goal"><span>Daily goal</span><div class="gbar"><i style="width:${pct}%"></i></div><span>${dx} / ${S.goal} XP</span></div>
 <button class="botd" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><small>Bird of the day</small><b>${esc(b.n)}</b><span>${esc(mk0(b))}</span></div></button></section>
-<button class="prac" data-act="practice">${IC.dumb}<div><b>Practise</b><span>${dueN?`${dueN} bird${dueN>1?'s are':' is'} due for review`:'Review the birds you have met'}</span></div></button><div class="path">`;
+${nextCard(us)}<button class="prac" data-act="practice">${IC.dumb}<div><b>Practise</b><span>${dueN?`${dueN} bird${dueN>1?'s are':' is'} due for review`:'Review the birds you have met'}</span></div></button><h2 class="pathh">Your path</h2><div class="path">`;
 let ui=0,curSet=false,curSec=0,cut=false;us.forEach((u,i)=>{if(u.open&&!(u.lv>=1)&&!curSec)curSec=Math.floor(ui/3)+1;if(u.type==='unit')ui++});ui=0;const maxSec=Math.max(curSec,1)+2+pathMore*5;
 us.forEach((u,i)=>{if(cut)return;if(u.type==='unit'&&ui%3===0&&Math.floor(ui/3)+1>maxSec){cut=true;return}if(u.type==='unit'&&ui%3===0){const sec=Math.floor(ui/3)+1;html+=`<div class="sec"><h3>Section ${sec}</h3><p>${sec===1?'Birds you are likely to see this week':'Building your list, commonest first'}</p></div>`}
 const cur=u.open&&!(u.lv>=1)&&!curSet;if(cur)curSet=true;
@@ -1094,7 +1181,7 @@ return top()+`<main><div class="lv">${pip('happy')}<div style="flex:1"><h2>${LEV
 <div class="ph"><h1 style="font-size:26px">Badges</h1></div>
 <div class="badges">${BADGES.map(b=>`<div class="bd ${S.badges[b.id]?'':'off'}">${medal(b)}<b>${esc(b.n)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
 <div class="note" style="margin:4px 16px 12px">${installEv?`<button class="btn" data-act="install">Install Birdy</button>`:matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Birdy is installed on this phone.':'<b>Put Birdy on your Home Screen.</b> On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome and tap Install app in the menu.'}</div>
-<details class="about"><summary>About Birdy</summary><p>The birds are Birdy's own drawings, made to show colour patches and bill shapes. When you're online, Birdy fetches real photos and call recordings with free licences from Wikimedia Commons and shows each author's credit. If a photo shows the wrong bird, open the bird and tap "Wrong bird in this photo?" and Birdy picks another. Without signal, birds you saved still show their photos; others show a drawing. Range, how often seen and conservation status are Birdy's own short summaries, to be checked against open atlas data; nothing is copied from printed field guides.</p><p>The list of South African birds, where each one is recorded and how rare it is in each area come from research-grade records shared on iNaturalist; many photos come from iNaturalist too, each with its photographer's credit. Progress and saved birds stay on this phone only.</p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
+<details class="about"><summary>About Birdy</summary><p>The birds are Birdy's own drawings, made to show colour patches and bill shapes. When you're online, Birdy fetches real photos and call recordings with free licences from Wikimedia Commons and shows each author's credit. If a photo shows the wrong bird, open the bird and tap "Wrong bird in this photo?" and Birdy picks another. Without signal, birds you saved still show their photos; others show a drawing. For 83 core birds, field marks and ranges are written by Birdy. For every other bird, field marks, size, habitat and call notes are adapted on your phone from the bird's Wikipedia article, and each bird shows several photos so you learn the bird, not one picture. Nothing is copied from printed field guides.</p><p>The list of South African birds, where each one is recorded and how rare it is in each area come from research-grade records shared on iNaturalist; many photos come from iNaturalist too, each with its photographer's credit. Progress and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
 function endView(){const acc=Math.round(L.ok/Math.max(1,L.ok+L.bad)*100),secs=Math.round((L.end-L.start)/1000),mm=Math.floor(secs/60),ss=pad(secs%60);
 return `<div class="end">${pip('happy')}<h1>${acc===100?'Perfect lesson!':'Lesson complete!'}</h1><p>${esc(L.title)}${streakNow()>1?` · ${streakNow()}-day streak`:streakNow()===1?' · streak started':''}</p>
 <div class="tiles3"><div style="border-color:#f5b700"><span style="background:#f5b700">XP earned</span><b>${L.xp}</b></div><div style="border-color:#12a37a"><span style="background:#12a37a">Accuracy</span><b>${acc}%</b></div><div style="border-color:#3fa9b9"><span style="background:#3fa9b9">Time</span><b>${mm}:${ss}</b></div></div>
@@ -1112,13 +1199,13 @@ if(sheet.t==='unit'){const u=units()[sheet.i];
 inner=`<h2>${esc(u.title)}</h2>${u.open?'':`<p class="note">Finish the step before this one to unlock it.</p>`}
 ${u.type==='cp'?`<p>A mixed quiz on all ${u.birds.length} birds you have learned so far, with look-alikes and calls.</p>`:u.birds.map(b=>`<div class="mini">${draw(b.id)}<div><b>${esc(b.n)}</b><br><span style="color:var(--mute);font-size:14px">${esc(mk0(b))}</span></div></div>`).join('')}
 ${u.open?`<button class="btn" data-act="start" data-i="${sheet.i}">${u.lv>=1?'Practise again':'Start lesson'} · +${u.type==='cp'?150:100} XP max</button>`:''}<button class="btn s" data-act="close">Close</button>`}
-if(sheet.t==='bird'){const b=BY[sheet.id],s=bs(b.id),al=b.alike&&BY[b.alike];if(b.x)wikiSummary(b);loadMedia(b.id,true).then(()=>softRender());
+if(sheet.t==='bird'){const b=BY[sheet.id],s=bs(b.id),al=b.alike&&BY[b.alike];if(b.x){wikiSummary(b);fetchNotes(b).then(()=>softRender())}loadMedia(b.id,true).then(()=>softRender());
 inner=`<div class="det" style="display:flex;flex-direction:column;gap:12px">${frame(b.id,{credit:1})}${b.img?`<button class="wrongp" data-act="wrongp" data-id="${b.id}">Wrong bird in this photo? Find another</button>`:''}<div><h2>${esc(b.n)}</h2><i style="color:var(--mute)">${esc(b.s)}</i></div>
 <div class="meter">${[1,2,3,4,5].map(k=>`<i class="${s.s>=k?'on':''}"></i>`).join('')}</div>
 <div class="pills">${tierPill(b)}${b.x?'':`<i class="r${b.rar}">${RAR[b.rar]}</i>`}${b.end?`<i>${ENDN[b.end]}</i>`:''}${b.iucn?`<i class="${b.iucn!=='LC'?'th':''}">${IUCN[b.iucn]}</i>`:''}</div>
 <dl>${b.cm?`<dt>Size</dt><dd>About ${b.cm} cm</dd>`:''}${b.h?`<dt>Habitat</dt><dd>${esc(b.h)}</dd>`:''}${b.dist?`<dt>Range</dt><dd>${esc(b.dist)}</dd>`:''}${recLine(b)?`<dt>Records</dt><dd>${esc(recLine(b))}</dd>`:''}${b.call?`<dt>Call</dt><dd>${esc(b.call)}</dd>`:''}</dl>
 ${b.aud?playBtn(b,1):''}${b.acr?`<p style="font-size:13px;color:var(--mute)">Call: ${esc(b.acr)}</p>`:''}
-${b.m.length?`<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:''}${b.f?`<p>${esc(b.f)}</p>`:''}${b.x?(b.sum?`<p>${esc(b.sum)} <span style="font-size:12px;color:var(--mute)">From Wikipedia.</span></p>`:b.sum===undefined?'<div class="sk" style="aspect-ratio:6/1"></div>':''):''}
+${b.m.length?`<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${b.x?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:''}${b.f?`<p>${esc(b.f)}</p>`:''}${b.x?(b.sum?`<p>${esc(b.sum)} <span style="font-size:12px;color:var(--mute)">From Wikipedia.</span></p>`:b.sum===undefined?'<div class="sk" style="aspect-ratio:6/1"></div>':''):''}
 ${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with ${esc(al.n)}.</b> ${esc(b.split)}</p></div>`:''}
 <button class="btn ${s.wild?'s':'g'}" data-act="wild" data-id="${b.id}">${s.wild?'Seen in the wild ✓'+(s.wd?', '+esc(fdate(s.wd)):'')+' (tap to undo)':'Tick off: I have seen this bird'}</button>
 <p style="font-size:13px;color:var(--mute)">${b.img?'':'Illustration for learning, not a photo. '}${b.aud?'':'No free recording of its call found yet. '}${b.x?'Where it is found and how rare it is come from records shared on iNaturalist, so busy places and easy-to-photograph birds get more records.':'Range is a rough guide written by Birdy; area rarity comes from records shared on iNaturalist.'}</p><button class="btn s" data-act="close">Close</button></div>`}
@@ -1126,19 +1213,24 @@ return `<div class="sbg" data-act="bg"><div class="sheet" role="dialog" aria-mod
 let toastT;
 function toast(msg){clearTimeout(toastT);document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);toastT=setTimeout(()=>d.remove(),1800)}
 function render(){const app=document.getElementById('app');let h;
-if(view==='prep')h=`<div class="lesson"><div class="lt"><button class="x" data-act="quit" aria-label="Leave lesson">${IC.x}</button></div><div class="prep">${pip()}<h2>Getting your birds ready</h2><p class="sub">Loading photos and calls</p><div class="bar"><i></i></div></div></div>`;else if(view==='lesson')h=qview();else if(view==='end')h=endView();else if(view==='birds')h=birdsView();else if(view==='me')h=meView();else if(view==='lib')h=libView();else if(view==='seen')h=sightView();else h=home();
+if(view==='welcome')h=welcomeView();else if(view==='prep')h=`<div class="lesson"><div class="lt"><button class="x" data-act="quit" aria-label="Leave lesson">${IC.x}</button></div><div class="prep">${pip()}<h2>Getting your birds ready</h2><p class="sub">Loading photos and calls</p><div class="bar"><i></i></div></div></div>`;else if(view==='lesson')h=qview();else if(view==='end')h=endView();else if(view==='birds')h=birdsView();else if(view==='me')h=meView();else if(view==='lib')h=libView();else if(view==='seen')h=sightView();else h=home();
 const sc=sheet?document.querySelector('.sheet')?.scrollTop:0;
 const y=window.scrollY||0;app.innerHTML=h+sheetView();queueMedia();if((view==='lib'||view==='seen')&&!sheet&&y)window.scrollTo(0,y);
 if(sheet&&sc)document.querySelector('.sheet').scrollTop=sc;
 snap()}
 
 /* ---------- actions ---------- */
-async function startLesson(mode,unit){const nl=buildLesson(mode,unit);if(!nl.qs.length){toast('No birds to practise yet');return}
-const ids=new Set();nl.qs.forEach(q=>{[q.id,...(q.opts||[]),...(q.birds||[]),...(q.ids||[])].forEach(x=>{if(BY[x])ids.add(x)});const a=BY[q.id]?.alike;if(a&&BY[a])ids.add(a)});
-L=nl;view='prep';sheet=null;window.scrollTo(0,0);render();
-if(navigator.onLine)await Promise.race([Promise.all([...ids].map(id=>loadMedia(id,true).then(()=>{const b=BY[id];return Promise.all([b.img&&warm(b.img),b.thumb&&warm(b.thumb),b.x&&wikiSummary(b)])}).catch(()=>{}))),new Promise(r=>setTimeout(r,9000))]);
-else await Promise.all([...ids].map(id=>Promise.all([BY[id].img&&warm(BY[id].img),BY[id].thumb&&warm(BY[id].thumb)])));
-if(view!=='prep'||L!==nl)return;view='lesson';render()}
+async function startLesson(mode,unit){const tok={prep:1,qs:[]};L=tok;view='prep';sheet=null;window.scrollTo(0,0);render();
+const rp=regionPool(),now=Date.now();
+const cands=(mode==='unit'?unit.birds.concat(rp.filter(b=>bs(b.id).seen&&bs(b.id).due<=now).slice(0,6)):(mode==='cp'?unit.birds:rp.filter(b=>bs(b.id).seen))).slice(0,18);
+if(navigator.onLine)await Promise.race([Promise.all([...cands.map(b=>fetchNotes(b)),fetchPhotos(cands)]),new Promise(r=>setTimeout(r,7000))]);
+if(L!==tok)return;
+const nl=buildLesson(mode,unit);if(!nl.qs.length){toast('No birds to practise yet');L=null;view='home';render();return}
+const urls=new Set(),ids=new Set();
+nl.qs.forEach(q=>{const pi=q.k==='learn'?0:q.k==='recap'?1:q.pi;[q.id,...(q.opts||[]),...(q.birds||[]),...(q.ids||[])].forEach(x=>{const b=BY[x];if(!b)return;ids.add(x);const P=pic(b,pi);if(P.u)urls.add(P.u);if(P.t)urls.add(P.t)});const a=BY[q.id]?.alike;if(a&&BY[a])ids.add(a)});
+if(navigator.onLine)await Promise.race([Promise.all([...[...ids].map(id=>loadMedia(id,true).then(()=>{const b=BY[id];return Promise.all([b.img&&warm(b.img),b.thumb&&warm(b.thumb),b.x&&wikiSummary(b)])}).catch(()=>{})),...[...urls].map(u=>warm(u))]),new Promise(r=>setTimeout(r,9000))]);
+else await Promise.all([...urls].map(u=>warm(u)));
+if(view!=='prep'||L!==tok)return;L=nl;view='lesson';render()}
 function upd(id,ok){const s=bs(id),now=Date.now();if(ok){s.s=Math.min(5,s.s+1);s.due=now+INT[s.s]*DAY;s.ok++}else{s.s=Math.max(0,s.s-1);s.due=now;s.no++}}
 function check(){const q=L.qs[L.i];if(!L.sel||L.checked||INFO.includes(q.k))return;L.checked=true;let ok;
 if(q.k==='match'){ok=q.birds.every(id=>L.pairs[id]===id);q.birds.forEach(id=>upd(id,L.pairs[id]===id))}else{ok=L.sel===q.ans;upd(q.id,ok)}
@@ -1146,7 +1238,7 @@ L.right=ok;
 if(ok){L.ok++;L.combo++;L.bestCombo=Math.max(L.bestCombo,L.combo);L.xp+=({match:20,odd:15,duel:15,gap:12,call:12})[q.k]||10;
 if(q.k==='duel')S.st.duels++;if(q.k==='call')S.st.calls++;if(L.combo===3||L.combo===5||L.combo===8){const c=L.combo;setTimeout(()=>toast(`${c} in a row!`),50)}}
 else{L.bad++;L.combo=0;
-if(L.again<3&&!q.again){L.again++;const rp=regionPool();const nq=q.k==='match'?matchQ(BY[q.birds[0]],rp,q.birds.slice(1)):makeQ(BY[q.id],q.k,rp);if(nq){nq.again=1;L.qs.push(nq);L.total++}}}
+if(L.again<3&&!q.again){L.again++;const rp=regionPool();const nq=q.k==='match'?matchQ(BY[q.birds[0]],rp,q.birds.slice(1)):makeQ(BY[q.id],q.k,rp);if(nq){nq.again=1;nq.pi=2+Math.floor(Math.random()*4);L.qs.push(nq);L.total++}}}
 tone(ok);save();render()}
 function next(){const q=L.qs[L.i];if(q.k==='learn'||q.k==='intro'){bs(q.id).seen=1}L.i++;L.sel=null;L.checked=false;L.pairs={};L.pk=null;L.right=false;
 if(L.i>=L.qs.length)return finish();render();window.scrollTo(0,0)}
@@ -1164,6 +1256,10 @@ if(a!=='reset')resetArm=false;
 switch(a){
 case 'nav':view=el.dataset.v;sheet=null;render();window.scrollTo(0,0);break;
 case 'picker':sheet={t:'picker'};render();break;
+case 'wreg':S.region=el.dataset.r;save();ensurePack(S.region);render();break;
+case 'wskip':S.welcomed=1;save();view='home';render();window.scrollTo(0,0);break;
+case 'wstart':{S.welcomed=1;save();const us=units();const ci=us.findIndex(u=>u.open&&!(u.lv>=1));if(ci<0){view='home';render();toast(loadingPacks.has(S.region)?'Loading this area\'s birds. Try again in a moment':'No lessons here yet');break}view='home';startLesson(us[ci].type==='cp'?'cp':'unit',us[ci]);break}
+case 'welcome':view='welcome';sheet=null;render();window.scrollTo(0,0);break;
 case 'near':sheet.near=1;render();break;
 case 'region':S.region=el.dataset.r;save();pathMore=0;ensurePack(S.region);render();break;
 case 'cat':S.cat=el.dataset.c;save();render();break;
@@ -1177,6 +1273,7 @@ case 'check':check();break;
 case 'mpick':L.pk=L.pk===el.dataset.id?null:el.dataset.id;render();break;
 case 'mdrop':{const sl=el.dataset.drop;if(L.pk)assign(sl,L.pk);else if(L.pairs[sl]){delete L.pairs[sl];L.sel=null;render()}break}
 case 'wrongp':wrongPhoto(el.dataset.id);break;
+case 'flagq':flagPhoto(el.dataset.id,el.dataset.u);break;
 case 'rclose':document.querySelector('.rare')?.remove();break;
 case 'next':next();break;
 case 'quit':L=null;view='home';render();break;
@@ -1215,7 +1312,7 @@ function snap(){try{window.claude?.hot?.snapshot?.(()=>({S,L,view,lib,sg}))}catc
 function start(d){d=d||{};let saved=null;try{const t=localStorage.getItem(KEY);if(t)saved=JSON.parse(t)}catch(e){}
 S=Object.assign(fresh(),saved||{},d.S||{});S.st=Object.assign(fresh().st,S.st);
 if(d.lib)lib=Object.assign(lib,d.lib);
-if(d.L&&(d.view==='lesson'||d.view==='end')){L=d.L;view=d.view}else if(d.view&&d.view!=='lesson'&&d.view!=='end')view=d.view;
+if(d.L&&(d.view==='lesson'||d.view==='end')){L=d.L;view=d.view}else if(d.view&&d.view!=='lesson'&&d.view!=='end'&&d.view!=='prep')view=d.view;if(!S.welcomed&&view==='home')view='welcome';
 mergeData();regionPool().slice(0,16).forEach(b=>{const u=b.thumb||b.img;if(u)warm(u).then(softRender)});render();ensurePack('za').then(()=>ensurePack(S.region)).then(async()=>{for(const r of REGIONS){if(r.id!==S.region){await new Promise(x=>setTimeout(x,1500));await ensurePack(r.id)}}});if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
