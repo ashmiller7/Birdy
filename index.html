@@ -368,7 +368,14 @@ svg.ill{width:100%;height:auto}
 .nbirds div{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;line-height:1.15;color:var(--mute);text-align:center}
 .nbirds img.bp,.nbirds .sk,.nbirds svg{aspect-ratio:1;border-radius:12px;object-fit:cover}
 .next .sub{margin:0;text-align:center}
+.botd.lite{margin:12px 16px 0;width:calc(100% - 32px);background:var(--sky);color:var(--ink);padding:8px 14px 8px 8px}
+.botd.lite small{color:var(--sund)}
+.botd.lite img.bp,.botd.lite .sk,.botd.lite svg{width:96px;height:77px;border-radius:12px}
+.botd.lite b{font-size:19px}
+.hero{padding-bottom:16px}
 .pathh{padding:14px 16px 0;font-size:20px}
+.eb{border:0;background:none;padding:0;display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;line-height:1.15;color:var(--mute);text-align:center}
+.eb img.bp,.eb .sk,.eb svg{aspect-ratio:1;border-radius:12px;object-fit:cover}
 .qflag{border:0;background:none;color:inherit;opacity:.7;font-size:13px;font-weight:800;text-decoration:underline;padding:4px 0;align-self:flex-start}
 </style>
 </head>
@@ -804,8 +811,8 @@ const BADGES=[
 {id:'xp250',n:'Busy wings',d:'Earn 250 XP',col:'#f5b700',g:'star',t:()=>S.xp>=250},
 {id:'fynbos',n:'Fynbos five',d:'Learn 5 fynbos birds',col:'#d6457c',g:'flower',t:()=>B.filter(b=>b.c.includes('fynbos')&&learned(b.id)).length>=5},
 {id:'garden10',n:'Garden guru',d:'Learn 10 garden birds',col:'#5a9a3a',g:'leaf',t:()=>B.filter(b=>b.c.includes('garden')&&learned(b.id)).length>=10},
-{id:'coast',n:'Shoreline spotter',d:'Learn every coast and sea bird in the Western Cape',col:'#1f6fb8',g:'wave',t:()=>B.filter(b=>b.c.includes('coast')&&b.g.includes('wc')).every(b=>learned(b.id))},
-{id:'raptor',n:'Raptor ranger',d:'Learn every raptor and owl in your region',col:'#7a4a2a',g:'talon',t:()=>{const r=B.filter(b=>b.c.includes('raptors')&&b.g.includes(S.region));return r.length>0&&r.every(b=>learned(b.id))}},
+{id:'coast',n:'Shoreline spotter',d:'Learn every coast and sea bird in the Western Cape',col:'#1f6fb8',g:'wave',t:()=>B.filter(b=>!b.x&&b.c.includes('coast')&&b.g.includes('wc')).every(b=>learned(b.id))},
+{id:'raptor',n:'Raptor ranger',d:'Learn every raptor and owl in your region',col:'#7a4a2a',g:'talon',t:()=>{const r=B.filter(b=>!b.x&&b.c.includes('raptors')&&b.g.includes(S.region));return r.length>0&&r.every(b=>learned(b.id))}},
 {id:'life10',n:'Life lister',d:'Mark 10 birds as seen in the wild',col:'#0d4a52',g:'list',t:()=>Object.values(S.b).filter(x=>x.wild).length>=10},
 {id:'rare1',n:'Rare find',d:'Tick off a rare or special bird',col:'#c48f00',g:'eye',t:()=>B.some(b=>b.rar>=4&&S.b[b.id]?.wild)},
 {id:'kr10',n:'Lowveld lister',d:'Tick off 10 Kruger and Lowveld birds',col:'#8a5a2a',g:'list',t:()=>B.filter(b=>b.g.includes('kr')&&S.b[b.id]?.wild).length>=10}
@@ -907,12 +914,12 @@ function mergeData(){const ms=DS.master;if(!ms)return;const byTx={};
  /* rarity for extra birds across South Africa, from how often they are recorded */
  const zs=ms.list.map(m=>m.c).sort((a,b)=>b-a);const pct=c=>{const i=zs.findIndex(x=>x<=c);return (i<0?zs.length:i)/zs.length};
  B.forEach(b=>{if(b.x&&b.zc!==undefined){const p=pct(b.zc);b.rar=p<.25?1:p<.5?2:p<.75?3:p<.92?4:5}});
- Object.entries(DS.packs).forEach(([pid,p])=>{const cs=Object.values(p.map).sort((a,b)=>b-a);p.sorted=cs;
+ Object.entries(DS.packs).forEach(([pid,p])=>{const cs=Object.values(p.map).sort((a,b)=>b-a);p.sorted=cs;const rank={};cs.forEach((c,i)=>{if(rank[c]===undefined)rank[c]=i/cs.length});p.rank=rank;
   Object.entries(p.map).forEach(([tx,c])=>{const b=byTx[tx];if(!b)return;b.pc=b.pc||{};b.pc[pid]=c;if(!b.g.includes(pid))b.g.push(pid)})});
  B.forEach(b=>{if(b.src==='inat')return;applyMedia(b.id)});assignAlikes()}
 /* rarity tier of a bird in an area: from records when we have them, otherwise the hand-set level */
 function tierOf(b,r){r=r||S.region;const p=r==='za'?null:DS.packs[r];let rar=b.rar;
- if(p&&p.sorted&&b.pc&&b.pc[r]!==undefined){const i=p.sorted.findIndex(x=>x<=b.pc[r]);const q=(i<0?p.sorted.length:i)/p.sorted.length;rar=q<.45?2:q<.75?3:q<.92?4:5}
+ if(p&&p.rank&&b.pc&&b.pc[r]!==undefined){const q=p.rank[b.pc[r]]??1;rar=q<.45?2:q<.75?3:q<.92?4:5}
  else if(r==='za'&&b.zc!==undefined&&!b.x){/* keep hand-set level for core birds */}
  return TIERS[rar<=2?0:rar===3?1:rar===4?2:3]}
 function recLine(b,r){r=r||S.region;const c=r==='za'?b.zc:b.pc?.[r];if(c===undefined)return '';return `Recorded ${c.toLocaleString()} time${c===1?'':'s'} ${r==='za'?'in South Africa':'in '+regName(r)} on iNaturalist`}
@@ -976,9 +983,13 @@ function photoList(b){const bl=badList(b.id);const ps=(PHOTOS[b.id]?.ps||[]).fil
 function pic(b,pi){const ps=photoList(b);if(pi&&ps.length>1){const c=pi===1?ps.slice(1):ps.length>3?ps.slice(2):ps.slice(1);return c[pi%c.length]}return {t:b.thumb||b.img,u:b.img,cr:b.icr}}
 function flagPhoto(id,u){const b=BY[id];if(!u)return;if(u===b.img||u===b.thumb){wrongPhoto(id);return}S.badimg=S.badimg||{};(S.badimg[id]=S.badimg[id]||[]).push(u);save();toast('Thanks. That photo won\'t be used again');render()}
 let player=null;
-async function playCall(id){const b=BY[id];if(!b.aud)return;try{
- let blob=null;if('caches' in window){const c=await caches.open('birdy-media');let hit=await c.match(b.aud);if(!hit&&navigator.onLine){const r=await fetch(b.aud,{mode:'cors'});if(r.ok){await c.put(b.aud,r.clone());hit=r}}if(hit)blob=await hit.blob()}
- if(player){player.pause();URL.revokeObjectURL(player.src)}player=new Audio(blob?URL.createObjectURL(blob):b.aud);await player.play()}catch(e){toast(navigator.onLine?'This call could not play':'Save birds for offline to hear calls without signal')}}
+function playCall(id){const b=BY[id];if(!b.aud)return;
+ if(player){player.pause();if(String(player.src).startsWith('blob:'))URL.revokeObjectURL(player.src)}
+ if(navigator.onLine){/* start playing inside the tap, so iPhone allows it */player=new Audio(b.aud);player.play().catch(()=>toast('This call could not play'));
+  if('caches' in window)caches.open('birdy-media').then(async c=>{if(!await c.match(b.aud)){const r=await fetch(b.aud,{mode:'cors'});if(r.ok)await c.put(b.aud,r)}}).catch(()=>{});return}
+ if(!('caches' in window)){toast('Connect to the internet to hear this call');return}
+ player=new Audio();player.play().catch(()=>{});/* unlock audio during the tap */
+ caches.open('birdy-media').then(c=>c.match(b.aud)).then(async hit=>{if(!hit){toast('Save birds for use without signal to hear calls offline');return}player.src=URL.createObjectURL(await hit.blob());await player.play()}).catch(()=>toast('This call could not play'))}
 async function saveOffline(list){if(!navigator.onLine){toast('Connect to the internet to save birds');return}
  let n=0;for(const b of list){try{const m=await loadMedia(b.id);if(m&&m.ok){if(m.img)await fetch(m.img,{mode:'no-cors'}).catch(()=>{});if(m.aud&&'caches' in window){const c=await caches.open('birdy-media');if(!await c.match(m.aud)){const r=await fetch(m.aud,{mode:'cors'});if(r.ok)await c.put(m.aud,r)}}}}catch(e){}
  n++;if(n%5===0||n===list.length)toast(`Saved ${n} of ${list.length} birds for offline`)}
@@ -1011,7 +1022,7 @@ const regName=id=>id==='za'?'All South Africa':(REGIONS.find(r=>r.id===id)||{n:'
 function units(){const p=pool(),out=[],count={};let prev=[];
 for(let i=0;i<p.length;i+=4){const birds=p.slice(i,i+4);const tally={};birds.forEach(b=>b.c.forEach(c=>tally[c]=(tally[c]||0)+1));
 const main=S.cat!=='all'?S.cat:Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0];count[main]=(count[main]||0)+1;
-const key=birds.map(b=>b.id).join('|');out.push({type:'unit',key,birds,title:`${catName(main)} ${count[main]}`});prev=prev.concat(birds);
+const key=birds.map(b=>b.id).join('|');out.push({type:'unit',key,birds,title:`Lesson ${out.filter(u=>u.type==='unit').length+1}`,grp:catName(main)});prev=prev.concat(birds);
 if(out.filter(u=>u.type==='unit').length%3===0&&i+4<p.length)out.push({type:'cp',key:'cp:'+key,birds:prev.slice(),title:'Checkpoint'})}
 let open=true;out.forEach(u=>{u.lv=S.u[u.key]||0;u.open=open;if(!(u.lv>=1))open=false});return out}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1036,10 +1047,10 @@ function gapQ(b,rp){const words=b.n.split(' ');
  const wrong=shuffle(mk.g.filter(w=>w!==mk.w&&!new RegExp('\\b'+w+'\\b').test(own))).slice(0,3);if(wrong.length<3)return null;
  const text=b.m[mk.i].replace(new RegExp('\\b'+mk.w+'\\b','i'),'____');
  return {k:'gap',v:'mark',id:b.id,ans:mk.w,text,opts:shuffle([mk.w,...wrong])}}
-const ODDP=[{t:b=>b.c.includes('water'),l:'water birds'},{t:b=>b.c.includes('raptors'),l:'birds of prey or owls'},{t:b=>b.c.includes('coast'),l:'birds of the coast and sea'},
-{t:b=>b.c.includes('fynbos'),l:'fynbos specials'},{t:b=>!!b.end,l:'found only in southern Africa'},{t:b=>b.cm>=40,l:'big birds, longer than 40 cm'},{t:b=>b.cm<=16,l:'small birds, sparrow-sized or smaller'},
-{t:b=>b.rar>=4,l:'uncommon or rare'}];
-function oddQ(b,rp){for(const P of shuffle(ODDP)){const yes=rp.filter(P.t),no=rp.filter(x=>!P.t(x));if(yes.length<3||!no.length)continue;
+const ODDP=[{t:b=>b.c.includes('water'),l:'water birds',core:1},{t:b=>RAPT.test(b.n)||b.c.includes('raptors'),l:'birds of prey or owls'},{t:b=>b.c.includes('coast'),l:'birds of the coast and sea',core:1},
+{t:b=>b.c.includes('fynbos'),l:'fynbos specials',core:1},{t:b=>!!b.end,l:'found only in southern Africa',core:1},{t:b=>b.cm>=40,l:'big birds, longer than 40 cm',cm:1},{t:b=>b.cm>0&&b.cm<=16,l:'small birds, sparrow-sized or smaller',cm:1},
+{t:b=>tierOf(b).p>=6,l:'rare or special here'}];
+function oddQ(b,rp0){for(const P of shuffle(ODDP)){const rp=rp0.filter(x=>(!P.core||!x.x)&&(!P.cm||x.cm>0));if(!rp.includes(b))continue;const yes=rp.filter(P.t),no=rp.filter(x=>!P.t(x));if(yes.length<3||!no.length)continue;
  let three,odd;if(P.t(b)){three=[b,...shuffle(yes.filter(x=>x.id!==b.id)).slice(0,2)];odd=pick(no)}else{odd=b;three=shuffle(yes).slice(0,3)}
  if(three.length<3)continue;return {k:'odd',id:odd.id,ans:odd.id,lab:P.l,opts:shuffle([...three.map(x=>x.id),odd.id])}}return null}
 function matchQ(b,rp,set){let ids=(set||[]).filter(id=>id!==b.id).slice(0,3);if(ids.length<3)ids=ids.concat(shuffle(rp.filter(x=>x.id!==b.id&&!ids.includes(x.id))).slice(0,3-ids.length).map(x=>x.id));
@@ -1057,9 +1068,14 @@ const EASY=['spot','name','gap'],HARD=['clue','call','duel','gap','name','spot']
 function kindFor(b,rp,first){const st=bs(b.id).s;if(!b.m.length){const ks=first&&st<2?['spot','name','gap']:['name','spot','gap','name'];if(b.aud)ks.push('call');return pick(ks)}const hasAlike=b.alike&&rp.some(x=>x.id===b.alike);
  let ks=first&&st<2?EASY.slice():HARD.slice();if(!hasAlike)ks=ks.filter(k=>k!=='duel');if(!b.call&&!b.aud)ks=ks.filter(k=>k!=='call');return pick(ks)}
 /* order questions so no bird comes twice in a row and none right after its teaching card */
-function arrange(qs,avoidFirst){qs=shuffle(qs);const bad=(a,i)=>{const id=a[i].id,prev=a[i-1]?.id;return (i>0&&id===prev)||(i===0&&avoidFirst&&id===avoidFirst)};
- for(let t=0;t<60;t++){let ok=true;for(let i=0;i<qs.length;i++)if(bad(qs,i)){ok=false;const j=Math.floor(Math.random()*qs.length);[qs[i],qs[j]]=[qs[j],qs[i]]}if(ok)break}
- return qs}
+function arrange(qs,avoidFirst){let best=null,bestBad=1e9;
+ for(let t=0;t<80;t++){const pool=shuffle(qs),out=[];let bad=0;
+  while(pool.length){const prev=out[out.length-1],pos=out.length;const okq=q=>(!prev||q.id!==prev.id)&&!(pos===0&&q.id===avoidFirst)&&!(pos<3&&(q.k==='match'||q.k==='odd'));
+   const cnt={};pool.forEach(q=>cnt[q.id]=(cnt[q.id]||0)+1);const maxc=Math.max(...Object.values(cnt));
+   let cands=pool.filter(okq);const urgent=cands.filter(q=>cnt[q.id]===maxc&&maxc>Math.ceil(pool.length/2));if(urgent.length)cands=urgent;
+   if(!cands.length){cands=pool;bad++}const q=cands[Math.floor(Math.random()*cands.length)];pool.splice(pool.indexOf(q),1);out.push(q)}
+  if(!bad)return out;if(bad<bestBad){bestBad=bad;best=out}}
+ return best||qs}
 function buildLesson(mode,unit){const rp=regionPool(),now=Date.now();const out=[];let qs=[];
  if(mode==='unit'){const tgt=unit.birds,fresh=tgt.filter(b=>!bs(b.id).seen);
   /* 1. teach the new birds first, then a recap of them side by side */
@@ -1072,8 +1088,7 @@ function buildLesson(mode,unit){const rp=regionPool(),now=Date.now();const out=[
   /* 4. one matching round and one odd-one-out */
   const m=matchQ(tgt[0],rp,tgt.map(b=>b.id));if(m)qs.push(m);const o=oddQ(pick(tgt),rp);if(o)qs.push(o);
   qs=arrange(qs,fresh.length?fresh[fresh.length-1].id:null);
-  /* keep the match and odd-one-out away from the very start */
-  ['match','odd'].forEach(k=>{const i=qs.findIndex(q=>q.k===k);if(i>=0&&i<3){const [q]=qs.splice(i,1);qs.splice(Math.min(qs.length,4+Math.floor(Math.random()*3)),0,q)}})}
+}
  else{const src=mode==='cp'?unit.birds:rp.filter(b=>bs(b.id).seen);
   const ranked=shuffle(src).sort((a,b)=>(bs(a.id).due<=now?0:1)-(bs(b.id).due<=now?0:1)||bs(a.id).s-bs(b.id).s);
   let picks=ranked.slice(0,8);while(picks.length<8&&src.length)picks.push(pick(src));
@@ -1096,9 +1111,14 @@ function top(){return `<header class="top"><div class="brand">${pip()}Birdy</div
 function nav(){const t=[['home','Learn',IC.learn],['lib','Library',IC.find],['birds','My birds',IC.birds],['seen','Sightings',IC.list],['me','Badges',IC.medal]];return `<nav class="nav">${t.map(([v,n,i])=>`<button data-act="nav" data-v="${v}" class="${view===v?'on':''}" aria-current="${view===v}">${i}${n}</button>`).join('')}</nav>`}
 function packLine(r){const l=B.filter(b=>r==='za'||b.g.includes(r));if(!l.length)return navigator.onLine?'Loads its birds when you open it':'Needs internet the first time';const seen=l.filter(b=>S.b[b.id]?.wild).length;const rare=l.filter(b=>tierOf(b,r).p>=6).length;return `${l.length} birds · ${rare} rare or special to find · ${seen} seen`}
 let pathMore=0;
+function findArea(){if(!navigator.geolocation){toast('Location is not available on this device');return}toast('Finding your area…');
+ navigator.geolocation.getCurrentPosition(pos=>{const la=pos.coords.latitude,lo=pos.coords.longitude;const area=b=>(b[2]-b[0])*(b[3]-b[1]);
+  const r=REGIONS.filter(x=>x.box&&la>=x.box[0]&&la<=x.box[2]&&lo>=x.box[1]&&lo<=x.box[3]).sort((a,c)=>area(a.box)-area(c.box))[0];
+  S.region=r?r.id:'za';save();pathMore=0;ensurePack(S.region);toast(r?`Birds of ${r.n}`:'You are outside the area packs, so Birdy uses All South Africa');render()},
+  ()=>toast('Birdy could not get your location. Pick an area instead'),{timeout:12000,maximumAge:36e5})}
 function welcomeView(){return `<div class="welcome">${pip('happy')}<h1>Welcome to Birdy</h1><p class="lead">Learn South Africa's birds a few minutes a day, then tick them off when you see them.</p>
 <ol class="wsteps"><li><b>Learn</b><span>Short lessons teach a few birds, then quiz you</span></li><li><b>Spot</b><span>Tick off the birds you see in Sightings</span></li><li><b>Collect</b><span>Rare finds earn extra points and badges</span></li></ol>
-<h3>Where will you go birding?</h3><div class="wareas">${[{id:'za',n:'All South Africa',d:'General learning: every bird, commonest first'},...REGIONS].map(r=>`<button class="opt place ${S.region===r.id?'sel':''}" data-act="wreg" data-r="${r.id}" aria-pressed="${S.region===r.id}"><span>${esc(r.n)}</span><small>${esc(r.d)}</small></button>`).join('')}</div>
+<h3>Where will you go birding?</h3><button class="opt place" data-act="near"><span>Use my location</span><small>Birdy picks the area pack you are in</small></button><div class="wareas">${[{id:'za',n:'All South Africa',d:'General learning: every bird, commonest first'},...REGIONS].map(r=>`<button class="opt place ${S.region===r.id?'sel':''}" data-act="wreg" data-r="${r.id}" aria-pressed="${S.region===r.id}"><span>${esc(r.n)}</span><small>${esc(r.d)}</small></button>`).join('')}</div>
 <button class="btn" data-act="wstart">Start my first lesson</button><button class="lnk2" data-act="wskip">Look around first</button></div>`}
 function nextCard(us){const ci=us.findIndex(u=>u.open&&!(u.lv>=1));const first=!S.st.sessions;
  if(ci<0)return us.length?`<section class="next"><small>All steps done</small><h2>Keep your birds sharp</h2><p class="sub">Practise mixes the birds you know, with the ones you find hardest first.</p><button class="btn" data-act="practice">Practise now</button></section>`:'';
@@ -1107,10 +1127,10 @@ function nextCard(us){const ci=us.findIndex(u=>u.open&&!(u.lv>=1));const first=!
  <button class="btn" data-act="start" data-i="${ci}">${u.type==='cp'?'Start checkpoint':'Start lesson'}</button><p class="sub">${u.type==='cp'?`A mixed quiz on ${u.birds.length} birds`:`About 3 minutes · ${u.birds.length} birds · up to 100 XP`}</p></section>`}
 function home(){const us=units(),b=botd(),dx=dayXp(),pct=Math.min(100,dx/S.goal*100);
 const dueN=regionPool().filter(x=>bs(x.id).seen&&bs(x.id).due<=Date.now()).length;
-let html=`<section class="hero"><button class="chip" data-act="picker">${IC.pin}${esc(regName(S.region))} · ${esc(catName(S.cat))}${IC.down}</button><p class="packl">${packLine(S.region)}</p>
+let html=`<section class="hero"><button class="chip" data-act="picker">${IC.pin}${esc(regName(S.region))} · ${esc(catName(S.cat))}${IC.down}</button><p class="packl">${packLine(S.region)}</p>${!DS.master&&!loadingPacks.has('za')?`<p class="packl">${navigator.onLine?'The full list of South African birds could not load. Birdy will try again soon.':'Showing the 83 core birds. Connect once to load all South African birds.'}</p>`:loadingPacks.has('za')?'<p class="packl">Loading all South African birds…</p>':''}
 <div class="goal"><span>Daily goal</span><div class="gbar"><i style="width:${pct}%"></i></div><span>${dx} / ${S.goal} XP</span></div>
-<button class="botd" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><small>Bird of the day</small><b>${esc(b.n)}</b><span>${esc(mk0(b))}</span></div></button></section>
-${nextCard(us)}<button class="prac" data-act="practice">${IC.dumb}<div><b>Practise</b><span>${dueN?`${dueN} bird${dueN>1?'s are':' is'} due for review`:'Review the birds you have met'}</span></div></button><h2 class="pathh">Your path</h2><div class="path">`;
+</section>
+${nextCard(us)}<button class="botd lite" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><small>Bird of the day</small><b>${esc(b.n)}</b><span>${esc(mk0(b))}</span></div></button><button class="prac" data-act="practice">${IC.dumb}<div><b>Practise</b><span>${dueN?`${dueN} bird${dueN>1?'s are':' is'} due for review`:'Review the birds you have met'}</span></div></button><h2 class="pathh">Your path</h2><div class="path">`;
 let ui=0,curSet=false,curSec=0,cut=false;us.forEach((u,i)=>{if(u.open&&!(u.lv>=1)&&!curSec)curSec=Math.floor(ui/3)+1;if(u.type==='unit')ui++});ui=0;const maxSec=Math.max(curSec,1)+2+pathMore*5;
 us.forEach((u,i)=>{if(cut)return;if(u.type==='unit'&&ui%3===0&&Math.floor(ui/3)+1>maxSec){cut=true;return}if(u.type==='unit'&&ui%3===0){const sec=Math.floor(ui/3)+1;html+=`<div class="sec"><h3>Section ${sec}</h3><p>${sec===1?'Birds you are likely to see this week':'Building your list, commonest first'}</p></div>`}
 const cur=u.open&&!(u.lv>=1)&&!curSet;if(cur)curSet=true;
@@ -1122,10 +1142,11 @@ if(u.type==='unit')ui++});
 if(cut)html+=`<button class="btn s" data-act="pmore">Show more steps (${us.filter(u=>u.type==='unit').length-ui} more)</button>`;
 if(!us.length)html+=loadingPacks.has(S.region)?`<div class="sec"><h3>Loading this area's birds</h3><p>This takes a few seconds the first time.</p></div>`:`<div class="sec"><h3>No birds here yet</h3><p>${navigator.onLine?'Try another group, or All birds.':'Connect to the internet once to load this area.'}</p></div>`;
 return top()+`<main>${html}</div></main>`+nav()}
-function birdsView(){const p=regionPool().filter(b=>bfil==='all'||b.c.includes(bfil));const ln=regionPool().filter(b=>learned(b.id)).length;
+let myCap=48;
+function birdsView(){const pall=regionPool().filter(b=>bfil==='all'||b.c.includes(bfil)),p=pall.slice(0,myCap);const ln=regionPool().filter(b=>learned(b.id)).length;
 return top()+`<main><div class="ph"><h1>Your birds</h1><p>${ln} of ${regionPool().length} learned in ${esc(regName(S.region))}. Tap a bird for its field marks.</p></div>
 <div class="fil">${CATS.map(c=>`<button data-act="bfil" data-c="${c.id}" class="${bfil===c.id?'on':''}">${c.n}</button>`).join('')}</div>
-<div class="grid">${p.map(b=>{const s=bs(b.id);return `<button class="bc" data-act="bird" data-id="${b.id}"><div class="pv">${draw(b.id)}</div><b>${esc(b.n)}</b><div class="meter">${[1,2,3,4,5].map(k=>`<i class="${s.s>=k?'on':''}"></i>`).join('')}</div>${s.wild?'<em>Seen in the wild</em>':''}</button>`}).join('')}</div></main>`+nav()}
+<div class="grid">${p.map(b=>{const s=bs(b.id);return `<button class="bc" data-act="bird" data-id="${b.id}"><div class="pv">${draw(b.id)}</div><b>${esc(b.n)}</b><div class="meter">${[1,2,3,4,5].map(k=>`<i class="${s.s>=k?'on':''}"></i>`).join('')}</div>${s.wild?'<em>Seen in the wild</em>':''}</button>`}).join('')}</div>${pall.length>p.length?`<div style="padding:0 16px 20px"><button class="btn s" data-act="mymore">Show more birds (${pall.length-p.length} more)</button></div>`:''}</main>`+nav()}
 
 function fdate(d){if(!d)return '';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
 function tickBtn(b){const on=!!bs(b.id).wild;return `<button class="tick ${on?'on':''}" data-act="tick" data-id="${b.id}" aria-pressed="${on}" aria-label="${on?'Seen: untick':'Tick off'} ${esc(b.n)}">${IC.check}</button>`}
@@ -1167,13 +1188,13 @@ return `<p class="cnt">${all.length} bird${all.length===1?'':'s'}${lib.cols.leng
 function libView(){const reg=lib.reg||S.region;
 return top()+`<main class="lib"><div class="ph"><h1>Field library</h1><p>Search, or pick what you saw to narrow it down.</p></div>
 <div style="padding:8px 16px 0"><input id="lq" type="search" value="${esc(lib.q)}" placeholder="Name, colour, call or place" autocomplete="off" aria-label="Search birds"></div>
-<div style="padding:0 16px"><h4>Area</h4><div class="cats">${[{id:'za',n:'All South Africa'},...REGIONS].map(r=>`<button data-act="lreg" data-r="${r.id}" class="${reg===r.id?'on':''}" aria-pressed="${reg===r.id}">${r.n}</button>`).join('')}</div>
-<h4>Size</h4><div class="cats"><button data-act="lsize" data-s="" class="${lib.size?'':'on'}">Any</button>${SIZES.map(([k,n,d])=>`<button data-act="lsize" data-s="${k}" class="${lib.size===k?'on':''}" title="${d}">${n}, ${d}</button>`).join('')}</div>
+${(()=>{const nAct=(lib.size?1:0)+lib.cols.length+(lib.cat!=='all'?1:0)+(lib.rar?1:0);return `<div style="padding:10px 16px 0"><button class="btn s" data-act="lfil" aria-expanded="${!!lib.open}">${lib.open?'Hide filters':'Filter by size, colour or place'}${nAct?` (${nAct} on)`:''}</button></div>`})()}<div style="padding:0 16px"><h4>Area</h4><div class="cats">${[{id:'za',n:'All South Africa'},...REGIONS].map(r=>`<button data-act="lreg" data-r="${r.id}" class="${reg===r.id?'on':''}" aria-pressed="${reg===r.id}">${r.n}</button>`).join('')}</div>
+${lib.open?`<h4>Size</h4><div class="cats"><button data-act="lsize" data-s="" class="${lib.size?'':'on'}">Any</button>${SIZES.map(([k,n,d])=>`<button data-act="lsize" data-s="${k}" class="${lib.size===k?'on':''}" title="${d}">${n}, ${d}</button>`).join('')}</div>
 <h4>Colours you saw</h4><div class="sw">${Object.entries(COLORS).map(([k,c])=>`<button data-act="lcol" data-c="${k}" class="${lib.cols.includes(k)?'on':''}" aria-pressed="${lib.cols.includes(k)}"><i style="background:${c}"></i>${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
 <h4>Where you saw it</h4><div class="cats">${CATS.map(c=>`<button data-act="lcat" data-c="${c.id}" class="${lib.cat===c.id?'on':''}">${c.n}</button>`).join('')}</div>
 <h4>How often seen</h4><div class="cats">${[[0,'Any'],[1,'Common birds'],[2,'Less common and rare']].map(([v,n])=>`<button data-act="lrar" data-v="${v}" class="${lib.rar===v?'on':''}">${n}</button>`).join('')}</div>
-${lib.q||lib.size||lib.cols.length||lib.cat!=='all'||lib.rar?`<button class="lnk" data-act="lclear">Clear all</button>`:''}</div>
-<div style="padding:4px 16px 0"><button class="btn s" data-act="offline">Save these birds for use without signal</button></div><div class="lr" id="lr">${libResults()}</div></main>`+nav()}
+`:''}${lib.q||lib.size||lib.cols.length||lib.cat!=='all'||lib.rar?`<button class="lnk" data-act="lclear">Clear all</button>`:''}</div>
+<div style="padding:4px 16px 0"><button class="btn s" data-act="offline">Save these ${Math.min(libCap,libList().length)} birds for use without signal</button></div><div class="lr" id="lr">${libResults()}</div></main>`+nav()}
 function meView(){const li=level(),nx=LEVELS[li+1],lo=LEVELS[li][0],pct=nx?Math.round((S.xp-lo)/(nx[0]-lo)*100):100;
 const ln=B.filter(b=>learned(b.id)).length;
 return top()+`<main><div class="lv">${pip('happy')}<div style="flex:1"><h2>${LEVELS[li][1]}</h2><p>${nx?`${nx[0]-S.xp} XP to ${nx[1]}`:'Top level reached'}</p><div class="gbar"><i style="width:${pct}%"></i></div></div></div>
@@ -1181,18 +1202,19 @@ return top()+`<main><div class="lv">${pip('happy')}<div style="flex:1"><h2>${LEV
 <div class="ph"><h1 style="font-size:26px">Badges</h1></div>
 <div class="badges">${BADGES.map(b=>`<div class="bd ${S.badges[b.id]?'':'off'}">${medal(b)}<b>${esc(b.n)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
 <div class="note" style="margin:4px 16px 12px">${installEv?`<button class="btn" data-act="install">Install Birdy</button>`:matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Birdy is installed on this phone.':'<b>Put Birdy on your Home Screen.</b> On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome and tap Install app in the menu.'}</div>
-<details class="about"><summary>About Birdy</summary><p>The birds are Birdy's own drawings, made to show colour patches and bill shapes. When you're online, Birdy fetches real photos and call recordings with free licences from Wikimedia Commons and shows each author's credit. If a photo shows the wrong bird, open the bird and tap "Wrong bird in this photo?" and Birdy picks another. Without signal, birds you saved still show their photos; others show a drawing. For 83 core birds, field marks and ranges are written by Birdy. For every other bird, field marks, size, habitat and call notes are adapted on your phone from the bird's Wikipedia article, and each bird shows several photos so you learn the bird, not one picture. Nothing is copied from printed field guides.</p><p>The list of South African birds, where each one is recorded and how rare it is in each area come from research-grade records shared on iNaturalist; many photos come from iNaturalist too, each with its photographer's credit. Progress and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
+<details class="about"><summary>About Birdy</summary><p>Birdy loads the list of South African birds, where each one is recorded and how rare it is in each area from research-grade records shared on iNaturalist. Photos come from iNaturalist and Wikimedia Commons and calls from Wikimedia Commons, all with free licences and each author's credit. Field marks for 83 core birds are written by Birdy; for every other bird they are adapted from its Wikipedia article. Nothing is copied from printed field guides.</p><p>Rarity is based on how often people record a bird in an area, so busy places and easy-to-see birds get more records. If a photo shows the wrong bird, tap "Wrong bird in this photo?" and Birdy will not use it again.</p><p>Your progress, sightings and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
+function endBirds(){const ids=[...new Set(L.qs.filter(q=>q.k==='learn').map(q=>q.id))];if(!ids.length)return '';
+ return `<h3>Birds you learned</h3><div class="nbirds" style="width:100%">${ids.slice(0,8).map(id=>`<button class="eb" data-act="bird" data-id="${id}">${draw(id)}<span>${esc(BY[id].n)}</span></button>`).join('')}</div>`}
 function endView(){const acc=Math.round(L.ok/Math.max(1,L.ok+L.bad)*100),secs=Math.round((L.end-L.start)/1000),mm=Math.floor(secs/60),ss=pad(secs%60);
 return `<div class="end">${pip('happy')}<h1>${acc===100?'Perfect lesson!':'Lesson complete!'}</h1><p>${esc(L.title)}${streakNow()>1?` · ${streakNow()}-day streak`:streakNow()===1?' · streak started':''}</p>
 <div class="tiles3"><div style="border-color:#f5b700"><span style="background:#f5b700">XP earned</span><b>${L.xp}</b></div><div style="border-color:#12a37a"><span style="background:#12a37a">Accuracy</span><b>${acc}%</b></div><div style="border-color:#3fa9b9"><span style="background:#3fa9b9">Time</span><b>${mm}:${ss}</b></div></div>
-${L.nb.length?`<h3>New badge${L.nb.length>1?'s':''}</h3><div class="nb">${L.nb.map(id=>{const b=BADGES.find(x=>x.id===id);return `<div>${medal(b)}<b>${esc(b.n)}</b></div>`}).join('')}</div>`:''}
+${endBirds()}${L.nb.length?`<h3>New badge${L.nb.length>1?'s':''}</h3><div class="nb">${L.nb.map(id=>{const b=BADGES.find(x=>x.id===id);return `<div>${medal(b)}<b>${esc(b.n)}</b></div>`}).join('')}</div>`:''}
 <div style="flex:1"></div><button class="btn" data-act="home">Continue</button></div>`}
 function sheetView(){if(!sheet)return '';let inner='';
 if(sheet.t==='picker'){inner=`<h2>Where are you birding?</h2>
-<button class="opt place" data-act="near"><span>Near me</span><small>Use my location to pick the birds around me</small></button>${sheet.near?`<p class="note">Picking your area from your location is coming later. Choose an area pack below for now.</p>`:''}
+<button class="opt place" data-act="near"><span>Near me</span><small>Use my location to pick the birds around me</small></button>
 <h4>General learning</h4><button class="opt place ${S.region==='za'?'sel':''}" data-act="region" data-r="za" aria-pressed="${S.region==='za'}"><span>All South Africa</span><small>Every bird in Birdy, commonest first · ${packLine('za')}</small></button>
 <h4>Area packs</h4>${REGIONS.map(r=>`<button class="opt place ${S.region===r.id?'sel':''}" data-act="region" data-r="${r.id}" aria-pressed="${S.region===r.id}"><span>${r.n}</span><small>${r.d} · ${packLine(r.id)}</small></button>`).join('')}
-<p class="soon">Coming later: ${SOON.join(', ')}.</p>
 <h2 style="font-size:22px">What do you want to learn?</h2><div class="cats">${CATS.map(c=>`<button data-act="cat" data-c="${c.id}" class="${S.cat===c.id?'on':''}" aria-pressed="${S.cat===c.id}">${c.n}</button>`).join('')}</div>
 <button class="btn" data-act="close">Done</button>`}
 if(sheet.t==='unit'){const u=units()[sheet.i];
@@ -1223,7 +1245,7 @@ snap()}
 async function startLesson(mode,unit){const tok={prep:1,qs:[]};L=tok;view='prep';sheet=null;window.scrollTo(0,0);render();
 const rp=regionPool(),now=Date.now();
 const cands=(mode==='unit'?unit.birds.concat(rp.filter(b=>bs(b.id).seen&&bs(b.id).due<=now).slice(0,6)):(mode==='cp'?unit.birds:rp.filter(b=>bs(b.id).seen))).slice(0,18);
-if(navigator.onLine)await Promise.race([Promise.all([...cands.map(b=>fetchNotes(b)),fetchPhotos(cands)]),new Promise(r=>setTimeout(r,7000))]);
+if(navigator.onLine)await Promise.race([Promise.all([...cands.map(b=>fetchNotes(b)),fetchPhotos(cands),...cands.map(b=>loadMedia(b.id,true).catch(()=>{}))]),new Promise(r=>setTimeout(r,8000))]);
 if(L!==tok)return;
 const nl=buildLesson(mode,unit);if(!nl.qs.length){toast('No birds to practise yet');L=null;view='home';render();return}
 const urls=new Set(),ids=new Set();
@@ -1254,13 +1276,13 @@ document.addEventListener('click',e=>{if(suppress){suppress=false;return}const e
 if(a==='bg'){if(e.target===el){sheet=null;render()}return}
 if(a!=='reset')resetArm=false;
 switch(a){
-case 'nav':view=el.dataset.v;sheet=null;render();window.scrollTo(0,0);break;
+case 'nav':view=el.dataset.v;sheet=null;if(view==='seen'&&!sg.set){sg.reg=S.region;sg.set=1}render();window.scrollTo(0,0);break;
 case 'picker':sheet={t:'picker'};render();break;
 case 'wreg':S.region=el.dataset.r;save();ensurePack(S.region);render();break;
 case 'wskip':S.welcomed=1;save();view='home';render();window.scrollTo(0,0);break;
 case 'wstart':{S.welcomed=1;save();const us=units();const ci=us.findIndex(u=>u.open&&!(u.lv>=1));if(ci<0){view='home';render();toast(loadingPacks.has(S.region)?'Loading this area\'s birds. Try again in a moment':'No lessons here yet');break}view='home';startLesson(us[ci].type==='cp'?'cp':'unit',us[ci]);break}
 case 'welcome':view='welcome';sheet=null;render();window.scrollTo(0,0);break;
-case 'near':sheet.near=1;render();break;
+case 'near':findArea();break;
 case 'region':S.region=el.dataset.r;save();pathMore=0;ensurePack(S.region);render();break;
 case 'cat':S.cat=el.dataset.c;save();render();break;
 case 'close':sheet=null;render();break;
@@ -1278,18 +1300,20 @@ case 'rclose':document.querySelector('.rare')?.remove();break;
 case 'next':next();break;
 case 'quit':L=null;view='home';render();break;
 case 'home':L=null;view='home';render();window.scrollTo(0,0);break;
-case 'bfil':bfil=el.dataset.c;render();break;
+case 'bfil':bfil=el.dataset.c;myCap=48;render();break;
+case 'mymore':myCap+=48;render();break;
+case 'lfil':lib.open=!lib.open;render();break;
 case 'lreg':lib.reg=el.dataset.r;libCap=60;ensurePack(lib.reg);render();break;
 case 'lsize':lib.size=el.dataset.s;render();break;
 case 'lcol':{const c=el.dataset.c;lib.cols=lib.cols.includes(c)?lib.cols.filter(x=>x!==c):lib.cols.concat(c);render();break}
 case 'lcat':lib.cat=el.dataset.c;render();break;
 case 'lrar':lib.rar=+el.dataset.v;render();break;
 case 'play':playCall(el.dataset.id);break;
-case 'offline':saveOffline(libList());break;
+case 'offline':saveOffline(libList().slice(0,libCap));break;
 case 'install':if(installEv){installEv.prompt();installEv=null}break;
 case 'lclear':lib={q:'',size:'',cols:[],cat:'all',reg:lib.reg,rar:0};render();break;
 case 'wild':case 'tick':{const id=el.dataset.id,on=!bs(id).wild;setSeen(id,on);if(!on)toast('Unticked');render();break}
-case 'sreg':sg.reg=el.dataset.r;sgCap=80;render();break;
+case 'sreg':sg.reg=el.dataset.r;sg.set=1;sgCap=80;render();break;
 case 'lmore':libCap+=60;render();break;
 case 'smore':sgCap+=80;render();break;
 case 'pmore':pathMore++;render();break;
@@ -1313,7 +1337,7 @@ function start(d){d=d||{};let saved=null;try{const t=localStorage.getItem(KEY);i
 S=Object.assign(fresh(),saved||{},d.S||{});S.st=Object.assign(fresh().st,S.st);
 if(d.lib)lib=Object.assign(lib,d.lib);
 if(d.L&&(d.view==='lesson'||d.view==='end')){L=d.L;view=d.view}else if(d.view&&d.view!=='lesson'&&d.view!=='end'&&d.view!=='prep')view=d.view;if(!S.welcomed&&view==='home')view='welcome';
-mergeData();regionPool().slice(0,16).forEach(b=>{const u=b.thumb||b.img;if(u)warm(u).then(softRender)});render();ensurePack('za').then(()=>ensurePack(S.region)).then(async()=>{for(const r of REGIONS){if(r.id!==S.region){await new Promise(x=>setTimeout(x,1500));await ensurePack(r.id)}}});if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+mergeData();regionPool().slice(0,16).forEach(b=>{const u=b.thumb||b.img;if(u)warm(u).then(softRender)});render();ensurePack('za').then(()=>ensurePack(S.region));if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
