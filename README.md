@@ -20,6 +20,6 @@ Birdy is a Home Screen web app. Open it in Safari on iPhone and tap Share, then 
 - Species list, where each bird is recorded and how rare it is in each area: research-grade records shared on iNaturalist, loaded on the phone and kept for two weeks.
 - Photos: iNaturalist and Wikimedia Commons, free licences only, each with its author's credit. Several photos per bird.
 - Calls: Wikimedia Commons, free licences only, with credits.
-- Field marks: written by hand for 83 core birds; adapted from each bird's Wikipedia article for the rest.
+- Field marks: written by hand for about 230 common birds; adapted from each bird's Wikipedia article for the rest.
 
 Nothing is copied from printed field guides. Progress stays on the phone.

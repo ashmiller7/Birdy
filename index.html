@@ -398,6 +398,8 @@ svg.ill{width:100%;height:auto}
 .idsteps i.on{background:var(--sun)}
 .idbtn{margin:10px 16px 0;width:calc(100% - 32px)}
 .filebtn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--deep);color:#fff;border-radius:999px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
+.upd button{border:0;background:var(--sun);color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;min-height:40px}
 </style>
 </head>
 <body>
@@ -767,7 +769,7 @@ if(q.k==='learn'||q.k==='intro'){const al=b.alike&&BY[b.alike]&&(bs(b.alike).see
  const nextIsLearn=L.qs[L.i+1]?.k==='learn';
  body=`<div class="q learn"><div class="lhead"><span class="new">New bird</span>${tierPill(b)}</div>${frame(b.id,{credit:1})}
  <div><h2>${esc(b.n)}</h2><i class="sci">${esc(b.s)} · about ${b.cm} cm</i></div>
- ${b.m.length?`<div class="how"><b>How to recognise it</b><ol>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ol>${b.x?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:`<div class="how"><b>About this bird</b><p>${b.sum?esc(b.sum)+' <small>From Wikipedia.</small>':b.sum===undefined?'Loading…':'Look closely at its colours and shape in the photo.'}</p></div>`}
+ ${b.m.length?`<div class="how"><b>How to recognise it</b><ol>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ol>${b.x&&!b.hand?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:`<div class="how"><b>About this bird</b><p>${b.sum?esc(b.sum)+' <small>From Wikipedia.</small>':b.sum===undefined?'Loading…':'Look closely at its colours and shape in the photo.'}</p></div>`}
  ${b.call||b.aud?`<div class="listen"><div><b>Listen for</b><p>${esc(b.call||'Play the recording')}</p></div>${playBtn(b)}</div>`:''}
  ${looksStrip(b)}<p class="where"><b>Where:</b> ${esc(b.h||recLine(b)||'')}</p>
  ${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with the ${esc(al.n)}.</b> ${esc(b.split||al.split||'')}</p></div>`:''}</div>`;
@@ -800,7 +802,7 @@ else{const right=L.right;let msg='',cmp='';
  if(q.k==='match')msg=right?'All four matched.':'Look again at the ones marked in red.';
  else if(q.k==='odd'){const o=BY[q.ans];msg=`The ${o.n} is the odd one out. ${o.n}: ${o.h.charAt(0).toLowerCase()+o.h.slice(1)}.`}
  else if(q.k==='gap')msg=right?(b.f||mk0(b)):`It's “${q.ans}”. ${q.v==='mark'?'The full field mark: '+b.m.find(m=>new RegExp('\\b'+q.ans+'\\b','i').test(m)):'The '+b.n+'.'}`;
- else{const picked=BY[L.sel];if(right)msg=q.k==='duel'||(b.split&&Math.random()<.5)?(b.split||b.f):(b.f||mk0(b)||'');else msg=(picked&&b.split&&picked.id===b.alike)?b.split:b.m[0]?`Look for: ${b.m[0].toLowerCase()}.`:'Compare the two photos below.';
+ else{const picked=BY[L.sel];if(right)msg=q.k==='duel'||(b.split&&Math.random()<.5)?(b.split||b.f):(b.f||mk0(b)||'');else msg=(q.k==='call'||q.k==='ear')?`Listen again: ${b.call?b.call.replace(/\.$/,''):'tap Play to hear it'}.`:(picked&&b.split&&picked.id===b.alike)?b.split:b.m[0]?`Look for: ${b.m[0].toLowerCase()}.`:'Compare the two photos below.';
   if(!right&&picked)cmp=`<div class="cmp"><div>${draw(picked.id)}You picked: ${esc(picked.n)}</div><div>${draw(b.id)}Answer: ${esc(b.n)}</div></div>`}
  const head=right?pick(['Nice spotting!','Spot on!','Sharp eyes!','Lekker!','Well spotted!']):q.k==='match'?'Not quite':q.k==='odd'?`Not quite: it's the ${esc(BY[q.ans].n)}`:q.k==='gap'?'Not quite':`Not quite: it's the ${esc(b.n)}`;
  const lkf=q.look&&looksOf(b).find(x=>x.k===q.look);const fu=(q.k==='name'||(q.k==='gap'&&q.v==='name'))?(lkf?lkf.u:pic(b,q.pi).u):'';
@@ -847,6 +849,18 @@ function medal(b){return `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx
 
 /* ---------- real photos and calls (Wikimedia Commons, free licences only) ---------- */
 const WIKI='https://en.wikipedia.org/w/api.php',COMMONS='https://commons.wikimedia.org/w/api.php',MKEY='birdy-media-v2';
+/* caches (photos, notes, lists) live in IndexedDB so they never crowd out your progress */
+const KV={db:null,
+ open(){return new Promise(res=>{try{if(!window.indexedDB)return res();const r=indexedDB.open('birdy',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{KV.db=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})},
+ get(k){return new Promise(res=>{if(!KV.db)return res(undefined);try{const q=KV.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}})},
+ set(k,v){return new Promise(res=>{if(!KV.db)return res(false);try{const t=KV.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})}};
+const kvT={};
+function saveKV(k,o){if(KV.db){clearTimeout(kvT[k]);kvT[k]=setTimeout(()=>KV.set(k,o),400);return}
+ try{localStorage.setItem(k,JSON.stringify(o))}catch(e){const ks=Object.keys(o);ks.slice(0,Math.ceil(ks.length/3)).forEach(x=>delete o[x]);try{localStorage.setItem(k,JSON.stringify(o))}catch(e2){}}}
+async function loadStores(){await KV.open();
+ const take=async k=>{let v;if(KV.db)v=await KV.get(k);if(v===undefined){try{const t=localStorage.getItem(k);if(t){v=JSON.parse(t);if(KV.db&&await KV.set(k,v))localStorage.removeItem(k)}}catch(e){}}return v};
+ const m=await take(MKEY);if(m)MED=m;const ds=await take(DKEY);if(ds)DS=Object.assign({master:null,packs:{}},ds);
+ const n=await take(NKEY);if(n)NOTES=n;const ph=await take(PKEY);if(ph)PHOTOS=ph;const lk=await take(LKEY);if(lk)LOOKS=lk}
 let MED={};try{MED=JSON.parse(localStorage.getItem(MKEY)||'{}')}catch(e){}
 const FREE=l=>/^(cc[ -]|cc0|public domain|pd)/i.test(String(l||'').trim());
 /* file names that usually are not a clear photo of a living bird */
@@ -883,7 +897,7 @@ async function findPhoto(b){const wp=await wikiPage(b).catch(()=>({}));const can
 async function findCall(b){const wp=b._wp||{};const qs=[`"${b.s}" filetype:audio`,`${b.s} filetype:audio`];if(wp.q)qs.push(`haswbstatement:P180=${wp.q} filetype:audio`);
  const tried=new Set();for(const q of qs){for(const t of await commonsSearch(q,8).catch(()=>[])){if(tried.has(t))continue;tried.add(t);if(/spectrogram|sonogram|video|\.webm$/i.test(t))continue;const low=t.toLowerCase();if(!low.includes(b.s.split(' ')[0].toLowerCase()))continue;try{const f=await fileInfo(t,true);if(f)return f}catch(e){}}}return null}
 function applyMedia(id){const m=MED[id],b=BY[id];if(!m||!b)return;if(b.src!=='inat'){if(m.img){b.img=m.img;b.icr=m.icr+' (Wikimedia Commons)'}else{delete b.img;delete b.icr}}if(m.aud){b.aud=m.aud;b.acr=m.acr+' (Wikimedia Commons)'}}
-function saveMed(){try{localStorage.setItem(MKEY,JSON.stringify(MED))}catch(e){}}
+function saveMed(){saveKV(MKEY,MED)}
 const pending=new Map();
 function wantsImg(id){const m=MED[id];return BY[id].src!=='inat'&&!(m&&m.img)&&Date.now()-((m&&m.t)||0)>DAY}
 function wantsAud(id){const m=MED[id];return !(m&&m.aud)&&Date.now()-((m&&m.at)||0)>DAY}
@@ -913,7 +927,7 @@ function softRender(){clearTimeout(reT);reT=setTimeout(()=>{if(drag)return softR
 const INAT='https://api.inaturalist.org/v1/observations/species_counts',ZA_PLACE=6986,DKEY='birdy-data-v1',DATA_AGE=14*DAY;
 const DEFD={t:'perch',body:'#9aa3a6',head:'#8a9396',under:'#c8cdcf',bill:'#333333',tail:'#7a8386'};
 let DS={master:null,packs:{}};try{DS=Object.assign(DS,JSON.parse(localStorage.getItem(DKEY)||'{}'))}catch(e){}
-function saveDS(){try{localStorage.setItem(DKEY,JSON.stringify(DS))}catch(e){}}
+function saveDS(){saveKV(DKEY,DS)}
 const norm=s=>String(s||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z]+/g,' ').trim();
 function packParams(id){if(id==='za')return `place_id=${ZA_PLACE}`;const r=REGIONS.find(x=>x.id===id);if(!r||!r.box)return null;const [a,b,c,d]=r.box;return `swlat=${a}&swlng=${b}&nelat=${c}&nelng=${d}`}
 async function fetchCounts(params){const out=[];for(let page=1;page<=3;page++){
@@ -925,9 +939,9 @@ const loadingPacks=new Set(),failAt={};let dataErr='';
 async function ensurePack(id){if(!id||loadingPacks.has(id))return;const have=id==='za'?DS.master:DS.packs[id];if(have&&Date.now()-have.at<DATA_AGE)return;const pp=packParams(id);if(!pp||!navigator.onLine||Date.now()-(failAt[id]||0)<5*60e3)return;
  loadingPacks.add(id);try{const list=await fetchCounts(pp);if(!list.length)throw new Error('empty');
   if(id==='za')DS.master={at:Date.now(),list};else DS.packs[id]={at:Date.now(),map:Object.fromEntries(list.map(x=>[x.tx,x.c])),extra:list.filter(x=>!DS.master||!DS.master.list.some(m=>m.tx===x.tx))};
-  saveDS();mergeData();dataErr=''}catch(e){dataErr=id;failAt[id]=Date.now()}finally{loadingPacks.delete(id)}render()}
+  saveDS();mergeData();dataErr='';if(id===S.region)bgStart()}catch(e){dataErr=id;failAt[id]=Date.now()}finally{loadingPacks.delete(id)}render()}
 const CUR=B.length;/* the hand-written core birds come first in B */
-function addBird(m){const b={id:'i'+m.tx,n:m.n.replace(/(^|\s)([a-z])/g,(x,a,c)=>a+c.toUpperCase()),s:m.s,r:500,c:[],g:[],cm:0,h:'',m:[],k:[],call:'',f:'',d:DEFD,dist:'',end:'',iucn:'',rar:3,x:1,tx:m.tx};B.push(b);BY[b.id]=b;applyNotes(b);return b}
+function addBird(m){const b={id:'i'+m.tx,n:m.n.replace(/(^|\s)([a-z])/g,(x,a,c)=>a+c.toUpperCase()),s:m.s,r:500,c:[],g:[],cm:0,h:'',m:[],k:[],call:'',f:'',d:DEFD,dist:'',end:'',iucn:'',rar:3,x:1,tx:m.tx};B.push(b);BY[b.id]=b;applyNotes(b);applyHand(b);inferCats(b);return b}
 function matchCore(m){const s=norm(m.s),n=norm(m.n),ep=s.split(' ')[1];
  return B.slice(0,CUR).find(b=>norm(b.s)===s||norm(b.n)===n||(ep&&norm(b.s).split(' ')[1]===ep&&norm(b.n).split(' ').pop()===n.split(' ').pop()))}
 function useInatPhoto(b,m){if(!m.ph||badList(b.id).includes('inat'))return;b.thumb=m.ph;b.img=m.ph.replace(/\/medium\./,'/large.');b.icr=m.pc+' (via iNaturalist)';b.src='inat'}
@@ -954,7 +968,7 @@ const mk0=b=>b.m[0]||(b.sum?b.sum.split(/(?<=\.)\s/)[0]:'');
 /* ---------- notes for every bird: field marks, size, habitat and call from its Wikipedia description ---------- */
 const NKEY='birdy-notes-v1',PKEY='birdy-photos-v1';let NOTES={},PHOTOS={};
 try{NOTES=JSON.parse(localStorage.getItem(NKEY)||'{}')}catch(e){}try{PHOTOS=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){}
-function saveKV(k,o){try{localStorage.setItem(k,JSON.stringify(o))}catch(e){const ks=Object.keys(o);ks.slice(0,Math.ceil(ks.length/3)).forEach(x=>delete o[x]);try{localStorage.setItem(k,JSON.stringify(o))}catch(e2){}}}
+
 const RAPT=/eagle|hawk|falcon|kestrel|buzzard|harrier|kite|vulture|owl|sparrowhawk|goshawk|osprey|secretarybird|bateleur|hobby/i;
 const WATERN=/heron|egret|bittern|duck|goose|teal|pochard|grebe|coot|moorhen|gallinule|crake|rail\b|stork|ibis|spoonbill|flamingo|pelican|cormorant|darter|kingfisher|plover|sandpiper|stint|godwit|curlew|whimbrel|greenshank|redshank|snipe|avocet|stilt|jacana|thick-knee|pratincole|tern\b|gull|skimmer|swamphen|finfoot/i;
 const COASTN=/gull|tern\b|gannet|albatross|petrel|shearwater|prion|skua|penguin|oystercatcher|tropicbird|booby|noddy|jaeger/i;
@@ -963,7 +977,7 @@ function inferCats(b){if(!b.x)return;const h=b.h||'',add=c=>{if(!b.c.includes(c)
  if(RAPT.test(b.n))add('raptors');if(COASTN.test(b.n)||/\b(sea|ocean|marine|offshore|pelagic|seashore|shoreline)\b/i.test(h))add('coast');
  if(WATERN.test(b.n)||/\b(wetlands?|marsh(es)?|swamps?|rivers?|lakes?|dams?|ponds?|reed ?beds?|estuar\w*|lagoons?|vleis?)\b/i.test(h))add('water');
  if(/fynbos|protea/i.test(h))add('fynbos');if(/\bgardens?\b|suburb|\bparks?\b/i.test(h))add('garden');if(/savann?a|bushveld|woodland|thornveld|acacia|mopane/i.test(h))add('bush')}
-function applyNotes(b){const n=NOTES[b.id];if(!b.x)return;if(n){b.m=n.m||[];if(n.cm)b.cm=n.cm;if(n.h)b.h=n.h;if(n.call)b.call=n.call;if(n.k&&n.k.length)b.k=n.k}inferCats(b)}
+function applyNotes(b){const n=NOTES[b.id];if(!b.x)return;if(n){if(!b.hand){b.m=n.m||[];if(n.cm)b.cm=n.cm;if(n.h)b.h=n.h;if(n.k&&n.k.length)b.k=n.k}if(n.call)b.call=n.call}inferCats(b)}
 function wikiSections(txt){const out=[];let cur={h:'intro',l:1,t:''};txt.split('\n').forEach(line=>{const m=line.match(/^(=+)\s*(.+?)\s*=+\s*$/);if(m){out.push(cur);cur={h:m[2],l:m[1].length,t:''}}else cur.t+=line+' '});out.push(cur);return out}
 function wikiSents(t){return String(t).replace(/\s+/g,' ').replace(/\([^)]*\)/g,'').replace(/\s+([,.;])/g,'$1').split(/(?<=[.!?])\s+(?=[A-Z"])/).map(s=>s.trim()).filter(s=>s.length>24&&s.length<300)}
 function maskName(b,s){let r=s;const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1039,7 +1053,7 @@ function tripUnits(){const t=S.trip;if(!t)return [];const out=[];for(let i=0;i<t
  out.forEach(u=>u.lv=S.u[u.key]||0);return out}
 function tripCard(){const t=S.trip;if(!t)return '';const us=tripUnits(),done=us.filter(u=>u.lv>=1).length,nx=us.findIndex(u=>!(u.lv>=1));const learnedN=t.ids.filter(id=>learned(id)).length;
  return `<section class="next trip"><small>Trip prep</small><h2>${esc(regName(t.reg))} in ${MONTHS[t.m-1]}</h2><p class="sub" style="text-align:left">The ${t.ids.length} birds most often recorded there that month. ${learnedN} learned, ${done} of ${us.length} trip lessons done.</p>
- ${nx>=0?`<button class="btn" data-act="tripgo" data-i="${nx}">Start trip lesson ${nx+1}</button>`:`<button class="btn" data-act="practice">All done: practise</button>`}<button class="lnk2" data-act="tripsheet">Change or end trip prep</button></section>`}
+ ${Date.now()-t.at>45*DAY?`<p class="sub" style="text-align:left">Back from your trip? You can end trip prep and keep everything you learned.</p><button class="btn s" data-act="tripend">End trip prep</button>`:''}${nx>=0?`<button class="btn" data-act="tripgo" data-i="${nx}">Start trip lesson ${nx+1}</button>`:`<button class="btn" data-act="practice">All done: practise</button>`}<button class="lnk2" data-act="tripsheet">Change or end trip prep</button></section>`}
 function tripSheet(){const reg=tripUI.reg||(S.trip?S.trip.reg:(S.region==='za'?'':S.region));tripUI.reg=reg;
  return `<h2>Getting ready for a trip?</h2><p class="sub">Birdy builds a short course on the birds most often recorded in that area in the month you go, summer visitors included.</p>
  <h4>Where are you going?</h4><div class="cats">${REGIONS.map(r=>`<button data-act="treg" data-r="${r.id}" class="${reg===r.id?'on':''}" aria-pressed="${reg===r.id}">${r.n}</button>`).join('')}</div>
@@ -1051,7 +1065,7 @@ async function backup(){const data=JSON.stringify({app:'birdy',v:1,at:new Date()
  try{const f=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Birdy backup'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Backup saved')}
 function restore(file){if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='birdy'||!d.S||typeof d.S!=='object')throw 0;
-  if(!confirm(`Replace your progress on this phone with the backup from ${String(d.at||'').slice(0,10)}?`))return;S=Object.assign(fresh(),d.S);S.st=Object.assign(fresh().st,S.st);save();toast('Backup restored');view='home';render()}
+  if(!confirm(`Replace your progress on this phone with the backup from ${String(d.at||'').slice(0,10)}?`))return;S=Object.assign(fresh(),d.S);S.st=Object.assign(fresh().st,S.st);save();toast('Backup restored');view='home';mergeData();ensurePack('za').then(()=>ensurePack(S.region)).then(()=>bgStart());render()}
  catch(e){toast('That file is not a Birdy backup')}};r.readAsText(file)}
 /* ---------- guided field ID ---------- */
 let idw=null;
@@ -1069,6 +1083,172 @@ function idSheet(){const st=idw.step;const back=st>0?`<button class="btn s" data
  const res=idResults();res.forEach(b=>{if(b.x)fetchNotes(b).then(softRender)});
  return head+`<h2>Best matches</h2><p class="sub">Commonest likely birds first. Tap one to compare photos and calls.</p><div class="lr" style="padding:0">${res.map(b=>`<div class="lirow"><button class="li" data-act="bird" data-id="${b.id}">${draw(b.id)}<div><b>${esc(b.n)}</b><span>${esc(mk0(b)||recLine(b,idw.reg))}</span><div class="pills">${tierPill(b,idw.reg)}</div></div></button>${playBtn(b)}</div>`).join('')}</div>
  <button class="btn s" data-act="idback">Change my answers</button><button class="btn s" data-act="close">Done</button>`}
+/* hand-written field marks for common birds beyond the core lessons: [name, mark, mark, mark, cm, habitat] */
+const HM={
+'Colius striatus':['Speckled Mousebird','Brown with a shaggy crest','Very long, stiff tail','Black face with a two-tone bill',33,'Gardens, thickets and forest edges'],
+'Acridotheres tristis':['Common Myna','Brown body with a black head','Bare yellow skin around the eye','White wing patches in flight',24,'Towns, gardens and roadsides'],
+'Sturnus vulgaris':['Common Starling','Glossy black with pale speckles','Pointed yellow bill when breeding','Short tail, walks with a swagger',21,'Towns, farmland and lawns'],
+'Laniarius ferrugineus':['Southern Boubou','Black above, white wing stripe','Rusty-buff flanks and belly','Pairs call in a fast duet from thick cover',23,'Thickets, gardens and forest edges'],
+'Telophorus zeylonus':['Bokmakierie','Bright yellow throat','Bold black band across the chest','Olive-green back, calls "bok-bok-kierie"',23,'Fynbos, Karoo scrub and gardens'],
+'Prinia maculosa':['Karoo Prinia','Tiny, with a long cocked tail','Heavily streaked cream underparts','Pale stripe over the eye',14,'Fynbos and Karoo scrub'],
+'Prinia subflava':['Tawny-flanked Prinia','Tiny, with a long cocked tail','Plain whitish underparts with buff flanks','Pale stripe over the eye',12,'Long grass, thickets and rank vegetation'],
+'Cisticola fulvicapilla':['Neddicky','Tiny and plain, rufous cap','Grey-brown with no streaks','Flicks its tail; sings a fast "tsee-tsee-tsee"',11,'Woodland and scrub'],
+'Cisticola tinniens':['Levaillant\'s Cisticola','Rufous cap and rufous wings','Black streaks on the back','Perches on reeds near water',14,'Marshes, reeds and wet grassland'],
+'Cisticola juncidis':['Zitting Cisticola','Tiny and heavily streaked','Short, white-tipped tail','Flies in bouncing loops calling "zit, zit"',10,'Grassland and fields'],
+'Terpsiphone viridis':['African Paradise Flycatcher','Rufous back and tail, slate-blue head','Males have very long tail streamers','Bright blue ring around the eye',20,'Gardens, forest edges and riverine trees (mostly summer)'],
+'Muscicapa adusta':['African Dusky Flycatcher','Small and plain grey-brown','Large dark eye and pale throat','Sallies out from a low perch',12,'Forest edges, gardens and plantations'],
+'Batis capensis':['Cape Batis','Black mask and yellow eye','Rufous flanks and wing panel','Male has a black chest band, female rufous',13,'Forest, thickets and gardens'],
+'Turdus olivaceus':['Olive Thrush','Dark olive-brown above','Orange belly and flanks','Orange bill and eye ring',24,'Gardens, forest and lawns'],
+'Turdus smithi':['Karoo Thrush','Grey-brown with an orange bill','Dull orange flanks, greyer than Olive Thrush','Hops on lawns, often in pairs',23,'Gardens and riverine bush in the dry interior'],
+'Monticola rupestris':['Cape Rock Thrush','Male has a blue-grey head','Orange belly and rufous tail','Perches on rocks and rooftops',21,'Rocky slopes and mountain gardens'],
+'Oenanthe familiaris':['Familiar Chat','Plain grey-brown','Rufous outer tail','Flicks its wings after landing',15,'Rocky areas, farmyards and Karoo'],
+'Myrmecocichla formicivora':['Ant-eating Chat','Dark brown all over','White wing flashes in flight','Perches on termite mounds',18,'Open grassland and Karoo'],
+'Saxicola torquatus':['African Stonechat','Male has a black head and white collar','Rufous chest','Perches upright on fences and grass stems',14,'Grassland, fields and fynbos'],
+'Estrilda astrild':['Common Waxbill','Red stripe through the eye','Red bill','Finely barred brown body',12,'Long grass and reeds near water'],
+'Coccopygia melanotis':['Swee Waxbill','Olive back and grey head','Red rump','Male has a black face',10,'Forest edges and gardens'],
+'Spermestes cucullata':['Bronze Mannikin','Tiny, with a dark head','Brown back and white belly','Flocks feed on grass seeds',9,'Gardens, grassland and forest edges'],
+'Vidua macroura':['Pin-tailed Whydah','Breeding male black and white','Very long thin black tail','Bright red bill',12,'Gardens, grassland and fields (male tail in summer)'],
+'Euplectes capensis':['Yellow Bishop','Breeding male black','Bright yellow shoulder and rump','Puffs up in display flights',15,'Fynbos, grassland and vleis'],
+'Euplectes progne':['Long-tailed Widowbird','Breeding male black with red shoulders','Huge, trailing black tail in flight','Females are plain and streaky',19,'Highveld grassland and vleis (male tail in summer)'],
+'Ploceus cucullatus':['Village Weaver','Male has a black face and crown','Back mottled black and yellow','Red eye; nests in noisy colonies',16,'Bushveld, gardens and riverine trees'],
+'Amblyospiza albifrons':['Thick-billed Weaver','Very heavy, thick bill','Dark brown with a white forehead (male)','White patches in the wings',18,'Reed beds and forest edges'],
+'Quelea quelea':['Red-billed Quelea','Bright red bill','Breeding male has a black or pink face','Gathers in huge flocks',12,'Dry bushveld and farmland'],
+'Passer diffusus':['Southern Grey-headed Sparrow','Plain grey head','Chestnut back and rump','Small white shoulder bar',15,'Bushveld, farms and towns'],
+'Emberiza capensis':['Cape Bunting','Black and white striped head','Chestnut wings','Grey breast',16,'Rocky fynbos and Karoo slopes'],
+'Crithagra gularis':['Streaky-headed Seedeater','Bold white stripe over the eye','Streaked head, plain brown body','Heavy pale bill',15,'Woodland and gardens'],
+'Crithagra sulphurata':['Brimstone Canary','Big, heavy bill','Yellow underparts, olive face','Larger than other canaries',15,'Thickets, forest edges and gardens'],
+'Chalcomitra amethystina':['Amethyst Sunbird','Male looks black from a distance','Green cap and purple throat in good light','Long curved bill',15,'Gardens, woodland and forest edges'],
+'Cinnyris talatala':['White-bellied Sunbird','Male has a glossy green head and back','White belly','Female is plain grey-brown',11,'Bushveld and gardens'],
+'Cinnyris afer':['Greater Double-collared Sunbird','Male has a green head and back','Broad red chest band','Larger and longer-billed than the Southern Double-collared',14,'Forest edges, fynbos and gardens'],
+'Hedydipna collaris':['Collared Sunbird','Short bill for a sunbird','Glossy green head and back','Yellow belly',10,'Forest edges, thickets and gardens'],
+'Columba livia':['Rock Dove (Feral Pigeon)','Grey with two black wing bars','Glossy green and purple neck','Many colour forms in towns',33,'Towns, cliffs and farm buildings'],
+'Columba guinea':['Speckled Pigeon','White-spotted maroon wings','Bare red skin around the eye','Grey head and pale rump',33,'Towns, cliffs and farmland'],
+'Columba arquatrix':['African Olive Pigeon','Dark purple-maroon body','Bright yellow bill, eye ring and feet','White speckles on the breast',40,'Forest and large gardens'],
+'Oena capensis':['Namaqua Dove','Tiny dove with a long tail','Male has a black face and throat','Rufous wings in flight',26,'Dry bushveld and Karoo'],
+'Treron calvus':['African Green Pigeon','Bright green body','Red base to the bill and red feet','Climbs about in fig trees',30,'Bushveld and riverine forest'],
+'Chrysococcyx caprius':['Diderick Cuckoo','Glossy green above, white below','White marks over and behind the eye','Calls a loud "dee-dee-deederik"',19,'Bushveld and gardens near weavers (summer)'],
+'Cuculus solitarius':['Red-chested Cuckoo','Grey above with a rufous chest','Barred belly','Calls "piet-my-vrou" over and over',29,'Forest, woodland and gardens (summer)'],
+'Apus affinis':['Little Swift','Square tail','Broad white rump','Flies in screaming groups around buildings',14,'Towns, bridges and cliffs'],
+'Apus caffer':['White-rumped Swift','Deeply forked tail','Thin white rump band','Black with a pale throat',15,'Towns, bridges and cliffs (summer)'],
+'Cypsiurus parvus':['African Palm Swift','Very slim and pale brown','Long, deeply forked tail','Flies around tall palm trees',17,'Wherever there are tall palms'],
+'Hirundo rustica':['Barn Swallow','Dark red throat and forehead','Dark blue band on the chest','Long tail streamers',18,'Open country and wetlands (summer)'],
+'Cecropis cucullata':['Greater Striped Swallow','Orange-chestnut cap and rump','Finely streaked white underparts','Long tail streamers',19,'Grassland and farmland (summer)'],
+'Hirundo albigularis':['White-throated Swallow','Gleaming white throat','Dark blue breast band','Often near water and bridges',17,'Rivers, dams and farmland (summer)'],
+'Ptyonoprogne fuligula':['Rock Martin','Plain brown all over','Small white spots in the spread tail','No streamers; glides around cliffs',15,'Cliffs, rocky hills and buildings'],
+'Riparia paludicola':['Brown-throated Martin','Brown head and throat','White belly','Nests in sandbanks along rivers',12,'Rivers and dams'],
+'Corythornis cristatus':['Malachite Kingfisher','Tiny, bright blue back','Orange underparts and red bill','Turquoise crest',14,'Reeds and vegetation at the water\'s edge'],
+'Megaceryle maxima':['Giant Kingfisher','Huge kingfisher with a heavy black bill','Grey back finely spotted white','Chestnut chest (male) or belly (female)',44,'Rivers, dams and estuaries'],
+'Merops apiaster':['European Bee-eater','Chestnut cap and back','Bright yellow throat','Turquoise belly, flies in calling flocks',28,'Open country (summer)'],
+'Merops pusillus':['Little Bee-eater','Small, bright green','Yellow throat with a black collar','Hawks insects from a low perch',17,'Bushveld near water'],
+'Dendropicos fuscescens':['Cardinal Woodpecker','Small, barred black and white back','Streaked underparts','Male has a red crown',15,'Woodland, bushveld and gardens'],
+'Campethera abingoni':['Golden-tailed Woodpecker','Spotted and streaked underparts','Olive back with pale spots','Red crown and moustache (male)',22,'Woodland and bushveld'],
+'Geocolaptes olivaceus':['Ground Woodpecker','Feeds on the ground among rocks','Pinkish-red belly and rump','Grey head with a pale eye',28,'Rocky mountain slopes'],
+'Tricholaema leucomelas':['Acacia Pied Barbet','Red forehead, black and white face stripes','Black throat','Back spotted yellow',17,'Dry bushveld and Karoo'],
+'Pogoniulus chrysoconus':['Yellow-fronted Tinkerbird','Tiny, with a yellow forehead','Black and white striped face','Endless "tink-tink-tink" call',11,'Bushveld and woodland'],
+'Ardea cinerea':['Grey Heron','Grey back, white neck','Black stripe over the eye','Yellow dagger bill',97,'Wetlands, dams and estuaries'],
+'Ardea purpurea':['Purple Heron','Slim and dark, rufous neck','Black stripes down the neck','Hides in reed beds',85,'Reed beds and marshes'],
+'Egretta garzetta':['Little Egret','All white, slender','Black bill and black legs','Bright yellow feet',64,'Wetlands, shores and estuaries'],
+'Bubulcus ibis':['Western Cattle Egret','Small, stocky white heron','Short yellow bill','Follows cattle and tractors',54,'Fields, pastures and wetlands'],
+'Ardea alba':['Great Egret','Large, all white','Long yellow bill','Very long neck with a kink',95,'Wetlands and dams'],
+'Nycticorax nycticorax':['Black-crowned Night Heron','Stocky, black crown and back','Grey wings, white underparts','Red eye; active at dusk',56,'Wetlands with dense cover'],
+'Butorides striata':['Striated Heron','Small, dark grey heron','Black cap','Hunches still at the water\'s edge',40,'Rivers, mangroves and dams'],
+'Microcarbo africanus':['Reed Cormorant','Small black cormorant with a long tail','Red eye','Yellow face; perches with wings spread',55,'Dams, rivers and wetlands'],
+'Phalacrocorax lucidus':['White-breasted Cormorant','Large black cormorant','White throat and chest','Perches with wings spread to dry',90,'Coast, dams and lakes'],
+'Anhinga rufa':['African Darter','Long, snake-like neck','Sharp dagger bill','Swims low with only the neck showing',79,'Dams, rivers and wetlands'],
+'Tachybaptus ruficollis':['Little Grebe','Small, round diving bird','Chestnut neck when breeding','Pale spot at the base of the bill',20,'Dams and ponds'],
+'Fulica cristata':['Red-knobbed Coot','All black, round body','White bill and forehead shield','Two red knobs on the forehead when breeding',43,'Dams and lakes'],
+'Gallinula chloropus':['Common Moorhen','Dark body with a red forehead shield','Red bill with a yellow tip','White line along the flank',33,'Ponds, dams and reed beds'],
+'Porphyrio madagascariensis':['African Swamphen','Large, purple-blue','Huge red bill and shield','Long red legs; flicks a white undertail',45,'Reed beds and marshes'],
+'Zapornia flavirostra':['Black Crake','Small, all black','Bright yellow bill','Red legs and eyes',22,'Edges of reeds and lily pads'],
+'Anas undulata':['Yellow-billed Duck','Bright yellow bill with a black centre','Scaly brown body','Green patch on the wing',55,'Dams, rivers and wetlands'],
+'Anas erythrorhyncha':['Red-billed Teal','Pinkish-red bill','Dark cap with pale cheeks','Spotted brown body',48,'Dams, pans and wetlands'],
+'Anas capensis':['Cape Teal','Pale grey, finely speckled','Pink bill','Red eye',46,'Saline pans and coastal lagoons'],
+'Plectropterus gambensis':['Spur-winged Goose','Very large, glossy black','White face and belly','Red bill and bare red forehead',100,'Dams, rivers and farmland'],
+'Tadorna cana':['South African Shelduck','Chestnut body','Male has a grey head; female a white face','White wing patches in flight',63,'Pans and farm dams in the dry interior'],
+'Dendrocygna viduata':['White-faced Whistling Duck','White face','Black back of the head and neck','Chestnut breast; whistles in flight',46,'Lakes, pans and dams'],
+'Phoenicopterus roseus':['Greater Flamingo','Tall, pale pink','Pink bill with a black tip','Bright pink and black wings in flight',140,'Salt pans and lagoons'],
+'Phoeniconaias minor':['Lesser Flamingo','Smaller and deeper pink','Dark red bill that looks black','Feeds in dense flocks',95,'Salt pans and lagoons'],
+'Pelecanus onocrotalus':['Great White Pelican','Huge white bird','Yellow throat pouch','Black flight feathers',160,'Lakes, estuaries and coastal lagoons'],
+'Platalea alba':['African Spoonbill','All white','Flat, spoon-shaped bill','Red face and legs',90,'Dams, pans and estuaries'],
+'Plegadis falcinellus':['Glossy Ibis','Dark, slim ibis','Bronze and green gloss in sunlight','Thin curved bill',60,'Wetlands and flooded fields'],
+'Charadrius tricollaris':['Three-banded Plover','Two black bands across a white chest','Red eye ring','Bobs on muddy shores',18,'Dam and river edges'],
+'Charadrius pecuarius':['Kittlitz\'s Plover','Black line from the bill through the eye','Buff-orange breast','Runs fast on dry mud',16,'Dry pan edges and short grass'],
+'Charadrius marginatus':['White-fronted Plover','Pale sandy back','White forehead and underparts','Runs along the tide line',18,'Sandy beaches'],
+'Burhinus vermiculatus':['Water Thick-knee','Big yellow eye','Grey wing panel with a white bar','Freezes on riverbanks by day',39,'Rivers, dams and estuaries'],
+'Burhinus capensis':['Spotted Thick-knee','Big yellow eye','Heavily spotted brown back','Active at night in gardens and fields',43,'Grassland, parks and gardens'],
+'Himantopus himantopus':['Black-winged Stilt','Very long pink legs','Black wings and white body','Needle-thin black bill',38,'Shallow pans and dams'],
+'Recurvirostra avosetta':['Pied Avocet','Black and white pattern','Thin upturned bill','Sweeps its bill through water',43,'Salt pans and shallow lagoons'],
+'Tringa nebularia':['Common Greenshank','Grey and white wader','Slightly upturned bill','Greenish legs',32,'Wetlands and estuaries (summer)'],
+'Tringa glareola':['Wood Sandpiper','Spotted brown back','White eyebrow','Yellowish legs',20,'Muddy pan and dam edges (summer)'],
+'Calidris ferruginea':['Curlew Sandpiper','Downcurved bill','Pale grey in summer','White rump in flight',19,'Estuaries and lagoons (summer)'],
+'Arenaria interpres':['Ruddy Turnstone','Short orange legs','Dark breast patches','Flips over seaweed and stones',23,'Rocky shores and beaches (summer)'],
+'Calidris alba':['Sanderling','Very pale grey and white','Black legs and bill','Runs in and out with the waves',20,'Sandy beaches (summer)'],
+'Thalasseus bergii':['Greater Crested Tern','Large tern with a yellow bill','Black shaggy cap','Grey back, forked tail',48,'Coast and harbours'],
+'Morus capensis':['Cape Gannet','White with black wing tips','Golden-yellow head','Plunges into the sea from a height',87,'Open sea near the coast'],
+'Chroicocephalus cirrocephalus':['Grey-headed Gull','Pale grey hood when breeding','Red bill and legs','Pale eye',42,'Inland dams and coast'],
+'Milvus aegyptius':['Yellow-billed Kite','Brown raptor with a forked tail','Bright yellow bill','Twists its tail in flight',55,'Open country and towns (summer)'],
+'Elanus caeruleus':['Black-winged Kite','Pale grey and white','Black shoulder patches','Red eye; hovers over grass',32,'Grassland, farmland and roadsides'],
+'Buteo buteo':['Common Buzzard','Brown buzzard, very variable','Pale band across the breast','Perches on poles along roads',50,'Farmland and grassland (summer)'],
+'Falco rupicolus':['Rock Kestrel','Small chestnut falcon','Grey head with a dark-spotted back','Hovers over open ground',33,'Rocky hills, grassland and towns'],
+'Falco biarmicus':['Lanner Falcon','Large falcon with a rufous crown','Thin dark moustache','Plain or lightly spotted pale chest',42,'Open country, cliffs and towns'],
+'Aquila verreauxii':['Verreaux\'s Eagle','Huge black eagle','White V on the back','Pale panels in the wings in flight',84,'Mountains and cliffs'],
+'Polemaetus bellicosus':['Martial Eagle','Huge, with a dark head and chest','White belly with dark spots','Short crest',80,'Bushveld and big open spaces'],
+'Circaetus pectoralis':['Black-chested Snake Eagle','Dark head and chest','Plain white belly','Large yellow eyes; often hovers',66,'Bushveld and grassland'],
+'Polyboroides typus':['African Harrier-Hawk','Grey with a bare yellow face','Black tail with a white band','Long legs that reach into holes',63,'Woodland, forest and gardens'],
+'Accipiter melanoleucus':['Black Sparrowhawk','Large black and white hawk','White throat and chest (most birds)','Hunts pigeons in suburbs',50,'Plantations, forest and suburbs'],
+'Melierax canorus':['Pale Chanting Goshawk','Pale grey','Long orange-red legs','Perches upright on poles and trees',55,'Karoo and Kalahari'],
+'Gyps coprotheres':['Cape Vulture','Huge, pale cream vulture','Bare blue-grey neck','Yellow eye; nests on cliffs',110,'Mountains and open farmland'],
+'Tyto alba':['Western Barn Owl','Heart-shaped white face','Golden-buff back','Silent, pale flier at night',34,'Farms, towns and grassland'],
+'Bubo lacteus':['Verreaux\'s Eagle-Owl','Huge, pale grey owl','Pink eyelids','Dark rims around a pale face',62,'Bushveld with large trees'],
+'Strix woodfordii':['African Wood Owl','Round head with no ear tufts','Dark eyes in a pale face','Barred brown underparts',33,'Forest and well-wooded gardens'],
+'Caprimulgus pectoralis':['Fiery-necked Nightjar','Mottled brown, hard to see by day','Rufous collar','Sings "good lord deliver us" at night',24,'Woodland and plantations'],
+'Grus paradisea':['Blue Crane','Pale blue-grey crane','Long dark wing plumes trailing like a tail','Big head; walks in fields',105,'Grassland and wheat fields; national bird'],
+'Balearica regulorum':['Grey Crowned Crane','Golden crown of bristles','White cheek with a red wattle','Grey body with white wings',105,'Grassland and wetlands'],
+'Struthio camelus':['Common Ostrich','Huge, flightless','Male black with white wings','Long bare neck and legs',200,'Karoo, Kalahari and big parks'],
+'Afrotis afraoides':['Northern Black Korhaan','Male has a black neck and belly','White cheek patch','White wing panels in display flight',50,'Grassland and dry savanna'],
+'Afrotis afra':['Southern Black Korhaan','Male has a black neck and belly','White cheek patch','No white in the wing',50,'Fynbos and Karoo'],
+'Lophotis ruficrista':['Red-crested Korhaan','Small, mottled brown','Black belly (male)','Tumbles in a display flight',50,'Bushveld'],
+'Ortygornis sephaena':['Crested Francolin','Cocks its tail like a bantam','White stripe over the eye','Red legs',33,'Bushveld thickets'],
+'Pternistis afer':['Red-necked Spurfowl','Bare red throat and face','Red bill and legs','Dark streaked belly',36,'Forest edges, thickets and farmland'],
+'Macronyx capensis':['Cape Longclaw','Bright orange throat','Black necklace','Yellow belly',20,'Grassland and fynbos'],
+'Anthus cinnamomeus':['African Pipit','Streaked brown back','White outer tail','Walks on short grass',17,'Grassland and fields'],
+'Mirafra africana':['Rufous-naped Lark','Short crest','Rufous wings in flight','Sings from a post, flicking its wings',18,'Grassland and bushveld'],
+'Sylvietta rufescens':['Long-billed Crombec','Looks tailless','Long, slightly curved bill','Pale buff underparts',11,'Woodland and bushveld'],
+'Apalis thoracica':['Bar-throated Apalis','Pale eye','Narrow black band across the throat','Long tail with white edges',12,'Forest edges and thickets'],
+'Acrocephalus gracilirostris':['Lesser Swamp Warbler','Plain brown above, white below','Long thin bill','Sings rich phrases from reeds',15,'Reed beds'],
+'Phylloscopus trochilus':['Willow Warbler','Small and yellowish-green','Pale stripe over the eye','Constantly moving in the canopy',11,'Woodland and gardens (summer)'],
+'Cercotrichas leucophrys':['White-browed Scrub Robin','Bold white eyebrow','Streaked breast','Fans a rufous, white-tipped tail',15,'Bushveld thickets'],
+'Cercotrichas coryphoeus':['Karoo Scrub Robin','Plain grey-brown','White throat and eyebrow','Cocks a white-tipped tail',17,'Karoo and fynbos scrub'],
+'Melaenornis pammelaina':['Southern Black Flycatcher','All black, including the eye','Square tail','Catches insects from a perch',20,'Woodland and bushveld'],
+'Oriolus larvatus':['Black-headed Oriole','Bright yellow body','Black head','Coral-pink bill; liquid whistled call',24,'Woodland and gardens'],
+'Lanius collurio':['Red-backed Shrike','Male has a chestnut back','Grey head with a black mask','Perches on bush tops',17,'Bushveld (summer)'],
+'Dryoscopus cubla':['Black-backed Puffback','Red eye','Black and white','Male puffs up a white back',17,'Woodland canopy'],
+'Tchagra senegalus':['Black-crowned Tchagra','Black crown','White stripe over the eye','Rufous wings',21,'Bushveld and thickets'],
+'Malaconotus blanchoti':['Grey-headed Bushshrike','Big, with a grey head','Yellow eye and heavy bill','Bright yellow underparts',26,'Woodland and riverine forest'],
+'Prionops plumatus':['White-crested Helmetshrike','Black and white in groups','Yellow eye ring','Bristly white crest',20,'Bushveld'],
+'Eurocephalus anguitimens':['Southern White-crowned Shrike','White crown','Black mask','Brown back; travels in small groups',23,'Dry bushveld'],
+'Creatophora cinerea':['Wattled Starling','Pale grey starling','Breeding male has a bare yellow and black head','White rump in flight',21,'Grassland and bushveld'],
+'Lamprotornis bicolor':['Pied Starling','Dark glossy brown','White belly and undertail','Pale eye and yellow gape',27,'Grassland and Karoo'],
+'Cinnyricinclus leucogaster':['Violet-backed Starling','Male glossy violet above','White belly','Female streaky brown',17,'Woodland (summer)'],
+'Lamprotornis australis':['Burchell\'s Starling','Large glossy blue starling','Long rounded tail','Dark eye',33,'Bushveld, especially Kruger and the Kalahari'],
+'Corvus capensis':['Cape Crow','All black, glossy','Long, slender bill','Walks in fields',48,'Grassland and farmland'],
+'Corvus albicollis':['White-necked Raven','Black with a white patch on the back of the neck','Very thick bill with a pale tip','Soars around mountains',53,'Mountains and cliffs'],
+'Sporopipes squamifrons':['Scaly-feathered Weaver','Tiny, with a pink bill','Black "moustache"','Scaly-looking forehead',10,'Dry bushveld and Kalahari'],
+'Philetairus socius':['Sociable Weaver','Black chin patch','Scaly flanks','Builds huge shared nests on trees and poles',14,'Kalahari and Northern Cape'],
+'Granatina granatina':['Violet-eared Waxbill','Violet cheeks (male)','Rich chestnut body','Red bill and blue rump',15,'Dry bushveld'],
+'Pytilia melba':['Green-winged Pytilia','Red face (male)','Green back and wings','Barred belly',13,'Bushveld thickets'],
+'Lagonosticta senegala':['Red-billed Firefinch','Male mostly red','Small white spots on the sides','Red bill with a yellow eye ring',10,'Bushveld and villages']};
+const HMN={};Object.entries(HM).forEach(([s,v])=>{HMN[norm(v[0])]=s});
+function handFor(b){return HM[b.s]||(HMN[norm(b.n)]?HM[HMN[norm(b.n)]]:null)}
+function applyHand(b){if(!b.x)return false;const h=handFor(b);if(!h)return false;b.m=h.slice(1,4);b.cm=h[4];b.h=h[5];b.hand=1;
+ const t=b.m.join(' ').toLowerCase();b.k=[...new Set(Object.keys(COLORS).concat(Object.keys(COLMAP)).filter(c=>new RegExp('\\b'+c+'\\b').test(t)).map(c=>COLMAP[c]||c).filter(c=>COLORS[c]))];return true}
+/* quietly find calls and notes for your area while the app is open */
+let bgRun=0;
+function bgStart(){const id=++bgRun;const pool=poolOf(S.region).slice(0,150);const tasks=[];
+ pool.slice(0,40).forEach(b=>tasks.push(()=>loadMedia(b.id,true)));pool.forEach(b=>{if(b.x&&!b.hand)tasks.push(()=>fetchNotes(b))});
+ let i=0;const step=async()=>{if(id!==bgRun||i>=tasks.length)return;if(!navigator.onLine||view==='prep'||document.hidden){setTimeout(step,5000);return}
+  try{await tasks[i++]()}catch(e){}setTimeout(step,900)};setTimeout(step,4000)}
+function showUpdate(){if(document.querySelector('.upd'))return;const d=document.createElement('div');d.className='upd';d.innerHTML='<span>A new version of Birdy is ready</span><button data-act="reload">Update</button>';document.body.appendChild(d)}
 let player=null;
 function playCall(id){const b=BY[id];if(!b.aud)return;
  if(player){player.pause();if(String(player.src).startsWith('blob:'))URL.revokeObjectURL(player.src)}
@@ -1090,7 +1270,8 @@ function fresh(){return {region:'wc',cat:'all',xp:0,day:'',dayXp:0,goal:30,strea
 let S=fresh(),L=null,view='home',sheet=null,bfil='all',resetArm=false;
 let lib={q:'',size:'',cols:[],cat:'all',reg:'',rar:0};
 let sg={q:'',reg:'za',f:'all'};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let saveFail=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveFail=0}catch(e){if(!saveFail){saveFail=1;setTimeout(()=>toast('Birdy could not save your progress. Save a backup from the Badges page'),50)}}}
 const pad=n=>String(n).padStart(2,'0');
 function dstr(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
 const today=()=>dstr(new Date());
@@ -1208,7 +1389,7 @@ let pathMore=0;
 function findArea(){if(!navigator.geolocation){toast('Location is not available on this device');return}toast('Finding your area…');
  navigator.geolocation.getCurrentPosition(pos=>{const la=pos.coords.latitude,lo=pos.coords.longitude;const area=b=>(b[2]-b[0])*(b[3]-b[1]);
   const r=REGIONS.filter(x=>x.box&&la>=x.box[0]&&la<=x.box[2]&&lo>=x.box[1]&&lo<=x.box[3]).sort((a,c)=>area(a.box)-area(c.box))[0];
-  S.region=r?r.id:'za';save();pathMore=0;ensurePack(S.region);toast(r?`Birds of ${r.n}`:'You are outside the area packs, so Birdy uses All South Africa');render()},
+  S.region=r?r.id:'za';save();pathMore=0;ensurePack(S.region);bgStart();toast(r?`Birds of ${r.n}`:'You are outside the area packs, so Birdy uses All South Africa');render()},
   ()=>toast('Birdy could not get your location. Pick an area instead'),{timeout:12000,maximumAge:36e5})}
 function welcomeView(){return `<div class="welcome">${pip('happy')}<h1>Welcome to Birdy</h1><p class="lead">Learn South Africa's birds a few minutes a day, then tick them off when you see them.</p>
 <ol class="wsteps"><li><b>Learn</b><span>Short lessons teach a few birds, then quiz you</span></li><li><b>Spot</b><span>Tick off the birds you see in Sightings</span></li><li><b>Collect</b><span>Rare finds earn extra points and badges</span></li></ol>
@@ -1297,7 +1478,7 @@ return top()+`<main><div class="lv">${pip('happy')}<div style="flex:1"><h2>${LEV
 <div class="badges">${BADGES.map(b=>`<div class="bd ${S.badges[b.id]?'':'off'}">${medal(b)}<b>${esc(b.n)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
 <div class="ph"><h1 style="font-size:22px">Your data</h1><p>Progress and sightings are saved on this phone. Keep a backup in case you change phones.</p></div><div style="padding:6px 16px 16px;display:grid;gap:10px"><button class="btn s" data-act="backup">Save a backup</button><label class="btn s filebtn">Restore from a backup<input type="file" accept="application/json,.json" data-act="restore" hidden></label></div>
 <div class="note" style="margin:4px 16px 12px">${installEv?`<button class="btn" data-act="install">Install Birdy</button>`:matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Birdy is installed on this phone.':'<b>Put Birdy on your Home Screen.</b> On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome and tap Install app in the menu.'}</div>
-<details class="about"><summary>About Birdy</summary><p>Birdy loads the list of South African birds, where each one is recorded and how rare it is in each area from research-grade records shared on iNaturalist. Photos come from iNaturalist and Wikimedia Commons and calls from Wikimedia Commons, all with free licences and each author's credit. Field marks for 83 core birds are written by Birdy; for every other bird they are adapted from its Wikipedia article. Nothing is copied from printed field guides.</p><p>Rarity is based on how often people record a bird in an area, so busy places and easy-to-see birds get more records. If a photo shows the wrong bird, tap "Wrong bird in this photo?" and Birdy will not use it again.</p><p>Your progress, sightings and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
+<details class="about"><summary>About Birdy</summary><p>Birdy loads the list of South African birds, where each one is recorded and how rare it is in each area from research-grade records shared on iNaturalist. Photos come from iNaturalist and Wikimedia Commons and calls from Wikimedia Commons, all with free licences and each author's credit. Field marks for about 230 common birds are written by Birdy; for every other bird they are adapted from its Wikipedia article. Nothing is copied from printed field guides.</p><p>Rarity is based on how often people record a bird in an area, so busy places and easy-to-see birds get more records. If a photo shows the wrong bird, tap "Wrong bird in this photo?" and Birdy will not use it again.</p><p>Your progress, sightings and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
 function endBirds(){const ids=[...new Set(L.qs.filter(q=>q.k==='learn').map(q=>q.id))];if(!ids.length)return '';
  return `<h3>Birds you learned</h3><div class="nbirds" style="width:100%">${ids.slice(0,8).map(id=>`<button class="eb" data-act="bird" data-id="${id}">${draw(id)}<span>${esc(BY[id].n)}</span></button>`).join('')}</div>`}
 function endView(){const acc=Math.round(L.ok/Math.max(1,L.ok+L.bad)*100),secs=Math.round((L.end-L.start)/1000),mm=Math.floor(secs/60),ss=pad(secs%60);
@@ -1324,7 +1505,7 @@ inner=`<div class="det" style="display:flex;flex-direction:column;gap:12px">${fr
 <div class="pills">${tierPill(b)}${b.x?'':`<i class="r${b.rar}">${RAR[b.rar]}</i>`}${b.end?`<i>${ENDN[b.end]}</i>`:''}${b.iucn?`<i class="${b.iucn!=='LC'?'th':''}">${IUCN[b.iucn]}</i>`:''}</div>
 <dl>${b.cm?`<dt>Size</dt><dd>About ${b.cm} cm</dd>`:''}${b.h?`<dt>Habitat</dt><dd>${esc(b.h)}</dd>`:''}${b.dist?`<dt>Range</dt><dd>${esc(b.dist)}</dd>`:''}${recLine(b)?`<dt>Records</dt><dd>${esc(recLine(b))}</dd>`:''}${b.call?`<dt>Call</dt><dd>${esc(b.call)}</dd>`:''}</dl>
 ${b.aud?playBtn(b,1):''}${b.acr?`<p style="font-size:13px;color:var(--mute)">Call: ${esc(b.acr)}</p>`:''}
-${b.m.length?`<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${b.x?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:''}${b.f?`<p>${esc(b.f)}</p>`:''}${b.x?(b.sum?`<p>${esc(b.sum)} <span style="font-size:12px;color:var(--mute)">From Wikipedia.</span></p>`:b.sum===undefined?'<div class="sk" style="aspect-ratio:6/1"></div>':''):''}
+${b.m.length?`<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${b.x&&!b.hand?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:''}${b.f?`<p>${esc(b.f)}</p>`:''}${b.x?(b.sum?`<p>${esc(b.sum)} <span style="font-size:12px;color:var(--mute)">From Wikipedia.</span></p>`:b.sum===undefined?'<div class="sk" style="aspect-ratio:6/1"></div>':''):''}
 ${looksStrip(b)}${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with ${esc(al.n)}.</b> ${esc(b.split)}</p></div>`:''}
 <button class="btn ${s.wild?'s':'g'}" data-act="wild" data-id="${b.id}">${s.wild?'Seen in the wild ✓'+(s.wd?', '+esc(fdate(s.wd)):'')+' (tap to undo)':'Tick off: I have seen this bird'}</button>
 <p style="font-size:13px;color:var(--mute)">${b.img?'':'Illustration for learning, not a photo. '}${b.aud?'':'No free recording of its call found yet. '}${b.x?'Where it is found and how rare it is come from records shared on iNaturalist, so busy places and easy-to-photograph birds get more records.':'Range is a rough guide written by Birdy; area rarity comes from records shared on iNaturalist.'}</p><button class="btn s" data-act="close">Close</button></div>`}
@@ -1345,7 +1526,7 @@ const urp=unit&&unit.rp?unit.rp:rp;const cands=(mode==='ear'?[...new Set(rp.filt
 const lookC=mode==='unit'?unit.birds:cands.slice(0,6);
 if(navigator.onLine)await Promise.race([Promise.all([...cands.map(b=>fetchNotes(b)),fetchPhotos(cands),...lookC.map(b=>fetchLooks(b)),...cands.map(b=>loadMedia(b.id,true).catch(()=>{}))]),new Promise(r=>setTimeout(r,8000))]);
 if(L!==tok)return;
-const nl=buildLesson(mode,unit,cands);if(!nl.qs.length){toast(mode==='ear'?'Birdy found too few recordings for this area yet. Try again later or pick another area':'No birds to practise yet');L=null;view='home';render();return}
+const nl=buildLesson(mode,unit,cands);if(!nl.qs.length){toast(mode==='ear'?`Birdy has found calls for ${regionPool().filter(b=>b.aud).length} birds here so far and needs 4. It keeps looking while the app is open, so try again in a few minutes`:'No birds to practise yet');L=null;view='home';render();return}
 const urls=new Set(),ids=new Set();
 nl.qs.forEach(q=>{const pi=q.k==='learn'?0:q.k==='recap'?1:q.pi;[q.id,...(q.opts||[]),...(q.birds||[]),...(q.ids||[])].forEach(x=>{const b=BY[x];if(!b)return;ids.add(x);const P=pic(b,pi);if(P.u)urls.add(P.u);if(P.t)urls.add(P.t)});const a=BY[q.id]?.alike;if(a&&BY[a])ids.add(a);if(q.look){const lk=looksOf(BY[q.id]).find(x=>x.k===q.look);if(lk)urls.add(lk.u)}});
 if(navigator.onLine)await Promise.race([Promise.all([...[...ids].map(id=>loadMedia(id,true).then(()=>{const b=BY[id];return Promise.all([b.img&&warm(b.img),b.thumb&&warm(b.thumb),b.x&&wikiSummary(b)])}).catch(()=>{})),...[...urls].map(u=>warm(u))]),new Promise(r=>setTimeout(r,9000))]);
@@ -1361,7 +1542,7 @@ else{L.bad++;L.combo=0;
 if(L.again<3&&!q.again){L.again++;const rp=regionPool();const nq=q.k==='match'?matchQ(BY[q.birds[0]],rp,q.birds.slice(1)):makeQ(BY[q.id],q.k,rp);if(nq){nq.again=1;nq.pi=2+Math.floor(Math.random()*4);L.qs.push(nq);L.total++}}}
 tone(ok);save();render()}
 function next(){const q=L.qs[L.i];if(q.k==='learn'||q.k==='intro'){bs(q.id).seen=1}if(q.k==='listen'){S.ear=S.ear||{};S.ear[q.id]=1}L.i++;L.sel=null;L.checked=false;L.pairs={};L.pk=null;L.right=false;
-if(L.i>=L.qs.length)return finish();render();window.scrollTo(0,0)}
+if(L.i>=L.qs.length)return finish();render();window.scrollTo(0,0);const nq=L.qs[L.i];if(['call','ear','listen'].includes(nq.k)&&BY[nq.id]?.aud&&S.sound!==false)playCall(nq.id)}
 function assign(slot,id){const q=L.qs[L.i];if(!q||q.k!=='match'||L.checked)return;Object.keys(L.pairs).forEach(k=>{if(L.pairs[k]===id)delete L.pairs[k]});L.pairs[slot]=id;L.pk=null;L.sel=q.birds.every(b=>L.pairs[b])?'done':null;render()}
 function finish(){L.end=Date.now();const t=today();L.qs.forEach(q=>{if(q.id&&BY[q.id]&&!INFO.includes(q.k))bs(q.id).seen=1});
 if(L.bad===0){L.xp+=20;S.st.perfect++}
@@ -1376,12 +1557,12 @@ if(a!=='reset')resetArm=false;
 switch(a){
 case 'nav':view=el.dataset.v;sheet=null;if(view==='seen'&&!sg.set){sg.reg=S.region;sg.set=1}render();window.scrollTo(0,0);break;
 case 'picker':sheet={t:'picker'};render();break;
-case 'wreg':S.region=el.dataset.r;save();ensurePack(S.region);render();break;
+case 'wreg':S.region=el.dataset.r;save();ensurePack(S.region);bgStart();render();break;
 case 'wskip':S.welcomed=1;save();view='home';render();window.scrollTo(0,0);break;
 case 'wstart':{S.welcomed=1;save();const us=units();const ci=us.findIndex(u=>u.open&&!(u.lv>=1));if(ci<0){view='home';render();toast(loadingPacks.has(S.region)?'Loading this area\'s birds. Try again in a moment':'No lessons here yet');break}view='home';startLesson(us[ci].type==='cp'?'cp':'unit',us[ci]);break}
 case 'welcome':view='welcome';sheet=null;render();window.scrollTo(0,0);break;
 case 'near':findArea();break;
-case 'region':S.region=el.dataset.r;save();pathMore=0;ensurePack(S.region);render();break;
+case 'region':S.region=el.dataset.r;save();pathMore=0;ensurePack(S.region);bgStart();render();break;
 case 'cat':S.cat=el.dataset.c;save();render();break;
 case 'close':sheet=sheet&&sheet.prev?sheet.prev:null;render();break;
 case 'bird':sheet={t:'bird',id:el.dataset.id,prev:sheet&&sheet.t==='id'?sheet:null};render();break;
@@ -1390,6 +1571,7 @@ case 'start':{const u=units()[+el.dataset.i];startLesson(u.type==='cp'?'cp':'uni
 case 'practice':{if(!regionPool().some(b=>bs(b.id).seen)){toast('Finish your first lesson to unlock practice');break}startLesson('practice',null);break}
 case 'sel':if(!L.checked){L.sel=el.dataset.id;render()}break;
 case 'check':check();break;
+case 'reload':location.reload();break;
 case 'ear':{if(!regionPool().length){toast('No birds here yet');break}startLesson('ear',null);break}
 case 'tripsheet':tripUI.reg=S.trip?S.trip.reg:(S.region==='za'?'':S.region);if(S.trip)tripUI.m=S.trip.m;sheet={t:'trip'};render();break;
 case 'treg':tripUI.reg=el.dataset.r;ensurePack(tripUI.reg);render();break;
@@ -1451,8 +1633,9 @@ function start(d){d=d||{};let saved=null;try{const t=localStorage.getItem(KEY);i
 S=Object.assign(fresh(),saved||{},d.S||{});S.st=Object.assign(fresh().st,S.st);
 if(d.lib)lib=Object.assign(lib,d.lib);
 if(d.L&&(d.view==='lesson'||d.view==='end')){L=d.L;view=d.view}else if(d.view&&d.view!=='lesson'&&d.view!=='end'&&d.view!=='prep')view=d.view;if(!S.welcomed&&view==='home')view='welcome';
-mergeData();regionPool().slice(0,16).forEach(b=>{const u=b.thumb||b.img;if(u)warm(u).then(softRender)});render();ensurePack('za').then(()=>ensurePack(S.region));if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+mergeData();regionPool().slice(0,16).forEach(b=>{const u=b.thumb||b.img;if(u)warm(u).then(softRender)});render();ensurePack('za').then(()=>ensurePack(S.region)).then(()=>bgStart());if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(reg=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)showUpdate()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})}
+const go=d=>loadStores().catch(()=>{}).then(()=>{Object.keys(MED).forEach(applyMedia);start(d)});
+window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{});
 }
 </script>
 </body>
