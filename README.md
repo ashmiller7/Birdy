@@ -9,7 +9,11 @@ Birdy is a Home Screen web app. Open it in Safari on iPhone and tap Share, then 
 - Short lessons: each new bird gets a teaching card and a recap, then a mixed quiz (name the bird, spot it, field marks, calls, look-alike duels, fill the gap, drag to match, odd one out). Birds come back for review on a spaced schedule.
 - All South African birds, with area packs for the Western Cape, Gauteng, KwaZulu-Natal, Kruger and Lowveld, the Garden Route, the Karoo, the Kalahari and the Drakensberg.
 - Rarity tiers by area, a sightings list with spotter points and rare-find moments, streaks, XP and badges.
-- A field library to search by name, size, colour and place.
+- Male, female and young photos where iNaturalist users have labelled them.
+- Learn by ear: lessons using call recordings only.
+- Trip prep: a short course on the birds most often recorded in an area in the month you go.
+- A field library with a guided "help me identify a bird" helper.
+- Backup and restore of progress and sightings.
 
 ## Where the content comes from
 
