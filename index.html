@@ -804,7 +804,7 @@ body=`<div class="q"><span class="tag">${tagt}</span><h2 class="qh">${h}</h2>${i
 if(!L.checked)foot=`<div class="foot"><button class="btn g" data-act="check" ${L.sel?'':'disabled'}>Check</button></div>`;
 else{const right=L.right;let msg='',cmp='';
  if(q.k==='match')msg=right?'All four matched.':'Look again at the ones marked in red.';
- else if(q.k==='odd'){const o=BY[q.ans];msg=`The ${o.n} is the odd one out: it isn't one of the ${q.lab}.`+(o.h?` Where it lives: ${o.h.charAt(0).toLowerCase()+o.h.slice(1).replace(/\.$/,'')}.`:'')}
+ else if(q.k==='odd'){const o=BY[q.ans];msg=`The ${o.n} is the odd one out: ${q.no||`it isn't one of the ${q.lab}`}.`+(o.h?` Where it lives: ${o.h.charAt(0).toLowerCase()+o.h.slice(1).replace(/\.$/,'')}.`:'')}
  else if(q.k==='gap')msg=right?(b.f||mk0(b)):`It's “${q.ans}”. ${q.v==='mark'?'The full field mark: '+b.m.find(m=>new RegExp('\\b'+q.ans+'\\b','i').test(m)):'The '+b.n+'.'}`;
  else{const picked=BY[L.sel];if(right)msg=q.k==='duel'||(b.split&&Math.random()<.5)?(b.split||b.f):(b.f||mk0(b)||'');else msg=(q.k==='call'||q.k==='ear')?`Listen again: ${b.call?b.call.replace(/\.$/,''):'tap Play to hear it'}.`:(picked&&b.split&&picked.id===b.alike)?b.split:b.m[0]?`Look for: ${b.m[0].toLowerCase()}.`:'Compare the two photos below.';
   if(!right&&picked)cmp=`<div class="cmp"><div>${draw(picked.id)}You picked: ${esc(picked.n)}</div><div>${draw(b.id)}Answer: ${esc(b.n)}</div></div>`}
@@ -1464,7 +1464,7 @@ const HM2={
 'Malcorus pectoralis':['Rufous-eared Warbler','Rufous ear patch','Black breast band','Long tail held up',15,'Karoo scrub'],
 'Euryptila subcinnamomea':['Cinnamon-breasted Warbler','Dark with a cinnamon breast','Long tail','Hops among rocks',14,'Rocky Karoo hillsides'],
 'Eremomela gregalis':['Karoo Eremomela','Grey-green','Pale eye','In small groups',12,'Karoo scrub'],
-'Curruca layardi':["Layard's Warbler",'Grey with a white throat','Speckled throat','White vent',15,'Karoo and fynbos'],
+'Curruca layardi':["Layard's Warbler",'Grey with a pale eye','Black-streaked white throat','White vent',15,'Karoo and fynbos'],
 'Batis pririt':['Pririt Batis','Black eye stripe','Male black breast band','Female buff breast',12,'Dry thornveld'],
 'Bradornis infuscatus':['Chat Flycatcher','Large plain brown','Long wings','Perches on bushes',20,'Karoo'],
 'Stenostira scita':['Fairy Flycatcher','Grey with a black mask','White wing bar','Pinkish wash on the belly',12,'Karoo scrub'],
@@ -1497,10 +1497,13 @@ const ENDL=[
 ['Ploceus capensis','Cape Weaver','sa'],['Philetairus socius','Sociable Weaver','sa'],['Colius colius','White-backed Mousebird','sa'],['Turdoides bicolor','Southern Pied Babbler','sa'],['Melaniparus afer','Grey Tit','sa'],
 ['Curruca layardi',"Layard's Warbler",'sa'],['Phragmacia substriata','Namaqua Warbler','sa'],['Euryptila subcinnamomea','Cinnamon-breasted Warbler','sa'],['Eremomela gregalis','Karoo Eremomela','sa'],['Apalis ruddi',"Rudd's Apalis",'sa'],['Hypargos margaritatus','Pink-throated Twinspot','sa'],
 ['Morus capensis','Cape Gannet','sa'],['Spheniscus demersus','African Penguin','sa'],['Phalacrocorax capensis','Cape Cormorant','sa'],['Phalacrocorax neglectus','Bank Cormorant','sa'],['Microcarbo coronatus','Crowned Cormorant','sa'],['Haematopus moquini','African Oystercatcher','sa'],['Chroicocephalus hartlaubii',"Hartlaub's Gull",'sa'],['Tadorna cana','South African Shelduck','sa']];
-const ENDS={},ENDC={};ENDL.forEach(([s,n,w])=>{ENDS[s]=w;ENDC[norm(n)]=w});
-function endFor(b){return ENDS[b.s]||ENDC[norm(b.n)]||''}
-const HMN={};Object.entries(HM).forEach(([s,v])=>{HMN[norm(v[0])]=s});
-function handFor(b){return HM[b.s]||(HMN[norm(b.n)]?HM[HMN[norm(b.n)]]:null)}
+/* match names even when iNaturalist uses another genus, another common name or American spelling */
+const nk=x=>norm(x).replace(/\bgray\b/g,'grey').replace(/\bcolou?r/g,'colour');
+function byEpithet(keys,nameOf,b){const ep=(b.s||'').split(' ')[1],last=nk(b.n).split(' ').pop();if(!ep)return null;return keys.find(k=>k.split(' ')[1]===ep&&nk(nameOf(k)).split(' ').pop()===last)||null}
+const ENDS={},ENDC={},ENDN2={};ENDL.forEach(([s,n,w])=>{ENDS[s]=w;ENDC[nk(n)]=w;ENDN2[s]=n});
+function endFor(b){if(ENDS[b.s])return ENDS[b.s];if(ENDC[nk(b.n)])return ENDC[nk(b.n)];const k=byEpithet(Object.keys(ENDS),k=>ENDN2[k],b);return k?ENDS[k]:''}
+const HMN={};Object.entries(HM).forEach(([s,v])=>{HMN[nk(v[0])]=s});const HMK=Object.keys(HM);
+function handFor(b){if(HM[b.s])return HM[b.s];if(HMN[nk(b.n)])return HM[HMN[nk(b.n)]];const k=byEpithet(HMK,k=>HM[k][0],b);return k?HM[k]:null}
 function applyHand(b){if(!b.x)return false;const h=handFor(b);if(!h)return false;b.m=h.slice(1,4);b.cm=h[4];b.h=h[5];b.hand=1;
  const t=b.m.join(' ').toLowerCase();b.k=[...new Set(Object.keys(COLORS).concat(Object.keys(COLMAP)).filter(c=>new RegExp('\\b'+c+'\\b').test(t)).map(c=>COLMAP[c]||c).filter(c=>COLORS[c]))];return true}
 /* quietly find calls and notes for your area while the app is open */
@@ -1577,12 +1580,12 @@ function gapQ(b,rp){const words=b.n.split(' ');
  const wrong=shuffle(mk.g.filter(w=>w!==mk.w&&!new RegExp('\\b'+w+'\\b').test(own))).slice(0,3);if(wrong.length<3)return null;
  const text=b.m[mk.i].replace(new RegExp('\\b'+mk.w+'\\b','i'),'____');
  return {k:'gap',v:'mark',id:b.id,ans:mk.w,text,opts:shuffle([mk.w,...wrong])}}
-const ODDP=[{t:b=>b.c.includes('water'),l:'water birds',core:1},{t:b=>RAPT.test(b.n)||b.c.includes('raptors'),l:'birds of prey or owls'},{t:b=>b.c.includes('coast'),l:'birds of the coast and sea',core:1},
-{t:b=>b.c.includes('fynbos'),l:'fynbos specials',core:1},{t:b=>!!b.end,l:'found only in southern Africa',core:1},{t:b=>b.cm>=40,l:'big birds, longer than 40 cm',cm:1},{t:b=>b.cm>0&&b.cm<=16,l:'small birds, sparrow-sized or smaller',cm:1},
-{t:b=>tierOf(b).p>=6,l:'rare or special here'}];
-function oddQ(b,rp0){for(const P of shuffle(ODDP)){const rp=rp0.filter(x=>(!P.core||!x.x)&&(!P.cm||x.cm>0));if(!rp.includes(b))continue;const yes=rp.filter(P.t),no=rp.filter(x=>!P.t(x));if(yes.length<3||!no.length)continue;
+const ODDP=[{t:b=>b.c.includes('water'),l:'water birds',no:"it isn't a water bird",core:1},{t:b=>RAPT.test(b.n)||b.c.includes('raptors'),l:'birds of prey or owls',no:"it isn't a bird of prey or an owl"},{t:b=>b.c.includes('coast'),l:'birds of the coast and sea',no:"it isn't a bird of the coast and sea",core:1},
+{t:b=>b.c.includes('fynbos'),l:'fynbos specials',no:"it isn't a fynbos special",core:1},{t:b=>!!b.end,l:'found only in southern Africa',no:'it is also found further north in Africa or beyond',end:1,skip:['natal-spurfowl','swainsons-spurfowl','cape-starling','southern-fiscal','grey-go-away']},{t:b=>b.cm>=40,l:'big birds, longer than 40 cm',no:'it is shorter than 40 cm',cm:1},{t:b=>b.cm>0&&b.cm<=16,l:'small birds, sparrow-sized or smaller',no:'it is bigger than a sparrow',cm:1},
+{t:b=>tierOf(b).p>=6,l:'rare or special here',no:'it is a common bird here'}];
+function oddQ(b,rp0){for(const P of shuffle(ODDP)){const rp=rp0.filter(x=>(!P.core||!x.x)&&(!P.cm||x.cm>0)&&(!P.end||!x.x||x.end)&&!(P.skip||[]).includes(x.id));if(!rp.includes(b))continue;const yes=rp.filter(P.t),no=rp.filter(x=>!P.t(x));if(yes.length<3||!no.length)continue;
  let three,odd;if(P.t(b)){three=[b,...shuffle(yes.filter(x=>x.id!==b.id)).slice(0,2)];odd=pick(no)}else{odd=b;three=shuffle(yes).slice(0,3)}
- if(three.length<3)continue;return {k:'odd',id:odd.id,ans:odd.id,lab:P.l,opts:shuffle([...three.map(x=>x.id),odd.id])}}return null}
+ if(three.length<3)continue;return {k:'odd',id:odd.id,ans:odd.id,lab:P.l,no:P.no,opts:shuffle([...three.map(x=>x.id),odd.id])}}return null}
 function matchQ(b,rp,set){let ids=(set||[]).filter(id=>id!==b.id).slice(0,3);if(ids.length<3)ids=ids.concat(shuffle(rp.filter(x=>x.id!==b.id&&!ids.includes(x.id))).slice(0,3-ids.length).map(x=>x.id));
  if(ids.length<3)return null;const birds=shuffle([b.id,...ids]);return {k:'match',id:b.id,ans:'done',birds,names:shuffle(birds.slice())}}
 function makeQ(b,k,rp,set){
