@@ -772,10 +772,10 @@ const nameOpts=()=>`<div class="opts">${q.opts.map((id,i)=>opt(id,`<span class="
 if(q.k==='learn'||q.k==='intro'){const al=b.alike&&BY[b.alike]&&(bs(b.alike).seen||L.qs.some(x=>x.k==='learn'&&x.id===b.alike))?BY[b.alike]:null;
  const nextIsLearn=L.qs[L.i+1]?.k==='learn';
  body=`<div class="q learn"><div class="lhead"><span class="new">New bird</span>${tierPill(b)}</div>${frame(b.id,{credit:1})}
- <div><h2>${esc(b.n)}</h2><i class="sci">${esc(b.s)} · about ${b.cm} cm</i></div>
+ <div><h2>${esc(b.n)}</h2><i class="sci">${esc(b.s)}${b.cm?` · about ${b.cm} cm`:''}</i></div>
  ${b.m.length?`<div class="how"><b>How to recognise it</b><ol>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ol>${b.x&&!b.hand?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:`<div class="how"><b>About this bird</b><p>${b.sum?esc(b.sum)+' <small>From Wikipedia.</small>':b.sum===undefined?'Loading…':'Look closely at its colours and shape in the photo.'}</p></div>`}
  ${b.call||b.aud?`<div class="listen"><div><b>Listen for</b><p>${esc(b.call||'Play the recording')}</p></div>${playBtn(b)}</div>`:''}
- ${looksStrip(b)}<p class="where"><b>Where:</b> ${esc(b.h||recLine(b)||'')}</p>
+ ${looksStrip(b)}${b.h||recLine(b)?`<p class="where"><b>Where:</b> ${esc(b.h||recLine(b))}</p>`:''}
  ${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with the ${esc(al.n)}.</b> ${esc(b.split||al.split||'')}</p></div>`:''}</div>`;
  foot=`<div class="foot"><button class="btn" data-act="next">${nextIsLearn?'Next bird':'Recap'}</button></div>`}
 else if(q.k==='listen'){body=`<div class="q learn"><div class="lhead"><span class="new">Learn by ear</span>${tierPill(b)}</div>${frame(b.id,{credit:1})}<div><h2>${esc(b.n)}</h2><i class="sci">${esc(b.s)}</i></div><div class="callc">${playBtn(b,1)}${b.call?`<p>${esc(b.call)}</p>`:''}</div><p class="sub">Play it a few times and picture the bird. ${b.acr?esc('Recording: '+b.acr):''}</p></div>`;
@@ -946,7 +946,7 @@ async function ensurePack(id){if(!id||loadingPacks.has(id))return;const have=id=
   if(id==='za')DS.master={at:Date.now(),list};else DS.packs[id]={at:Date.now(),map:Object.fromEntries(list.map(x=>[x.tx,x.c])),extra:list.filter(x=>!DS.master||!DS.master.list.some(m=>m.tx===x.tx))};
   saveDS();mergeData();dataErr='';if(id===S.region)bgStart()}catch(e){dataErr=id;failAt[id]=Date.now()}finally{loadingPacks.delete(id)}render()}
 const CUR=B.length;/* the hand-written core birds come first in B */
-function addBird(m){const b={id:'i'+m.tx,n:m.n.replace(/(^|\s)([a-z])/g,(x,a,c)=>a+c.toUpperCase()),s:m.s,r:500,c:[],g:[],cm:0,h:'',m:[],k:[],call:'',f:'',d:DEFD,dist:'',end:'',iucn:'',rar:3,x:1,tx:m.tx};B.push(b);BY[b.id]=b;applyNotes(b);applyHand(b);inferCats(b);return b}
+function addBird(m){const b={id:'i'+m.tx,n:m.n.replace(/(^|\s)([a-z])/g,(x,a,c)=>a+c.toUpperCase()),s:m.s,r:500,c:[],g:[],cm:0,h:'',m:[],k:[],call:'',f:'',d:DEFD,dist:'',end:'',iucn:'',rar:3,x:1,tx:m.tx};B.push(b);BY[b.id]=b;b.end=endFor(b);applyNotes(b);applyHand(b);inferCats(b);return b}
 function matchCore(m){const s=norm(m.s),n=norm(m.n),ep=s.split(' ')[1];
  return B.slice(0,CUR).find(b=>norm(b.s)===s||norm(b.n)===n||(ep&&norm(b.s).split(' ')[1]===ep&&norm(b.n).split(' ').pop()===n.split(' ').pop()))}
 function useInatPhoto(b,m){if(!m.ph||badList(b.id).includes('inat'))return;b.thumb=m.ph;b.img=m.ph.replace(/\/medium\./,'/large.');b.icr=m.pc+' (via iNaturalist)';b.src='inat'}
@@ -967,7 +967,7 @@ function tierOf(b,r){r=r||S.region;const p=r==='za'?null:DS.packs[r];let rar=b.r
  return TIERS[rar<=2?0:rar===3?1:rar===4?2:3]}
 function recLine(b,r){r=r||S.region;const c=r==='za'?b.zc:b.pc?.[r];if(c===undefined)return '';return `Recorded ${c.toLocaleString()} time${c===1?'':'s'} ${r==='za'?'in South Africa':'in '+regName(r)} on iNaturalist`}
 /* a short description from Wikipedia for birds without hand-written notes */
-async function wikiSummary(b){if(b.sum!==undefined||b._sumP)return;b._sumP=1;try{const d=await getJ(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(b.s.replace(/ /g,'_'))}`);
+async function wikiSummary(b){if(b.sum!==undefined||b._sumP)return;b._sumP=1;try{const sm=t=>getJ(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g,'_'))}`);let d;try{d=await sm(b.s)}catch(e){d={}}if(!d.extract)d=await sm(b.n);
  const t=String(d.extract||'').replace(/\s+/g,' ').trim();b.sum=t.split(/(?<=\.)\s+/).slice(0,3).join(' ').slice(0,420)}catch(e){b.sum=''}softRender()}
 const mk0=b=>b.m[0]||(b.sum?b.sum.split(/(?<=\.)\s/)[0]:'');
 /* ---------- notes for every bird: field marks, size, habitat and call from its Wikipedia description ---------- */
@@ -1003,7 +1003,8 @@ function parseNotes(b,txt){const secs=wikiSections(txt);const pick2=re=>secs.fil
 const notesP=new Map();
 function fetchNotes(b){if(!b.x)return Promise.resolve();const n=NOTES[b.id];if(n&&(n.m.length||Date.now()-n.t<7*DAY))return Promise.resolve();if(!navigator.onLine)return Promise.resolve();
  if(notesP.has(b.id))return notesP.get(b.id);
- const p=getJ(`${WIKI}?action=query&format=json&origin=*&redirects=1&prop=extracts&explaintext=1&exsectionformat=wiki&titles=${encodeURIComponent(b.s)}`).then(d=>{const pg=Object.values(d.query?.pages||{})[0]||{};
+ const ext=t=>getJ(`${WIKI}?action=query&format=json&origin=*&redirects=1&prop=extracts&explaintext=1&exsectionformat=wiki&titles=${encodeURIComponent(t)}`).then(d=>Object.values(d.query?.pages||{})[0]||{});
+ const p=ext(b.s).then(pg=>pg.extract?pg:ext(b.n)).then(pg=>{
   NOTES[b.id]=parseNotes(b,pg.extract||'');saveKV(NKEY,NOTES);applyNotes(b);if(!b.sum){const s=wikiSents(wikiSections(pg.extract||'')[0].t).slice(0,3).join(' ');if(s)b.sum=shorten(s,420)}}).catch(()=>{}).finally(()=>notesP.delete(b.id));
  notesP.set(b.id,p);return p}
 /* close relatives in the same genus become look-alikes */
@@ -1245,6 +1246,259 @@ const HM={
 'Granatina granatina':['Violet-eared Waxbill','Violet cheeks (male)','Rich chestnut body','Red bill and blue rump',15,'Dry bushveld'],
 'Pytilia melba':['Green-winged Pytilia','Red face (male)','Green back and wings','Barred belly',13,'Bushveld thickets'],
 'Lagonosticta senegala':['Red-billed Firefinch','Male mostly red','Small white spots on the sides','Red bill with a yellow eye ring',10,'Bushveld and villages']};
+const HM2={
+'Crithagra totta':['Cape Siskin','Brown above with white tips to the wings and tail','Plain brownish-yellow face and breast','Small seedeater that keeps to rocky fynbos',13,'Mountain fynbos and rocky slopes'],
+'Crithagra leucoptera':['Protea Canary','Grey-brown with a black chin','Two thin white wing bars','Pale bill and a yellow rump',15,'Tall protea stands in fynbos'],
+'Chaetops frenatus':['Cape Rockjumper','Grey head with a black throat and white moustache','Rufous belly and rump','Long black tail tipped white, hops across rocks',25,'Rocky mountain slopes in fynbos'],
+'Chaetops aurantius':['Drakensberg Rockjumper','Black throat with a white stripe below the eye','Orange-buff belly and rump','Long black tail tipped white',23,'High rocky grassland in the Drakensberg'],
+'Cryptillas victorini':["Victorin's Warbler",'Orange-brown face and breast','Grey cheeks and a pale orange eye','Skulks low in dense cover',16,'Dense mountain fynbos near streams'],
+'Sphenoeacus afer':['Cape Grassbird','Rufous cap and a black moustache stripe','Heavily streaked brown back','Long, ragged pointed tail',19,'Tall grass and fynbos'],
+'Cisticola subruficapilla':['Grey-backed Cisticola','Rufous cap','Grey back streaked black','Black-tipped tail feathers',12,'Karoo scrub and dry fynbos'],
+'Mirafra apiata':['Cape Clapper Lark','Rufous-brown with a heavy, curved bill','Rufous wings show in flight','Claps its wings in a rising display flight',15,'Fynbos and Karoo scrub'],
+'Calendulauda albescens':['Karoo Lark','Sandy brown with bold dark streaks','White eyebrow and dark cheek patch','Streaked breast on a white belly',17,'Karoo and Namaqualand scrub'],
+'Galerida magnirostris':['Large-billed Lark','Heavy bill with a yellow base','Short crest on a streaked crown','Boldly streaked breast',18,'Fynbos, farmland and Karoo'],
+'Crithagra flaviventris':['Yellow Canary','Male bright yellow with a green-streaked back','Yellow eyebrow and face','Female streaked brown',13,'Karoo, dry scrub and gardens'],
+'Crithagra albogularis':['White-throated Canary','Plain grey-brown with a white throat','Yellow-green rump','Thick, pale bill',15,'Karoo and dry rocky scrub'],
+'Serinus alario':['Black-headed Canary','Male with a black head and chestnut back','White breast and black bib','Female plain grey-brown with a chestnut rump',14,'Karoo scrub and grassy hills'],
+'Colius colius':['White-backed Mousebird','Grey with a crest and a very long tail','White stripe down the back, maroon rump','Pale bill with a dark tip',33,'Dry scrub, Karoo and fynbos edges'],
+'Thalasseus sandvicensis':['Sandwich Tern','Black bill with a yellow tip','Pale grey wings, forked tail','Shaggy black crest when breeding',40,'Coast and estuaries'],
+'Sterna hirundo':['Common Tern','Pale grey with a black cap or patch','Red or dark bill and short red legs','Long forked tail',34,'Coast and estuaries'],
+'Hydroprogne caspia':['Caspian Tern','Huge red bill with a dark tip','Black cap','Short tail, broad wings, gull-sized',52,'Coast, estuaries and big dams'],
+'Phalacrocorax neglectus':['Bank Cormorant','All dark brown-black, very stocky','Short tail and thick neck','White patch on the rump when breeding',76,'Rocky Atlantic coast'],
+'Microcarbo coronatus':['Crowned Cormorant','Small, all black with a short crest','Long tail','Red face skin and red eye',54,'Rocky Atlantic coast'],
+'Circus maurus':['Black Harrier','Black all over with a bold white rump','Black-and-white barred tail','Glides low with wings held in a shallow V',48,'Fynbos, Karoo and grassland'],
+'Circus ranivorus':['African Marsh Harrier','Brown with a pale streaked head','Barred tail and pale leading edge to the wing','Quarters low over reeds',47,'Marshes, reedbeds and vleis'],
+'Hieraaetus pennatus':['Booted Eagle','Buzzard-sized eagle with feathered legs','Pale or dark underwings with dark flight feathers','Small white patches at the base of the wings',50,'Mountains, Karoo and open country'],
+'Falco peregrinus':['Peregrine Falcon','Dark grey above with a black hood','Pale underparts finely barred','Thick black moustache stripe',40,'Cliffs, coast and city buildings'],
+'Falco amurensis':['Amur Falcon','Male dark grey with an orange vent','Red legs and face skin','Female barred with a dark moustache',29,'Grassland, roosting in tall town trees'],
+'Falco naumanni':['Lesser Kestrel','Male with a plain grey head','Unspotted rufous back','Grey band in the wing',30,'Open grassland and farmland'],
+'Falco rupicoloides':['Greater Kestrel','Pale rufous, barred and streaked','Whitish eye','Grey tail with dark bars',36,'Open dry savanna and Karoo'],
+'Buteo trizonatus':['Forest Buzzard','Brown above, white below with brown blotches','Pale band across the breast','Pale rufous tail',45,'Forests and pine plantations'],
+'Scleroptila levaillantii':['Red-winged Francolin','Rufous neck collar with black speckling','Rufous wings in flight','Buff throat',38,'Grassy hills and highlands'],
+'Scleroptila afra':['Grey-winged Francolin','Grey-speckled throat','Finely barred underparts','Grey wings in flight',33,'Fynbos and mountain grassland'],
+'Tchagra tchagra':['Southern Tchagra','Brown crown and a buff eyebrow','Black stripe through the eye','Rufous wings and a long tail',21,'Coastal thicket and forest edges'],
+'Chlorophoneus olivaceus':['Olive Bushshrike','Olive-green above','Grey crown or a black mask','Buff or rufous breast',18,'Forest and dense thicket'],
+'Phyllastrephus terrestris':['Terrestrial Brownbul','Plain brown with a white throat','Faint eye ring','Rummages on the forest floor in small groups',21,'Coastal thicket and forest'],
+'Campethera notata':['Knysna Woodpecker','Olive with dense dark spots','Male has a red crown','Spotted face and throat',20,'Coastal thicket and forest'],
+'Dendropicos griseocephalus':['Olive Woodpecker','Plain grey head','Olive-green body','Red rump, male red crown',19,'Forests'],
+'Bradypterus sylvaticus':['Knysna Warbler','Plain dark brown','Faintly mottled throat','Skulks deep in tangles',15,'Dense forest edge tangles'],
+'Cossypha dichroa':['Chorister Robin-Chat','Dark grey head and back','Orange underparts with no eyebrow','Mimics other birds in the forest',20,'Forests'],
+'Cercotrichas signata':['Brown Scrub Robin','Dark brown above with a white eyebrow','Pale grey underparts','White tips to a dark tail',19,'Forest floor in coastal forests'],
+'Pogonocichla stellata':['White-starred Robin','Slate-blue head with a small white throat spot','Bright yellow underparts','Yellow patches on the tail',16,'Forest understorey'],
+'Trochocercus cyanomelas':['Blue-mantled Crested Flycatcher','Black head with a shaggy crest','Grey-blue back with a white wing bar','White belly',17,'Forests'],
+'Psalidoprocne holomelaena':['Black Saw-wing','All glossy black swallow','Deeply forked tail','Flies low along forest edges',15,'Forest edges and clearings'],
+'Cecropis abyssinica':['Lesser Striped Swallow','Orange head and rump','Heavily streaked white underparts','Long tail streamers',16,'Bushveld near bridges and buildings'],
+'Hirundo dimidiata':['Pearl-breasted Swallow','Glossy blue above','Plain white below with no breast band','No tail streamers',14,'Open country and farmyards'],
+'Tachymarptis melba':['Alpine Swift','Large swift, brown above','White belly crossed by a brown band','Fast, powerful flight',22,'Mountains and cliffs'],
+'Apus barbatus':['African Black Swift','All dark with a pale throat','Paler inner wing from above','Long, sickle-shaped wings',18,'Mountains and cliffs'],
+'Cuculus clamosus':['Black Cuckoo','All black, sometimes with barred underparts','Long tail','Calls a mournful three-note whistle all day',30,'Woodland and gardens'],
+'Chrysococcyx klaas':["Klaas's Cuckoo",'Male glossy green above with a white belly','White patch behind the eye','Female barred bronze',17,'Woodland, forest edges and gardens'],
+'Clamator jacobinus':['Jacobin Cuckoo','Black above with a crest','White below or all black','White patch in the wing',33,'Bushveld and thicket'],
+'Chrysococcyx cupreus':['African Emerald Cuckoo','Male bright emerald with a yellow belly','Female barred green and bronze','Calls a whistled phrase from the canopy',22,'Forests'],
+'Centropus superciliosus':['White-browed Coucal','Dark crown with a white eyebrow','Streaked neck','Chestnut wings and a long tail',40,'Reedbeds, rank grass and thickets'],
+'Campocolinus coqui':['Coqui Francolin','Small francolin with an orange-buff head','Male barred black and white below','Female with a black-bordered white throat',25,'Grassy woodland'],
+'Lissotis melanogaster':['Black-bellied Bustard','Long thin neck','Male with a black belly and black line up the neck','Pops up with a loud cork-like call',60,'Tall grass in savanna'],
+'Bycanistes bucinator':['Trumpeter Hornbill','Black and white with a huge grey casque','Red skin around the eye','Wailing, baby-like call',60,'Forests and riverine woodland'],
+'Lophoceros alboterminatus':['Crowned Hornbill','Dark brown with a white belly','Red bill with a small casque','Yellow eye',52,'Forest and thicket'],
+'Rhinopomastus cyanomelas':['Common Scimitarbill','Glossy black with a long curved black bill','White bar in the wing','Long tail tipped white',27,'Dry bushveld'],
+'Coracias garrulus':['European Roller','Turquoise head and underparts','Chestnut back','Square tail without streamers',31,'Open savanna in summer'],
+'Coracias naevius':['Purple Roller','Large roller with lilac streaked underparts','White eyebrow','Brown back, square tail',36,'Dry savanna'],
+'Eurystomus glaucurus':['Broad-billed Roller','Cinnamon-brown with a stubby yellow bill','Lilac underparts','Hawks insects at dusk',27,'Riverine woodland in summer'],
+'Halcyon leucocephala':['Grey-headed Kingfisher','Grey head and a red bill','Chestnut belly','Bright blue wings and tail',21,'Bushveld in summer'],
+'Halcyon chelicuti':['Striped Kingfisher','Small, with a red-and-black bill','Streaked crown and a white collar','Blue rump in flight',17,'Woodland and savanna'],
+'Alcedo semitorquata':['Half-collared Kingfisher','Black bill','Bright blue above, orange below','Blue patches on the breast sides',19,'Clear streams with overhanging trees'],
+'Merops nubicoides':['Southern Carmine Bee-eater','Carmine red body','Turquoise crown and rump','Long tail streamers',36,'Big rivers and savanna in summer'],
+'Merops hirundineus':['Swallow-tailed Bee-eater','Green with a yellow throat','Blue collar','Forked blue tail',21,'Dry savanna and Kalahari'],
+'Merops persicus':['Blue-cheeked Bee-eater','Green bee-eater with blue and white cheeks','Yellow and chestnut throat','Long central tail feathers',30,'Wetlands and savanna in summer'],
+'Chloropicus namaquus':['Bearded Woodpecker','Large woodpecker with a bold black-and-white face','Finely barred grey body','Male with a red crown',24,'Dry woodland'],
+'Campethera bennettii':["Bennett's Woodpecker",'Spotted underparts','Red crown, female with a brown throat','Often feeds on the ground',24,'Broad-leaved woodland'],
+'Indicator minor':['Lesser Honeyguide','Plain olive-grey','White outer tail feathers','Dark moustache stripe',15,'Woodland and gardens'],
+'Indicator indicator':['Greater Honeyguide','Male with a black throat and pink bill','White ear patch','White outer tail feathers',19,'Woodland and savanna'],
+'Pogoniulus bilineatus':['Yellow-rumped Tinkerbird','Black with white stripes on the face','Yellow rump','Repeats a monotonous pop-pop call',10,'Forests and dense woodland'],
+'Mirafra sabota':['Sabota Lark','Bold white eyebrow','Streaked breast','Stout bill',15,'Dry savanna and bushveld'],
+'Mirafra rufocinnamomea':['Flappet Lark','Rufous-brown lark','Small, with a short tail','Rattles its wings in display flight',15,'Grassy woodland'],
+'Calendulauda africanoides':['Fawn-coloured Lark','Rufous-fawn above','White eyebrow and a streaked breast','Sings from a bush top',16,'Kalahari sand and dry savanna'],
+'Eremopterix leucotis':['Chestnut-backed Sparrow-Lark','Male with a black face and white cheek patch','Chestnut back','Moves in flocks on bare ground',12,'Dry open country'],
+'Eremopterix verticalis':['Grey-backed Sparrow-Lark','Male black and white with a white crown spot','Grey back','Female sparrow-like and streaked',13,'Karoo and Kalahari plains'],
+'Melaniparus niger':['Southern Black Tit','Black with white edges to the wings','Grey-barred vent','Restless, in mixed flocks',16,'Woodland'],
+'Melaniparus cinerascens':['Ashy Tit','Black cap and bib','White cheeks','Grey back and flanks',14,'Dry thornveld and Karoo'],
+'Anthoscopus caroli':['Grey Penduline Tit','Tiny and grey','Buff belly','Short sharp bill',8,'Woodland canopy'],
+'Eremomela icteropygialis':['Yellow-bellied Eremomela','Grey above','Pale yellow belly','Dark line through the eye',10,'Dry savanna'],
+'Eremomela usticollis':['Burnt-necked Eremomela','Grey above with a pale eye','Small brown bar on the throat','Buff underparts',10,'Acacia woodland'],
+'Camaroptera brevicaudata':['Grey-backed Camaroptera','Grey with green wings','Often cocks its short tail','Bleats like a small goat',12,'Thickets and forest edges'],
+'Cisticola chiniana':['Rattling Cisticola','Rufous-tinged cap','Streaked brown back','Sings a rattle from a bush top',14,'Bushveld'],
+'Cisticola erythrops':['Red-faced Cisticola','Plain back with a rufous face','No streaks above','Loud, rising whistles',13,'Rank grass near water'],
+'Cisticola natalensis':['Croaking Cisticola','Large, heavy-billed cisticola','Streaked back','Croaking frog-like call',15,'Long grass in savanna'],
+'Cercotrichas paena':['Kalahari Scrub Robin','Sandy brown with a white eyebrow','Rufous tail with black and white tips','Fans and raises its tail',16,'Kalahari thornveld'],
+'Cercotrichas quadrivirgata':['Bearded Scrub Robin','Bold white eyebrow and dark moustache','Orange breast','Rufous rump',17,'Dense woodland and thicket'],
+'Cossypha humeralis':['White-throated Robin-Chat','White throat and white wing bar','Orange-red tail sides','Black face with a white eyebrow',17,'Dry thickets and bushveld'],
+'Cossypha heuglini':['White-browed Robin-Chat','Black head with a white eyebrow','Orange underparts','Loud, rich song at dawn and dusk',19,'Riverine thickets and gardens'],
+'Turdus litsitsirupa':['Groundscraper Thrush','Pale grey above','Boldly black-spotted white underparts','Black lines on the face',22,'Open woodland and parks'],
+'Turdus libonyana':['Kurrichane Thrush','Orange bill and belly sides','Black moustache stripes on a white throat','Grey-brown back',21,'Woodland and gardens'],
+'Thamnolaea cinnamomeiventris':['Mocking Cliff Chat','Male glossy black with a chestnut belly','White shoulder patch','Mimics other birds',20,'Rocky hillsides and gorges'],
+'Oenanthe pileata':['Capped Wheatear','Black cap and black breast band','White eyebrow and throat','Bobs on bare ground',17,'Short grass and bare fields'],
+'Myrmecocichla monticola':['Mountain Wheatear','Male black or grey with a white shoulder','White rump and tail sides','Female dark brown',19,'Rocky hills in dry country'],
+'Melaenornis mariquensis':['Marico Flycatcher','Brown above','Plain white below','Perches low and drops to the ground',18,'Acacia thornveld'],
+'Agricola pallidus':['Pale Flycatcher','Plain pale brown','Faint pale wing edges','Perches on low branches',16,'Broad-leaved woodland'],
+'Muscicapa striata':['Spotted Flycatcher','Grey-brown with a streaked crown','Lightly streaked breast','Flicks its wings after landing',14,'Woodland and gardens in summer'],
+'Nilaus afer':['Brubru','Black and white with a chestnut stripe on the flanks','White eyebrow','Trilling telephone-like call',15,'Woodland canopy'],
+'Laniarius atrococcineus':['Crimson-breasted Shrike','Black above with a white wing stripe','Bright crimson underparts','Skulks in thorn trees',22,'Acacia thornveld and Kalahari'],
+'Lanius minor':['Lesser Grey Shrike','Grey back with a black mask over the forehead','Pinkish breast','Black wings with a white patch',21,'Savanna in summer'],
+'Chlorophoneus sulfureopectus':['Orange-breasted Bushshrike','Grey head with a yellow eyebrow','Green back','Orange wash on the yellow breast',18,'Woodland and thicket'],
+'Telophorus viridis':['Gorgeous Bushshrike','Bright green above','Red throat with a black border','Very skulking',19,'Dense thicket'],
+'Prionops retzii':["Retz's Helmetshrike",'Black with a red bill and eye ring','White vent and tail tips','Travels in noisy groups',21,'Broad-leaved woodland'],
+'Turdoides bicolor':['Southern Pied Babbler','All white with black wings and tail','Red-brown eye','Travels in noisy groups',25,'Kalahari thornveld'],
+'Buphagus africanus':['Yellow-billed Oxpecker','Thick yellow bill with a red tip','Pale rump','Rides on big game',20,'Savanna with buffalo and giraffe'],
+'Lamprotornis mevesii':["Meves's Starling",'Glossy blue with a very long tail','Dark eye','Thin, graduated tail',34,'Mopane and riverine woodland'],
+'Pycnonotus nigricans':['African Red-eyed Bulbul','Black head','Red eye ring','Yellow vent',19,'Dry thornveld, Karoo and Kalahari'],
+'Chlorocichla flaviventris':['Yellow-bellied Greenbul','Olive-green above','Yellow underparts','White eye-crescent',22,'Thickets and riverine bush'],
+'Cinnyris mariquensis':['Marico Sunbird','Glossy green head and back','Purple and blue breast band','Black belly, long curved bill',13,'Acacia savanna'],
+'Chalcomitra senegalensis':['Scarlet-chested Sunbird','Male velvety black','Bright scarlet chest','Iridescent green crown and throat',15,'Woodland and gardens'],
+'Cinnyris bifasciatus':['Purple-banded Sunbird','Small, glossy green','Thin purple band and a maroon band on the breast','Short curved bill',11,'Coastal and riverine bush'],
+'Anaplectes rubriceps':['Red-headed Weaver','Male with a scarlet head and breast','Pinkish-orange bill','White belly',14,'Broad-leaved woodland'],
+'Ploceus intermedius':['Lesser Masked Weaver','Black mask over the forehead and crown','Pale yellow eye','Grey legs',14,'Bushveld near water'],
+'Ploceus ocularis':['Spectacled Weaver','Black line through a pale eye','Yellow head and green back','Male has a black bib',16,'Forest edges and thickets'],
+'Bubalornis niger':['Red-billed Buffalo Weaver','Black with a thick red bill','White patch in the wing','Untidy stick nests in big trees',23,'Dry savanna'],
+'Gymnoris superciliaris':['Yellow-throated Bush Sparrow','Bold whitish eyebrow','Small yellow throat spot','Plain brown body',15,'Woodland'],
+'Lagonosticta rhodopareia':["Jameson's Firefinch",'Rosy pink all over','Grey crown and back','Blue-grey bill',11,'Thickets and grassy woodland'],
+'Lagonosticta rubricata':['African Firefinch','Deep red with a grey crown','Black vent','Blue-grey bill',11,'Forest edges and thick grass'],
+'Vidua regia':['Shaft-tailed Whydah','Male black and buff','Four long tail shafts with paddle tips','Red bill and legs',30,'Dry savanna and Kalahari'],
+'Vidua paradisaea':['Long-tailed Paradise Whydah','Male with a black head and chestnut breast','Very long, broad black tail','Female sparrow-like',38,'Dry woodland'],
+'Vidua chalybeata':['Village Indigobird','Male glossy blue-black','Red bill and legs','Female sparrow-like',11,'Woodland and villages'],
+'Amadina fasciata':['Cut-throat Finch','Barred brown','Male has a red band across the throat','Stout pale bill',12,'Dry savanna'],
+'Emberiza flaviventris':['Golden-breasted Bunting','Black-and-white striped head','Golden-orange breast','White wing bars',16,'Woodland'],
+'Emberiza tahapisi':['Cinnamon-breasted Bunting','Black-and-white striped head','Cinnamon body','Dark throat',14,'Rocky hillsides'],
+'Emberiza impetuani':['Lark-like Bunting','Plain buff-brown','Faint face pattern','Moves in flocks in dry country',14,'Karoo and Kalahari'],
+'Crithagra atrogularis':['Black-throated Canary','Grey-brown and streaked','Yellow rump','Speckled black throat',11,'Dry savanna and Karoo'],
+'Aquila wahlbergi':["Wahlberg's Eagle",'Small brown eagle with a short crest','Long, square-ended tail','Flies with straight-edged wings',57,'Savanna in summer'],
+'Circaetus cinereus':['Brown Snake Eagle','Dark brown with a large owl-like head','Bright yellow eyes','Pale, unfeathered legs',72,'Savanna'],
+'Aquila spilogaster':['African Hawk-Eagle','White underparts streaked black','Black-edged white underwings','Long tail with a black end band',65,'Woodland and savanna'],
+'Stephanoaetus coronatus':['Crowned Eagle','Large, dark eagle with a crest','Barred and blotched underparts','Short, broad, rufous-lined wings',85,'Forests and wooded gorges'],
+'Lophaetus occipitalis':['Long-crested Eagle','Black with a long floppy crest','White patches in the wing','White-barred tail',55,'Forest edges, plantations and grassland'],
+'Torgos tracheliotos':['Lappet-faced Vulture','Huge, with a bare pink head','Massive bill','White thighs',100,'Dry savanna'],
+'Trigonoceps occipitalis':['White-headed Vulture','White head and a red bill with a blue base','Black breast, white belly','White patch in the wing',82,'Savanna'],
+'Necrosyrtes monachus':['Hooded Vulture','Small, dark vulture','Thin bill and a pink face','Downy cap on the head',70,'Savanna'],
+'Micronisus gabar':['Gabar Goshawk','Grey with a barred belly','Red legs and cere','White rump',32,'Thornveld'],
+'Accipiter badius':['Shikra','Pale grey above','Finely barred rufous breast','Red eye',29,'Woodland and savanna'],
+'Accipiter minullus':['Little Sparrowhawk','Tiny hawk, dark grey above','White spots on the tail','Barred underparts',25,'Woodland, forest and plantations'],
+'Melierax metabates':['Dark Chanting Goshawk','Grey with a barred belly','Red legs and cere','Barred rump',50,'Broad-leaved woodland'],
+'Kaupifalco monogrammicus':['Lizard Buzzard','Grey with a white throat','Black stripe down the throat','White band across a black tail',36,'Woodland'],
+'Pandion haliaetus':['Western Osprey','White below with a dark eye stripe','Long, angled wings','Plunges feet first for fish',56,'Coast, estuaries and big dams'],
+'Ptilopsis granti':['Southern White-faced Owl','White face with a black border','Orange eyes','Grey with ear tufts',25,'Thornveld'],
+'Asio capensis':['Marsh Owl','Brown with a pale face','Dark eyes','Hunts low over grass at dusk',36,'Marshes and grassland'],
+'Otus senegalensis':['African Scops Owl','Tiny, grey with ear tufts','Bark-like patterning','Frog-like purring call',16,'Woodland'],
+'Glaucidium capense':['African Barred Owlet','Small owl with a barred head and back','Spotted underparts','Yellow eyes',21,'Riverine woodland'],
+'Scotopelia peli':["Pel's Fishing Owl",'Huge, ginger-brown owl','Dark eyes','Bare legs, perches over rivers',63,'Big trees along lowveld rivers'],
+'Ciconia episcopus':['Woolly-necked Stork','Glossy black with a fluffy white neck','White vent','Dark bill',86,'Wetlands and grassland'],
+'Mycteria ibis':['Yellow-billed Stork','White with a bare red face','Long yellow bill','Black wings and tail',97,'Rivers, pans and dams'],
+'Anastomus lamelligerus':['African Openbill','Dark brown-black stork','Bill with a gap between the halves','Feeds on snails',82,'Wetlands and rivers'],
+'Ciconia ciconia':['White Stork','White with black flight feathers','Red bill and legs','Often in flocks on farmland',105,'Grassland and farmland in summer'],
+'Ciconia nigra':['Black Stork','Glossy black with a white belly','Red bill and legs','Shy, often alone',100,'Mountain rivers and wetlands'],
+'Ciconia abdimii':["Abdim's Stork",'Black with a white belly and back','Grey-green bill, blue face','Flocks after summer rain',76,'Grassland and savanna in summer'],
+'Ardea goliath':['Goliath Heron','Huge heron with a rufous head and neck','Massive dark bill','Grey back',140,'Rivers, lakes and estuaries'],
+'Ardeola ralloides':['Squacco Heron','Small buff heron','White wings show in flight','Streaked crown',43,'Reedbeds and marshes'],
+'Ixobrychus minutus':['Little Bittern','Tiny heron with a black cap and back','Buff wing patch','Climbs among reeds',36,'Reedbeds'],
+'Ardea intermedia':['Intermediate Egret','White egret with a yellow bill','Shorter bill than a Great Egret','Gape line stops below the eye',65,'Marshes and flooded grassland'],
+'Egretta ardesiaca':['Black Heron','All slate-black','Yellow feet','Spreads its wings like an umbrella to fish',60,'Shallow wetlands'],
+'Sarkidiornis melanotos':['Knob-billed Duck','White head speckled black','Glossy black back','Male with a large knob on the bill',70,'Bushveld pans and rivers'],
+'Anas sparsa':['African Black Duck','Dark brown with white spots on the back','Blue wing patch','Orange feet',53,'Fast-flowing streams'],
+'Spatula hottentota':['Blue-billed Teal','Small duck with a dark cap','Pale cheeks with a dark smudge','Blue bill',35,'Shallow wetlands with plants'],
+'Netta erythrophthalma':['Southern Pochard','Male dark brown with a red eye','Blue-grey bill','Female with a pale face crescent',50,'Dams and deep pans'],
+'Spatula smithii':['Cape Shoveler','Grey-brown speckled duck','Large, spatula-shaped black bill','Orange legs',53,'Shallow wetlands'],
+'Oxyura maccoa':['Maccoa Duck','Male chestnut with a black head','Bright blue bill','Stiff tail often held up',48,'Dams and pans'],
+'Dendrocygna bicolor':['Fulvous Whistling Duck','Rich tawny-brown','Streaked white flanks','Whistling call',46,'Marshes and pans'],
+'Nettapus auritus':['African Pygmy Goose','Tiny duck with a white face','Orange breast','Male has a green neck patch',32,'Lily-covered pans'],
+'Podiceps cristatus':['Great Crested Grebe','Long white neck','Black crest and rufous ruff','Dagger-shaped pink bill',51,'Large dams and lakes'],
+'Podiceps nigricollis':['Black-necked Grebe','Small, with a red eye','Golden ear tufts when breeding','Black neck',30,'Saline pans and dams'],
+'Podica senegalensis':['African Finfoot','Long body that swims low','Bright orange-red bill and feet','Keeps under overhanging branches',60,'Quiet wooded rivers'],
+'Rallus caerulescens':['African Rail','Blue-grey face and breast','Long red bill','Barred flanks',37,'Reedbeds and marshes'],
+'Bugeranus carunculatus':['Wattled Crane','Very tall, grey and white','White wattles hanging from the chin','Red face skin',175,'Highland wetlands'],
+'Vanellus senegallus':['African Wattled Lapwing','Brown with yellow face wattles','White forehead','Yellow legs',35,'Moist grassland near water'],
+'Vanellus albiceps':['White-crowned Lapwing','White crown stripe','Long yellow wattles','Black and white wings',30,'Sandbanks of big lowveld rivers'],
+'Gallinago nigripennis':['African Snipe','Very long straight bill','Striped head and back','Zigzags off when flushed',30,'Marshes'],
+'Calidris pugnax':['Ruff','Scaly brown back','Small head, longish neck','Orange or greenish legs',28,'Wetlands in summer'],
+'Calidris minuta':['Little Stint','Tiny wader','Short black bill','Feeds busily in flocks',14,'Wetland edges and pans'],
+'Actitis hypoleucos':['Common Sandpiper','Brown above, white below','White notch in front of the wing','Bobs its tail constantly',20,'Rocky shores and rivers'],
+'Tringa stagnatilis':['Marsh Sandpiper','Slender with a needle-thin bill','Long greenish legs','Pale grey above',23,'Pans and estuaries'],
+'Pluvialis squatarola':['Grey Plover','Grey-spotted above','Black armpits in flight','Hunched stance',29,'Beaches and estuaries'],
+'Charadrius hiaticula':['Common Ringed Plover','Black or brown breast band','Orange legs','Short orange-based bill',19,'Beaches and mudflats'],
+'Numenius phaeopus':['Whimbrel','Long down-curved bill','Striped crown','Brown and mottled',42,'Coast and estuaries'],
+'Limosa lapponica':['Bar-tailed Godwit','Long, slightly upturned bill','Mottled grey-brown','Barred tail',38,'Estuaries and lagoons'],
+'Glareola pratincola':['Collared Pratincole','Buff throat bordered black','Forked tail','Red underwings in flight',25,'Floodplains and pans'],
+'Chlidonias hybrida':['Whiskered Tern','Black cap','Grey body with a white cheek when breeding','Dips to the water surface',25,'Inland wetlands'],
+'Chlidonias leucopterus':['White-winged Tern','Black body with white wings when breeding','Pale in winter with a dark ear spot','Dips over water',23,'Inland wetlands in summer'],
+'Pterocles namaqua':['Namaqua Sandgrouse','Pointed long tail','Male with a chestnut and white breast band','Flies to water in the morning',26,'Karoo and Kalahari'],
+'Pterocles bicinctus':['Double-banded Sandgrouse','Male with black and white bands on the forehead','Barred body','Drinks at dusk',25,'Bushveld and mopane'],
+'Poicephalus meyeri':["Meyer's Parrot",'Grey-brown head and back','Yellow on the crown and shoulders','Green-blue belly',23,'Woodland'],
+'Poicephalus robustus':['Cape Parrot','Large green parrot','Olive-gold head, often with an orange forehead','Huge pale bill',35,'Mistbelt forests'],
+'Psittacula krameri':['Rose-ringed Parakeet','Bright green with a long tail','Red bill','Male with a black-and-pink neck ring',40,'Town parks and gardens'],
+'Anas platyrhynchos':['Mallard','Male with a glossy green head','White neck ring','Blue wing patch',58,'Town ponds and dams'],
+'Tauraco livingstonii':["Livingstone's Turaco",'Green with a tall white-tipped crest','Red flight feathers in flight','Red eye ring',45,'Lowland forest'],
+'Caprimulgus tristigma':['Freckled Nightjar','Dark, finely freckled grey-black','Small white spots on the wing','Roosts on rocks',28,'Rocky hills'],
+'Caprimulgus rufigena':['Rufous-cheeked Nightjar','Grey with a rufous collar','Pale rufous cheek','Churring call',24,'Dry woodland and Karoo'],
+'Apaloderma narina':['Narina Trogon','Bright green above','Red belly','Hides in the forest midstory',30,'Forests and riverine woodland'],
+'Jynx ruficollis':['Red-throated Wryneck','Bark-patterned brown','Rufous throat','Twists its neck when disturbed',19,'Grassland with trees'],
+'Gypaetus barbatus':['Bearded Vulture','Long, diamond-shaped tail','Rusty-orange underparts','Black beard bristles',110,'High Drakensberg cliffs'],
+'Geronticus calvus':['Southern Bald Ibis','Glossy dark with a bald red crown','White face skin','Long curved red bill',79,'High grassland'],
+'Hemimacronyx chloris':['Yellow-breasted Pipit','Bright yellow breast in summer','Scaly back','Short tail',17,'High grassland'],
+'Anthus crenatus':['African Rock Pipit','Plain olive-brown','Faint streaks on the breast','Sings from rocks',17,'Rocky grassy slopes'],
+'Prinia hypoxantha':['Drakensberg Prinia','Yellowish underparts','Lightly streaked breast','Long tail often cocked',13,'Mountain scrub and forest edges'],
+'Cisticola lais':['Wailing Cisticola','Rufous cap','Boldly streaked back','Wailing call',14,'Rocky grassy hillsides'],
+'Bradypterus barratti':["Barratt's Warbler",'Dark brown above','Streaked throat and breast','Skulks in tangles',15,'Highland forest edges'],
+'Promerops gurneyi':["Gurney's Sugarbird",'Rufous crown and breast','Yellow vent','Long tail',29,'Protea stands in mountain grassland'],
+'Campicoloides bifasciatus':['Buff-streaked Chat','Male black and buff','Female streaked buff','Perches on boulders',17,'Rocky grassland'],
+'Monticola explorator':['Sentinel Rock Thrush','Male blue-grey hood down to the breast','Orange belly','Perches on rocks',18,'Rocky mountains'],
+'Crithagra symonsi':['Drakensberg Siskin','Brown and finely streaked','Yellow rump','White tips to the outer tail feathers',13,'High mountain grassland'],
+'Eupodotis caerulescens':['Blue Korhaan','Blue-grey neck and belly','Brown back','Croaking call in pairs',58,'Highveld grassland'],
+'Eupodotis vigorsii':['Karoo Korhaan','Grey-brown with a black throat patch','Long pale neck','Frog-like call',58,'Karoo scrub'],
+'Neotis ludwigii':["Ludwig's Bustard",'Dark brown neck','Chestnut back of the neck','White belly',90,'Karoo and Namaqualand'],
+'Chersomanes albofasciata':['Spike-heeled Lark','Long curved bill','Short tail with white tips','Upright stance',15,'Karoo and grassland'],
+'Certhilauda subcoronata':['Karoo Long-billed Lark','Long curved bill','Streaked breast','Display flight dives',22,'Karoo'],
+'Calendulauda burra':['Red Lark','Rich red-brown back','Streaked breast','Heavy bill',19,'Red dunes of Bushmanland'],
+'Spizocorys sclateri':["Sclater's Lark",'Teardrop mark below the eye','Heavy bill','Pale sandy body',14,'Stony Karoo plains'],
+'Eremopterix australis':['Black-eared Sparrow-Lark','Male black with a chestnut back','No white on the head','Moves in flocks',13,'Karoo plains'],
+'Emarginata tractrac':['Tractrac Chat','Pale grey-brown','White rump','Black tail tip',15,'Karoo plains'],
+'Emarginata schlegelii':['Karoo Chat','Grey with white tail sides','Black tail centre','Perches on bushes',17,'Karoo scrub'],
+'Emarginata sinuata':['Sickle-winged Chat','Plain grey-brown with a pale buff rump','Dark T-shape on the tail','Flicks its wings on landing',15,'Karoo and short grassland'],
+'Phragmacia substriata':['Namaqua Warbler','Brown above with a lightly streaked breast','Buff flanks','Long thin tail often cocked',14,'Reedy and bushy Karoo riverbeds'],
+'Malcorus pectoralis':['Rufous-eared Warbler','Rufous ear patch','Black breast band','Long tail held up',15,'Karoo scrub'],
+'Euryptila subcinnamomea':['Cinnamon-breasted Warbler','Dark with a cinnamon breast','Long tail','Hops among rocks',14,'Rocky Karoo hillsides'],
+'Eremomela gregalis':['Karoo Eremomela','Grey-green','Pale eye','In small groups',12,'Karoo scrub'],
+'Curruca layardi':["Layard's Warbler",'Grey with a white throat','Speckled throat','White vent',15,'Karoo and fynbos'],
+'Batis pririt':['Pririt Batis','Black eye stripe','Male black breast band','Female buff breast',12,'Dry thornveld'],
+'Bradornis infuscatus':['Chat Flycatcher','Large plain brown','Long wings','Perches on bushes',20,'Karoo'],
+'Stenostira scita':['Fairy Flycatcher','Grey with a black mask','White wing bar','Pinkish wash on the belly',12,'Karoo scrub'],
+'Onychognathus nabouroup':['Pale-winged Starling','Glossy black','Orange eye','Pale wing patches in flight',27,'Rocky Karoo hills'],
+'Cinnyris fuscus':['Dusky Sunbird','Male black with a white belly','Female plain grey-brown','Short curved bill',10,'Karoo and Namaqualand'],
+'Polihierax semitorquatus':['Pygmy Falcon','Tiny grey falcon','White underparts','Female with a chestnut back',19,'Kalahari'],
+'Falco chicquera':['Red-necked Falcon','Rufous crown','Barred grey back','Black tail band',33,'Kalahari'],
+'Anthoscopus minutus':['Cape Penduline Tit','Tiny','Yellow belly','Black forehead',9,'Dry scrub'],
+'Melaniparus afer':['Grey Tit','Black cap and bib','White cheeks','Grey-buff underparts',14,'Karoo scrub'],
+'Amadina erythrocephala':['Red-headed Finch','Male red head','Scaled underparts','Stout bill',13,'Kalahari and Karoo'],
+'Estrilda erythronotos':['Black-faced Waxbill','Black face','Red rump','Barred grey back',12,'Thornveld'],
+'Pterocles burchelli':["Burchell's Sandgrouse",'Spotted with white','Grey face','Chestnut body',25,'Kalahari'],
+'Rhinoptilus africanus':['Double-banded Courser','Two black breast bands','Scaly back','Long legs',22,'Karoo and Kalahari'],
+'Mirafra passerina':['Monotonous Lark','White throat','Heavy bill','Repetitive call',14,'Bushveld in summer']};
+Object.assign(HM,HM2);
+/* birds found nowhere else: za = South Africa with Lesotho and Eswatini, sa = southern Africa. [scientific name, common name, where] */
+const ENDL=[
+['Chaetops frenatus','Cape Rockjumper','za'],['Chaetops aurantius','Drakensberg Rockjumper','za'],['Promerops cafer','Cape Sugarbird','za'],['Promerops gurneyi',"Gurney's Sugarbird",'sa'],
+['Anthobaphes violacea','Orange-breasted Sunbird','za'],['Cinnyris afer','Greater Double-collared Sunbird','za'],['Cinnyris chalybeus','Southern Double-collared Sunbird','sa'],['Cinnyris neergaardi',"Neergaard's Sunbird",'sa'],
+['Crithagra leucoptera','Protea Canary','za'],['Crithagra totta','Cape Siskin','za'],['Crithagra symonsi','Drakensberg Siskin','za'],['Crithagra scotops','Forest Canary','za'],['Serinus canicollis','Cape Canary','sa'],['Serinus alario','Black-headed Canary','sa'],
+['Cryptillas victorini',"Victorin's Warbler",'za'],['Bradypterus sylvaticus','Knysna Warbler','za'],['Bradypterus barratti',"Barratt's Warbler",'sa'],['Sphenoeacus afer','Cape Grassbird','sa'],['Prinia hypoxantha','Drakensberg Prinia','za'],['Prinia maculosa','Karoo Prinia','sa'],
+['Pycnonotus capensis','Cape Bulbul','za'],['Buteo trizonatus','Forest Buzzard','za'],['Buteo rufofuscus','Jackal Buzzard','sa'],['Gyps coprotheres','Cape Vulture','sa'],['Circus maurus','Black Harrier','sa'],
+['Campethera notata','Knysna Woodpecker','za'],['Geocolaptes olivaceus','Ground Woodpecker','za'],['Afrotis afra','Southern Black Korhaan','za'],['Afrotis afraoides','Northern Black Korhaan','sa'],['Eupodotis caerulescens','Blue Korhaan','za'],['Eupodotis vigorsii','Karoo Korhaan','sa'],
+['Monticola rupestris','Cape Rock Thrush','za'],['Monticola explorator','Sentinel Rock Thrush','za'],['Turdus smithi','Karoo Thrush','sa'],['Cossypha dichroa','Chorister Robin-Chat','za'],['Cercotrichas signata','Brown Scrub Robin','za'],['Cercotrichas coryphoeus','Karoo Scrub Robin','sa'],['Cercotrichas paena','Kalahari Scrub Robin','sa'],
+['Sylvia nigricapillus','Bush Blackcap','za'],['Lioptilus nigricapillus','Bush Blackcap','za'],['Campicoloides bifasciatus','Buff-streaked Chat','za'],['Oenanthe bifasciata','Buff-streaked Chat','za'],['Emarginata schlegelii','Karoo Chat','sa'],['Emarginata tractrac','Tractrac Chat','sa'],['Emarginata sinuata','Sickle-winged Chat','sa'],['Myrmecocichla formicivora','Ant-eating Chat','sa'],
+['Heteromirafra ruddi',"Rudd's Lark",'za'],['Spizocorys fringillaris',"Botha's Lark",'za'],['Certhilauda brevirostris','Agulhas Long-billed Lark','za'],['Certhilauda curvirostris','Cape Long-billed Lark','za'],['Certhilauda semitorquata','Eastern Long-billed Lark','za'],['Certhilauda subcoronata','Karoo Long-billed Lark','sa'],['Calendulauda burra','Red Lark','za'],['Calendulauda albescens','Karoo Lark','sa'],['Galerida magnirostris','Large-billed Lark','sa'],['Mirafra cheniana','Melodious Lark','sa'],['Mirafra apiata','Cape Clapper Lark','sa'],['Spizocorys sclateri',"Sclater's Lark",'sa'],['Spizocorys conirostris','Pink-billed Lark','sa'],['Calendulauda chuana','Short-clawed Lark','sa'],
+['Tchagra tchagra','Southern Tchagra','za'],['Batis capensis','Cape Batis','sa'],['Stenostira scita','Fairy Flycatcher','sa'],['Melaenornis silens','Fiscal Flycatcher','sa'],['Zosterops virens','Cape White-eye','sa'],['Zosterops pallidus','Orange River White-eye','sa'],
+['Scleroptila afra','Grey-winged Francolin','za'],['Pternistis capensis','Cape Spurfowl','sa'],['Pternistis natalensis','Natal Spurfowl','sa'],['Turnix hottentottus','Hottentot Buttonquail','za'],['Geronticus calvus','Southern Bald Ibis','za'],['Grus paradisea','Blue Crane','sa'],
+['Lamprotornis bicolor','Pied Starling','za'],['Hemimacronyx chloris','Yellow-breasted Pipit','za'],['Anthus crenatus','African Rock Pipit','za'],['Macronyx capensis','Cape Longclaw','sa'],['Poicephalus robustus','Cape Parrot','za'],['Tauraco corythaix','Knysna Turaco','za'],
+['Ploceus capensis','Cape Weaver','sa'],['Philetairus socius','Sociable Weaver','sa'],['Colius colius','White-backed Mousebird','sa'],['Turdoides bicolor','Southern Pied Babbler','sa'],['Melaniparus afer','Grey Tit','sa'],
+['Curruca layardi',"Layard's Warbler",'sa'],['Phragmacia substriata','Namaqua Warbler','sa'],['Euryptila subcinnamomea','Cinnamon-breasted Warbler','sa'],['Eremomela gregalis','Karoo Eremomela','sa'],['Apalis ruddi',"Rudd's Apalis",'sa'],['Hypargos margaritatus','Pink-throated Twinspot','sa'],
+['Morus capensis','Cape Gannet','sa'],['Spheniscus demersus','African Penguin','sa'],['Phalacrocorax capensis','Cape Cormorant','sa'],['Phalacrocorax neglectus','Bank Cormorant','sa'],['Microcarbo coronatus','Crowned Cormorant','sa'],['Haematopus moquini','African Oystercatcher','sa'],['Chroicocephalus hartlaubii',"Hartlaub's Gull",'sa'],['Tadorna cana','South African Shelduck','sa']];
+const ENDS={},ENDC={};ENDL.forEach(([s,n,w])=>{ENDS[s]=w;ENDC[norm(n)]=w});
+function endFor(b){return ENDS[b.s]||ENDC[norm(b.n)]||''}
 const HMN={};Object.entries(HM).forEach(([s,v])=>{HMN[norm(v[0])]=s});
 function handFor(b){return HM[b.s]||(HMN[norm(b.n)]?HM[HMN[norm(b.n)]]:null)}
 function applyHand(b){if(!b.x)return false;const h=handFor(b);if(!h)return false;b.m=h.slice(1,4);b.cm=h[4];b.h=h[5];b.hand=1;
@@ -1486,7 +1740,7 @@ return top()+`<main><div class="lv">${pip('happy')}<div style="flex:1"><h2>${LEV
 <div class="badges">${BADGES.map(b=>`<div class="bd ${S.badges[b.id]?'':'off'}">${medal(b)}<b>${esc(b.n)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
 <div class="ph"><h1 style="font-size:22px">Your data</h1><p>Progress and sightings are saved on this phone. Keep a backup in case you change phones.</p></div><div style="padding:6px 16px 16px;display:grid;gap:10px"><button class="btn s" data-act="backup">Save a backup</button><label class="btn s filebtn">Restore from a backup<input type="file" accept="application/json,.json" data-act="restore" hidden></label></div>
 <div class="note" style="margin:4px 16px 12px">${installEv?`<button class="btn" data-act="install">Install Birdy</button>`:matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Birdy is installed on this phone.':'<b>Put Birdy on your Home Screen.</b> On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome and tap Install app in the menu.'}</div>
-<details class="about"><summary>About Birdy</summary><p>Birdy loads the list of South African birds, where each one is recorded and how rare it is in each area from research-grade records shared on iNaturalist. Photos come from iNaturalist and Wikimedia Commons and calls from Wikimedia Commons, all with free licences and each author's credit. Field marks for about 230 common birds are written by Birdy; for every other bird they are adapted from its Wikipedia article. Nothing is copied from printed field guides.</p><p>Rarity is based on how often people record a bird in an area, so busy places and easy-to-see birds get more records. If a photo shows the wrong bird, tap "Wrong bird in this photo?" and Birdy will not use it again. Each bird's page lists the credits for every photo and recording it uses.</p><p>Your progress, sightings and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
+<details class="about"><summary>About Birdy</summary><p>Birdy loads the list of South African birds, where each one is recorded and how rare it is in each area from research-grade records shared on iNaturalist. Photos come from iNaturalist and Wikimedia Commons and calls from Wikimedia Commons, all with free licences and each author's credit. Field marks for about 450 birds are written by Birdy; for every other bird they are adapted from its Wikipedia article. Nothing is copied from printed field guides.</p><p>Rarity is based on how often people record a bird in an area, so busy places and easy-to-see birds get more records. If a photo shows the wrong bird, tap "Wrong bird in this photo?" and Birdy will not use it again. Each bird's page lists the credits for every photo and recording it uses.</p><p>Your progress, sightings and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
 function endBirds(){const ids=[...new Set(L.qs.filter(q=>q.k==='learn').map(q=>q.id))];if(!ids.length)return '';
  return `<h3>Birds you learned</h3><div class="nbirds" style="width:100%">${ids.slice(0,8).map(id=>`<button class="eb" data-act="bird" data-id="${id}">${draw(id)}<span>${esc(BY[id].n)}</span></button>`).join('')}</div>`}
 function endView(){const acc=Math.round(L.ok/Math.max(1,L.ok+L.bad)*100),secs=Math.round((L.end-L.start)/1000),mm=Math.floor(secs/60),ss=pad(secs%60);
@@ -1513,7 +1767,7 @@ inner=`<div class="det" style="display:flex;flex-direction:column;gap:12px">${fr
 <div class="pills">${tierPill(b)}${b.x?'':`<i class="r${b.rar}">${RAR[b.rar]}</i>`}${b.end?`<i>${ENDN[b.end]}</i>`:''}${b.iucn?`<i class="${b.iucn!=='LC'?'th':''}">${IUCN[b.iucn]}</i>`:''}</div>
 <dl>${b.cm?`<dt>Size</dt><dd>About ${b.cm} cm</dd>`:''}${b.h?`<dt>Habitat</dt><dd>${esc(b.h)}</dd>`:''}${b.dist?`<dt>Range</dt><dd>${esc(b.dist)}</dd>`:''}${recLine(b)?`<dt>Records</dt><dd>${esc(recLine(b))}</dd>`:''}${b.call?`<dt>Call</dt><dd>${esc(b.call)}</dd>`:''}</dl>
 ${b.aud?playBtn(b,1):''}${creditsBox(b)}
-${b.m.length?`<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${b.x&&!b.hand?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:''}${b.f?`<p>${esc(b.f)}</p>`:''}${b.x?(b.sum?`<p>${esc(b.sum)} <span style="font-size:12px;color:var(--mute)">From Wikipedia.</span></p>`:b.sum===undefined?'<div class="sk" style="aspect-ratio:6/1"></div>':''):''}
+${b.m.length?`<div><b>Field marks</b><ul>${b.m.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${b.x&&!b.hand?'<small style="color:var(--mute)">Adapted from Wikipedia.</small>':''}</div>`:''}${b.f?`<p>${esc(b.f)}</p>`:''}${b.x?(b.sum?`<p>${esc(b.sum)} <span style="font-size:12px;color:var(--mute)">From Wikipedia.</span></p>`:b.sum===undefined?'<div class="sk" style="aspect-ratio:6/1"></div>':(b.m.length?'':'<p style="color:var(--mute)">No written notes for this bird yet. Compare the photos, and use the records and range above.</p>')):''}
 ${looksStrip(b)}${al?`<div class="ula">${draw(al.id)}<p><b>Don't confuse with ${esc(al.n)}.</b> ${esc(b.split)}</p></div>`:''}
 <button class="btn ${s.wild?'s':'g'}" data-act="wild" data-id="${b.id}">${s.wild?'Seen in the wild ✓'+(s.wd?', '+esc(fdate(s.wd)):'')+' (tap to undo)':'Tick off: I have seen this bird'}</button>
 <p style="font-size:13px;color:var(--mute)">${b.img?'':'Illustration for learning, not a photo. '}${b.aud?'':'No free recording of its call found yet. '}${b.x?'Where it is found and how rare it is come from records shared on iNaturalist, so busy places and easy-to-photograph birds get more records.':'Range is a rough guide written by Birdy; area rarity comes from records shared on iNaturalist.'}</p><button class="btn s" data-act="close">Close</button></div>`}
