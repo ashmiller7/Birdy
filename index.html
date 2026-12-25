@@ -853,11 +853,12 @@ function medal(b){return `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx
 
 
 /* ---------- real photos and calls (Wikimedia Commons, free licences only) ---------- */
-const WIKI='https://en.wikipedia.org/w/api.php',COMMONS='https://commons.wikimedia.org/w/api.php',MKEY='birdy-media-v2';
+const WIKI='https://en.wikipedia.org/w/api.php',COMMONS='https://commons.wikimedia.org/w/api.php',MKEY='birdy-media-v3';
 /* caches (photos, notes, lists) live in IndexedDB so they never crowd out your progress */
 const KV={db:null,
  open(){return new Promise(res=>{try{if(!window.indexedDB)return res();const r=indexedDB.open('birdy',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{KV.db=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})},
  get(k){return new Promise(res=>{if(!KV.db)return res(undefined);try{const q=KV.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}})},
+ del(k){try{if(KV.db)KV.db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}try{localStorage.removeItem(k)}catch(e){}},
  set(k,v){return new Promise(res=>{if(!KV.db)return res(false);try{const t=KV.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}})}};
 const kvT={};
 function saveKV(k,o){if(KV.db){clearTimeout(kvT[k]);kvT[k]=setTimeout(()=>KV.set(k,o),400);return}
@@ -865,26 +866,33 @@ function saveKV(k,o){if(KV.db){clearTimeout(kvT[k]);kvT[k]=setTimeout(()=>KV.set
 async function loadStores(){await KV.open();
  const take=async k=>{let v;if(KV.db)v=await KV.get(k);if(v===undefined){try{const t=localStorage.getItem(k);if(t){v=JSON.parse(t);if(KV.db&&await KV.set(k,v))localStorage.removeItem(k)}}catch(e){}}return v};
  const m=await take(MKEY);if(m)MED=m;const ds=await take(DKEY);if(ds)DS=Object.assign({master:null,packs:{}},ds);
- const n=await take(NKEY);if(n)NOTES=n;const ph=await take(PKEY);if(ph)PHOTOS=ph;const lk=await take(LKEY);if(lk)LOOKS=lk}
+ const n=await take(NKEY);if(n)NOTES=n;const ph=await take(PKEY);if(ph)PHOTOS=ph;const lk=await take(LKEY);if(lk)LOOKS=lk;
+ ['birdy-media-v1','birdy-media-v2','birdy-photos-v1','birdy-looks-v1'].forEach(k=>KV.del(k))}
 let MED={};try{MED=JSON.parse(localStorage.getItem(MKEY)||'{}')}catch(e){}
 const FREE=l=>/^(cc[ -]|cc0|public domain|pd)/i.test(String(l||'').trim());
 /* file names that usually are not a clear photo of a living bird */
-const BADF=/(map|range|distribution|atlas|egg|nest|skull|skeleton|specimen|museum|taxiderm|stuffed|mount|stamp|coin|drawing|illustration|plate|painting|lithograph|naumann|gould|audubon|keulemans|sketch|diagram|feather|track|footprint|logo|\.svg|\.gif|\.tif)/i;
+const BADF=/(map|range|distribution|atlas|egg|nest|skull|skeleton|specimen|museum|taxiderm|stuffed|mount|stamp|coin|drawing|illustration|plate|painting|lithograph|naumann|gould|audubon|keulemans|sketch|diagram|feather|track|footprint|logo|dead|carcass|roadkill|\.svg|\.gif|\.tif)/i;
+/* words in a photo's description or categories that mean it is not a clear photo of a living bird */
+const BADM=/\b(eggs?|nests?|nesting|skulls?|skeletons?|specimens?|museums?|taxiderm\w*|stuffed|mounted|dead|carcass|roadkill|illustrations?|drawings?|paintings?|stamps?|maps?|feathers?|footprints?|tracks?)\b/i;
 function plain(h){const d=document.createElement('div');d.innerHTML=String(h||'');return (d.textContent||'').replace(/\s+/g,' ').trim()}
 async function getJ(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 function badList(id){return (S.badimg&&S.badimg[id])||[]}
 function nameWords(b){return [b.s.split(' ')[0],b.s.split(' ')[1]||'',...b.n.replace(/['’]/g,'').split(/[\s-]+/).filter(w=>w.length>3&&!/^(african|southern|cape|common|greater|lesser|black|white|red|grey|green|brown)$/i.test(w))].map(w=>w.toLowerCase()).filter(Boolean)}
 function scoreFile(b,title){const t=title.toLowerCase().replace(/_/g,' ');if(BADF.test(t))return -1;if(badList(b.id).includes(title))return -1;
  let sc=0;const [g,sp]=b.s.toLowerCase().split(' ');if(t.includes(g))sc+=2;if(sp&&t.includes(sp))sc+=3;nameWords(b).slice(2).forEach(w=>{if(t.includes(w))sc+=2});if(/\.(jpe?g)$/i.test(t))sc+=1;return sc}
-async function fileInfo(title,audio){
+async function fileInfo(title,audio,bird){
  const u=`${COMMONS}?action=query&format=json&origin=*&titles=${encodeURIComponent(title)}&prop=imageinfo${audio?'|videoinfo':''}&iiprop=url|size|mime|extmetadata&iiurlwidth=900${audio?'&viprop=derivatives':''}`;
  const d=await getJ(u);const pg=Object.values(d.query?.pages||{})[0]||{};const ii=pg.imageinfo?.[0];if(!ii)return null;
  const m=ii.extmetadata||{},lic=m.LicenseShortName?.value;if(!FREE(lic))return null;
  let url=ii.thumburl||ii.url;
- if(!audio){if(!/^image\/(jpeg|png|webp)/.test(ii.mime||''))return null;if((ii.width||0)<480)return null}
+ if(!audio){if(!/^image\/(jpeg|png|webp)/.test(ii.mime||''))return null;if((ii.width||0)<480)return null;
+  const meta=[m.Categories?.value,m.ImageDescription?.value,m.ObjectName?.value].map(plain).join(' ');if(BADM.test(meta))return null;
+  /* the file name, description or categories must name this exact bird */
+  if(bird){const hay=(title+' '+meta).toLowerCase().replace(/_/g,' ');const hn=norm(hay);const ep=(bird.s.split(' ')[1]||'').toLowerCase();
+   const named=hay.includes(bird.s.toLowerCase())||hn.includes(norm(bird.n))||(ep&&hay.includes(ep)&&nameWords(bird).slice(2).some(x=>hay.includes(x)));if(!named)return null}}
  if(audio){const der=pg.videoinfo?.[0]?.derivatives||[];const mp3=der.find(x=>/mpeg|mp3/i.test(x.type||'')||/\.mp3$/i.test(x.src||''));
-  const orig=ii.url||'';const canOgg=!!(new Audio()).canPlayType?.('audio/ogg; codecs="vorbis"');
-  if(mp3)url=mp3.src;else if(/\.(mp3|m4a|wav)$/i.test(orig))url=orig;else if(/\.(ogg|oga|opus)$/i.test(orig)&&canOgg)url=orig;
+  const orig=ii.url||'';
+  if(mp3)url=mp3.src;else if(/\.(mp3|m4a|wav)$/i.test(orig))url=orig;
   else if(/\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\//.test(orig)){const nm=orig.split('/').pop();url=orig.replace('/wikipedia/commons/','/wikipedia/commons/transcoded/')+'/'+nm+'.mp3'}else return null}
  return {url,title,cr:`${plain(m.Artist?.value).slice(0,80)||'Unknown author'} (${lic})`}}
 async function wikiPage(b){if(b._wp)return b._wp;
@@ -895,23 +903,31 @@ async function findPhoto(b){const wp=await wikiPage(b).catch(()=>({}));const can
  /* 1. the encyclopedia's lead photo, if its file name looks like this bird */
  if(wp.img){const t='File:'+wp.img;const sc=scoreFile(b,t);if(sc>=2)cands.push([sc+3,t])}
  /* 2. photos tagged on Commons as depicting this species */
- if(wp.q){for(const t of await commonsSearch(`haswbstatement:P180=${wp.q} filetype:bitmap`,12).catch(()=>[])){const sc=scoreFile(b,t);if(sc>=0)cands.push([sc+2,t])}}
+ if(wp.q){for(const t of await commonsSearch(`haswbstatement:P180=${wp.q} filetype:bitmap`,12).catch(()=>[])){const sc=scoreFile(b,t);if(sc>=2)cands.push([sc+2,t])}}
  /* 3. a plain search by scientific name */
  if(cands.length<3)for(const t of await commonsSearch(`"${b.s}" filetype:bitmap`,12).catch(()=>[])){const sc=scoreFile(b,t);if(sc>=3)cands.push([sc,t])}
- const seen=new Set();for(const [,t] of cands.sort((x,y)=>y[0]-x[0])){if(seen.has(t))continue;seen.add(t);try{const f=await fileInfo(t,false);if(f)return f}catch(e){}}return null}
-async function findCall(b){const wp=b._wp||{};const qs=[`"${b.s}" filetype:audio`,`${b.s} filetype:audio`];if(wp.q)qs.push(`haswbstatement:P180=${wp.q} filetype:audio`);
- const tried=new Set();for(const q of qs){for(const t of await commonsSearch(q,8).catch(()=>[])){if(tried.has(t))continue;tried.add(t);if(/spectrogram|sonogram|video|\.webm$/i.test(t))continue;const low=t.toLowerCase();if(!low.includes(b.s.split(' ')[0].toLowerCase()))continue;try{const f=await fileInfo(t,true);if(f)return f}catch(e){}}}return null}
-function applyMedia(id){const m=MED[id],b=BY[id];if(!m||!b)return;if(b.src!=='inat'){if(m.img){b.img=m.img;b.icr=m.icr+' (Wikimedia Commons)'}else{delete b.img;delete b.icr}}if(m.aud){b.aud=m.aud;b.acr=m.acr+' (Wikimedia Commons)'}}
+ const seen=new Set();for(const [,t] of cands.sort((x,y)=>y[0]-x[0])){if(seen.has(t))continue;seen.add(t);try{const f=await fileInfo(t,false,b);if(f)return f}catch(e){}}return null}
+const SLIC='cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc-by-nd,cc-by-nc-nd';
+/* recordings of this species shared on iNaturalist, in formats every phone can play */
+async function inatSounds(b){if(!b.tx)return [];const d=await getJ(`https://api.inaturalist.org/v1/observations?taxon_id=${b.tx}&sounds=true&quality_grade=research&sound_license=${SLIC}&order_by=votes&per_page=12`);const out=[];
+ for(const o of d.results||[]){if(o.taxon&&o.taxon.id&&o.taxon.id!==b.tx&&o.taxon.rank==='species')continue;for(const x of o.sounds||[]){const u=x.file_url||'';if(!x.license_code||!u)continue;
+  if(!/audio\/(mpeg|mp3|mp4|x-m4a|m4a|aac|wav|x-wav|wave)/i.test(x.file_content_type||'')&&!/\.(mp3|m4a|aac|wav)(\?|$)/i.test(u))continue;
+  if(!out.some(y=>y.url===u))out.push({url:u,cr:String(x.attribution||'').replace(/\s+/g,' ').slice(0,120)+' (via iNaturalist)'})}if(out.length>=3)break}return out}
+async function commonsCall(b){const wp=b._wp||{};const qs=[`"${b.s}" filetype:audio`,`${b.s} filetype:audio`];if(wp.q)qs.push(`haswbstatement:P180=${wp.q} filetype:audio`);
+ const tried=new Set();for(const q of qs){for(const t of await commonsSearch(q,8).catch(()=>[])){if(tried.has(t))continue;tried.add(t);if(/spectrogram|sonogram|video|\.webm$/i.test(t))continue;const low=t.toLowerCase();if(!low.includes(b.s.split(' ')[0].toLowerCase()))continue;try{const f=await fileInfo(t,true);if(f)return {url:f.url,cr:f.cr+' (Wikimedia Commons)'}}catch(e){}}}return null}
+async function findCall(b){const list=await inatSounds(b).catch(()=>[]);if(list.length<2){const c=await commonsCall(b).catch(()=>null);if(c)list.push(c)}
+ const bad=new Set((S.badaud&&S.badaud[b.id])||[]);const ok=list.filter(x=>!bad.has(x.url));return ok.length?{url:ok[0].url,cr:ok[0].cr,list:ok.slice(0,4)}:null}
+function applyMedia(id){const m=MED[id],b=BY[id];if(!m||!b)return;if(b.src!=='inat'){if(m.img){b.img=m.img;b.icr=m.icr+' (Wikimedia Commons)'}else{delete b.img;delete b.icr}}if(m.aud){b.aud=m.aud;b.acr=m.acr;b.auds=m.auds||[{url:m.aud,cr:m.acr}]}else{delete b.aud;delete b.acr;delete b.auds}}
 function saveMed(){saveKV(MKEY,MED)}
 const pending=new Map();
 function wantsImg(id){const m=MED[id];return BY[id].src!=='inat'&&!(m&&m.img)&&Date.now()-((m&&m.t)||0)>DAY}
-function wantsAud(id){const m=MED[id];return !(m&&m.aud)&&Date.now()-((m&&m.at)||0)>DAY}
+function wantsAud(id){const m=MED[id];return !(m&&m.aud&&m.av===3)&&Date.now()-((m&&m.at)||0)>DAY}
 function needsLoad(id,aud){return wantsImg(id)||(aud&&wantsAud(id))}
 function loadMedia(id,aud){if(!needsLoad(id,aud))return Promise.resolve(MED[id]);if(!navigator.onLine)return Promise.resolve(MED[id]||null);
  const pk=id+(aud?':a':'');if(pending.has(pk))return pending.get(pk);const b=BY[id],old=MED[id]||{},now=Date.now();
  const wantImg=wantsImg(id),wantAud=aud&&wantsAud(id);
  const p=(async()=>{const ph=wantImg?await findPhoto(b).catch(()=>null):null;const ca=wantAud?await findCall(b).catch(()=>null):null;
-  const m=Object.assign({},old);if(wantImg){m.t=now;if(ph){m.img=ph.url;m.icr=ph.cr;m.if=ph.title}}if(wantAud){m.at=now;if(ca){m.aud=ca.url;m.acr=ca.cr}}
+  const m=Object.assign({},old);if(wantImg){m.t=now;if(ph){m.img=ph.url;m.icr=ph.cr;m.if=ph.title}}if(wantAud){m.at=now;m.av=3;if(ca){m.aud=ca.url;m.acr=ca.cr;m.auds=ca.list}else{delete m.aud;delete m.acr;delete m.auds}}
   m.ok=m.img||m.aud?1:0;MED[id]=m;saveMed();applyMedia(id);if(b.img)await warm(b.img);pending.delete(pk);return m})();
  pending.set(pk,p);return p}
 /* fetch the picture itself so it is ready before it is shown */
@@ -971,7 +987,7 @@ async function wikiSummary(b){if(b.sum!==undefined||b._sumP)return;b._sumP=1;try
  const t=String(d.extract||'').replace(/\s+/g,' ').trim();b.sum=t.split(/(?<=\.)\s+/).slice(0,3).join(' ').slice(0,420)}catch(e){b.sum=''}softRender()}
 const mk0=b=>b.m[0]||(b.sum?b.sum.split(/(?<=\.)\s/)[0]:'');
 /* ---------- notes for every bird: field marks, size, habitat and call from its Wikipedia description ---------- */
-const NKEY='birdy-notes-v1',PKEY='birdy-photos-v1';let NOTES={},PHOTOS={};
+const NKEY='birdy-notes-v1',PKEY='birdy-photos-v2';let NOTES={},PHOTOS={};
 try{NOTES=JSON.parse(localStorage.getItem(NKEY)||'{}')}catch(e){}try{PHOTOS=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){}
 
 const RAPT=/eagle|hawk|falcon|kestrel|buzzard|harrier|kite|vulture|owl|sparrowhawk|goshawk|osprey|secretarybird|bateleur|hobby/i;
@@ -1020,20 +1036,20 @@ async function fetchPhotos(list){if(navigator.onLine)await Promise.all(list.filt
 async function commonsAlts(b){if(PHOTOS[b.id]&&Date.now()-PHOTOS[b.id].t<30*DAY)return;const wp=await wikiPage(b).catch(()=>({}));const titles=[];
  if(wp.q)titles.push(...await commonsSearch(`haswbstatement:P180=${wp.q} filetype:bitmap`,12).catch(()=>[]));if(titles.length<4)titles.push(...await commonsSearch(`"${b.s}" filetype:bitmap`,12).catch(()=>[]));
  const ranked=[...new Set(titles)].map(t=>[scoreFile(b,t),t]).filter(x=>x[0]>=2&&x[1]!==MED[b.id]?.if).sort((a,c)=>c[0]-a[0]).slice(0,4);
- const ps=[];if(b.img)ps.push({t:b.thumb||b.img,u:b.img,cr:b.icr});for(const [,t] of ranked){try{const f=await fileInfo(t,false);if(f)ps.push({t:f.url,u:f.url,cr:f.cr+' (Wikimedia Commons)'})}catch(e){}}
+ const ps=[];if(b.img)ps.push({t:b.thumb||b.img,u:b.img,cr:b.icr});for(const [,t] of ranked){try{const f=await fileInfo(t,false,b);if(f)ps.push({t:f.url,u:f.url,cr:f.cr+' (Wikimedia Commons)'})}catch(e){}}
  PHOTOS[b.id]={t:Date.now(),ps};saveKV(PKEY,PHOTOS)}
 function photoList(b){const bl=badList(b.id);const ps=(PHOTOS[b.id]?.ps||[]).filter(p=>!bl.includes(p.u));return ps}
 /* pick a photo: 0 is the main one; other numbers give a different picture where one exists */
 function pic(b,pi){const ps=photoList(b);if(pi&&ps.length>1){const c=pi===1?ps.slice(1):ps.length>3?ps.slice(2):ps.slice(1);return c[pi%c.length]}return {t:b.thumb||b.img,u:b.img,cr:b.icr}}
 function flagPhoto(id,u){const b=BY[id];if(!u)return;if(u===b.img||u===b.thumb){wrongPhoto(id);return}S.badimg=S.badimg||{};(S.badimg[id]=S.badimg[id]||[]).push(u);save();toast('Thanks. That photo won\'t be used again');render()}
 /* ---------- male, female and young ---------- */
-const LKEY='birdy-looks-v1';let LOOKS={};try{LOOKS=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){}
+const LKEY='birdy-looks-v2';let LOOKS={};try{LOOKS=JSON.parse(localStorage.getItem(LKEY)||'{}')}catch(e){}
 const LOOKQ=[['m','Male','term_id=9&term_value_id=11'],['f','Female','term_id=9&term_value_id=10'],['y','Young','term_id=1&term_value_id=8']];
 const LIC='cc0,cc-by,cc-by-nc,cc-by-sa,cc-by-nc-sa,cc-by-nd,cc-by-nc-nd';
 const lookP=new Map();
 function fetchLooks(b){if(!b||!b.tx||!navigator.onLine)return Promise.resolve();const c=LOOKS[b.id];if(c&&Date.now()-c.t<30*DAY)return Promise.resolve();if(lookP.has(b.id))return lookP.get(b.id);
- const p=Promise.all(LOOKQ.map(([k,,q])=>getJ(`https://api.inaturalist.org/v1/observations?taxon_id=${b.tx}&${q}&quality_grade=research&photos=true&photo_license=${LIC}&order_by=votes&per_page=4`).then(d=>{
-   const o=(d.results||[]).find(o=>o.photos&&o.photos[0]&&o.photos[0].license_code&&o.photos[0].url);if(!o)return null;const ph=o.photos[0];const t=String(ph.url).replace(/\/(square|thumb|small)\./,'/medium.');
+ const p=Promise.all(LOOKQ.map(([k,,q])=>getJ(`https://api.inaturalist.org/v1/observations?taxon_id=${b.tx}&${q}&quality_grade=research&photos=true&photo_license=${LIC}&without_term_value_id=7,19,25,26,27,28,30,35&order_by=votes&per_page=8`).then(d=>{
+   const o=(d.results||[]).find(o=>o.photos&&o.photos[0]&&o.photos[0].license_code&&o.photos[0].url&&(!o.taxon||o.taxon.id===b.tx||o.taxon.rank!=='species')&&!BADM.test(String(o.description||'')));if(!o)return null;const ph=o.photos[0];const t=String(ph.url).replace(/\/(square|thumb|small)\./,'/medium.');
    return [k,{t,u:t.replace('/medium.','/large.'),cr:String(ph.attribution||'').replace(/\s+/g,' ').slice(0,120)+' (via iNaturalist)'}]}).catch(()=>null)))
   .then(rs=>{const o={t:Date.now()};rs.filter(Boolean).forEach(([k,v])=>{if(!badList(b.id).includes(v.u))o[k]=v});LOOKS[b.id]=o;saveKV(LKEY,LOOKS)}).finally(()=>lookP.delete(b.id));
  lookP.set(b.id,p);return p}
@@ -1849,17 +1865,33 @@ function bgStart(){const id=++bgRun;const pool=poolOf(S.region).slice(0,150);con
  let i=0;const step=async()=>{if(id!==bgRun||i>=tasks.length)return;if(!navigator.onLine||view==='prep'||document.hidden){setTimeout(step,5000);return}
   try{await tasks[i++]()}catch(e){}setTimeout(step,900)};setTimeout(step,4000)}
 function showUpdate(){if(document.querySelector('.upd'))return;const d=document.createElement('div');d.className='upd';d.innerHTML='<span>A new version of Birdy is ready</span><button data-act="reload">Update</button>';document.body.appendChild(d)}
-let player=null;
-function playCall(id){const b=BY[id];if(!b.aud)return;
- if(player){player.pause();if(String(player.src).startsWith('blob:'))URL.revokeObjectURL(player.src)}
- if(navigator.onLine){/* start playing inside the tap, so iPhone allows it */player=new Audio(b.aud);player.play().catch(()=>toast('This call could not play'));
-  if('caches' in window)caches.open('birdy-media').then(async c=>{if(!await c.match(b.aud)){const r=await fetch(b.aud,{mode:'cors'});if(r.ok)await c.put(b.aud,r)}}).catch(()=>{});return}
+let player=null,pQ=[],pB=null,pTry=0;
+/* a tenth of a second of silence, played inside the tap so the phone allows sound */
+const SILENT=(()=>{const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+ let t='';b.forEach(x=>t+=String.fromCharCode(x));return 'data:audio/wav;base64,'+btoa(t)})();
+function getPlayer(){if(!player){player=new Audio();player.setAttribute('playsinline','');player.preload='auto';
+ player.addEventListener('playing',()=>{const u=player.dataset.u;if(u&&navigator.onLine)keep(u,true).catch(()=>{})})}return player}
+function badCall(b,u){S.badaud=S.badaud||{};const l=(S.badaud[b.id]=S.badaud[b.id]||[]);if(!l.includes(u))l.push(u);save()}
+function nextCall(){const p=getPlayer();const it=pQ.shift();
+ if(!it){const b=pB;if(b){const m=MED[b.id];if(m){delete m.aud;delete m.auds;m.at=0;saveMed()}applyMedia(b.id);render()}toast('This call could not play. Birdy will look for another recording');return}
+ const my=++pTry;let done=false;
+ /* a format or file the phone can't play is skipped next time; a dropped connection is not held against the recording */
+ const fail=perm=>{if(done||my!==pTry)return;done=true;if(perm&&pB&&!it.blob)badCall(pB,it.url);nextCall()};
+ const want=it.src||it.url;p.onerror=()=>{if(p.src&&p.src!==want)return;fail(!p.error||p.error.code===4)};p.dataset.u=it.blob?'':it.url;p.src=want;try{p.load()}catch(e){}
+ const pr=p.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='NotAllowedError'){done=true;pQ.unshift(it);toast('Tap play again to hear the call');return}if(e&&e.name==='AbortError')return;fail(!e||e.name==='NotSupportedError')})}
+function playCall(id){const b=BY[id];if(!b||!b.aud)return;const p=getPlayer();try{p.pause()}catch(e){}if(String(p.src).startsWith('blob:'))URL.revokeObjectURL(p.src);
+ const bad=new Set((S.badaud&&S.badaud[b.id])||[]);const list=(b.auds||[{url:b.aud,cr:b.acr}]).filter(x=>!bad.has(x.url));pB=b;
+ if(navigator.onLine){pQ=list.slice();if(!pQ.length){pQ=[{url:b.aud}]}nextCall();return}
  if(!('caches' in window)){toast('Connect to the internet to hear this call');return}
- player=new Audio();player.play().catch(()=>{});/* unlock audio during the tap */
- caches.open('birdy-media').then(c=>c.match(b.aud)).then(async hit=>{if(!hit){toast('Save birds for use without signal to hear calls offline');return}player.src=URL.createObjectURL(await hit.blob());await player.play()}).catch(()=>toast('This call could not play'))}
-async function keep(u,cors){if(!u||!('caches' in window))return;const c=await caches.open('birdy-media');if(await c.match(u))return;const r=await fetch(u,cors?{mode:'cors'}:{mode:'no-cors'});if(r.ok||r.type==='opaque')await c.put(u,r)}
+ /* start the player inside the tap so the phone allows sound, then swap in the saved recording */
+ p.src=SILENT;const pr=p.play();if(pr&&pr.catch)pr.catch(()=>{});
+ caches.open('birdy-media').then(async c=>{for(const x of list){const hit=await c.match(x.url);if(hit){const bl=await hit.blob();if(bl.size){pQ=[{url:x.url,src:URL.createObjectURL(bl),blob:1}];nextCall();return}}}toast('Save birds for use without signal to hear calls offline')}).catch(()=>toast('This call could not play'))}
+async function keep(u,cors){if(!u||!('caches' in window))return;const c=await caches.open('birdy-media');if(await c.match(u))return;
+ /* a call is only worth saving if it can be read back later, so it needs a full response */
+ const r=await fetch(u,cors?{mode:'cors'}:{mode:'no-cors'});if(cors?r.ok:(r.ok||r.type==='opaque'))await c.put(u,r)}
 async function saveOffline(list){if(!navigator.onLine){toast('Connect to the internet to save birds');return}
- let n=0;for(const b of list){try{await loadMedia(b.id,true);if(b.x)await fetchNotes(b);await keep(b.thumb||b.img);await keep(b.img);if(b.aud)await keep(b.aud,true)}catch(e){}
+ let n=0;for(const b of list){try{await loadMedia(b.id,true);if(b.x)await fetchNotes(b);await keep(b.thumb||b.img);await keep(b.img);for(const x of (b.auds||(b.aud?[{url:b.aud}]:[])).slice(0,2))await keep(x.url,true).catch(()=>{})}catch(e){}
  n++;if(n%5===0||n===list.length)toast(`Saved ${n} of ${list.length} birds for use without signal`)}
  S.offline=(S.offline||0)+list.length;save();render()}
 let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(view==='me')render()});
@@ -2079,7 +2111,7 @@ return top()+`<main><div class="lv">${pip('happy')}<div style="flex:1"><h2>${LEV
 <div class="badges">${BADGES.map(b=>`<div class="bd ${S.badges[b.id]?'':'off'}">${medal(b)}<b>${esc(b.n)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
 <div class="ph"><h1 style="font-size:22px">Your data</h1><p>Progress and sightings are saved on this phone. Keep a backup in case you change phones.</p></div><div style="padding:6px 16px 16px;display:grid;gap:10px"><button class="btn s" data-act="backup">Save a backup</button><label class="btn s filebtn">Restore from a backup<input type="file" accept="application/json,.json" data-act="restore" hidden></label></div>
 <div class="note" style="margin:4px 16px 12px">${installEv?`<button class="btn" data-act="install">Install Birdy</button>`:matchMedia('(display-mode: standalone)').matches||navigator.standalone?'Birdy is installed on this phone.':'<b>Put Birdy on your Home Screen.</b> On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome and tap Install app in the menu.'}</div>
-<details class="about"><summary>About Birdy</summary><p>Birdy loads the list of South African birds, where each one is recorded and how rare it is in each area from research-grade records shared on iNaturalist. Photos come from iNaturalist and Wikimedia Commons and calls from Wikimedia Commons, all with free licences and each author's credit. Field marks for about 800 birds are written by Birdy; for every other bird they are adapted from its Wikipedia article. Nothing is copied from printed field guides.</p><p>Rarity is based on how often people record a bird in an area, so busy places and easy-to-see birds get more records. If a photo shows the wrong bird, tap "Wrong bird in this photo?" and Birdy will not use it again. Each bird's page lists the credits for every photo and recording it uses.</p><p>Your progress, sightings and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
+<details class="about"><summary>About Birdy</summary><p>Birdy loads the list of South African birds, where each one is recorded and how rare it is in each area from research-grade records shared on iNaturalist. Photos and calls come from iNaturalist and Wikimedia Commons, all with free licences and each author's credit. Field marks for about 800 birds are written by Birdy; for every other bird they are adapted from its Wikipedia article. Nothing is copied from printed field guides.</p><p>Rarity is based on how often people record a bird in an area, so busy places and easy-to-see birds get more records. If a photo shows the wrong bird, tap "Wrong bird in this photo?" and Birdy will not use it again. Each bird's page lists the credits for every photo and recording it uses.</p><p>Your progress, sightings and saved birds stay on this phone only.</p><p><button class="lnk" style="color:var(--ink)" data-act="welcome">Show the welcome screen</button></p><p><button class="lnk" data-act="reset">${resetArm?'Tap again to erase all progress':'Reset progress'}</button></p></details></main>`+nav()}
 function endBirds(){const ids=[...new Set(L.qs.filter(q=>q.k==='learn').map(q=>q.id))];if(!ids.length)return '';
  return `<h3>Birds you learned</h3><div class="nbirds" style="width:100%">${ids.slice(0,8).map(id=>`<button class="eb" data-act="bird" data-id="${id}">${draw(id)}<span>${esc(BY[id].n)}</span></button>`).join('')}</div>`}
 function endView(){const acc=Math.round(L.ok/Math.max(1,L.ok+L.bad)*100),secs=Math.round((L.end-L.start)/1000),mm=Math.floor(secs/60),ss=pad(secs%60);
